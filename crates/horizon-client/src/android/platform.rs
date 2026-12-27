@@ -944,7 +944,7 @@ pub fn launch_rust(storage_folder: &std::path::Path, player_folder: &std::path::
 pub fn launch_nostalgia() -> Option<String> {
     with_context(|env, activity| {
         let value = env
-            .call_method(activity, "launchNostalgia", "()Ljava/lang/String;")?
+            .call_method(activity, "launchNostalgia", "()Ljava/lang/String;", &[])?
             .l()?;
         if value.is_null() {
             return Ok(String::new());
