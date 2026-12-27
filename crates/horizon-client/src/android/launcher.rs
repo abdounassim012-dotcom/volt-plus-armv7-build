@@ -1982,8 +1982,8 @@ impl Launcher {
                         .into();
                 }
                 Some("needs_permission") => {
-                    self.catalog.status = "Allow Volt Plus to install apps (Android settings \
-                        opened), then tap Play again."
+                    self.catalog.status = "Volt Plus needs one more Android permission for \
+                        1.8.9 (Android settings opened): allow it, then tap Play again."
                         .into();
                 }
                 Some("missing_asset") => {

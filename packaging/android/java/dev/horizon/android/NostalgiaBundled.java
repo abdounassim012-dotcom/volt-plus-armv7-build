@@ -70,9 +70,13 @@ final class NostalgiaBundled {
             "bd37c5d7eaa020813d029bc4c04726e074ac88940bc93a9d98b64e616c33eb76";
     /** The Minecraft line the dashboard option plays (the bundled app itself is 1.0.5). */
     private static final String GAME_LINE = "1.8.9";
-    /** Shared-storage folder names Nos Turbo may use for its game folder (Starling-style). */
+    /**
+     * Shared-storage folder names Nos Turbo may use for its game folder (Starling-style
+     * shell). "Starling" is the shell's own default name; it is seeded only when no
+     * Nos-Turbo-named folder exists, so a real Starling folder is left alone otherwise.
+     */
     private static final String[] SHARED_FOLDERS = {
-            "NosTurbo", "Nostalgia", "nos-turbo", "Nos Turbo", "nosturbo"
+            "NosTurbo", "Nostalgia", "nos-turbo", "Nos Turbo", "nosturbo", "Horizon", "Starling"
     };
     private static final String INSTALL_ACTION = "vp.net.voltplus.NOSTALGIA_INSTALL";
     private static final long POLL_INTERVAL_MS = 3000L;
@@ -94,10 +98,18 @@ final class NostalgiaBundled {
     static String launch(final Activity activity) {
         PackageManager pm = activity.getPackageManager();
         String installed = versionName(pm, PACKAGE);
-        if (installed != null
-                && compareVersions(installed, BUNDLED_VERSION) >= 0
-                && openGameDirectly(activity)) {
-            return "launched";
+        if (installed != null && compareVersions(installed, BUNDLED_VERSION) >= 0) {
+            dumpDiagnostics(pm);
+            if (!canWriteSharedStorage(activity)) {
+                // Direct play is decided by the game's own shared-folder config
+                // (android-launcher.json `open_directly`); without all-files access that
+                // config cannot be seeded and the game would only open its dashboard.
+                openAllFilesSettings(activity);
+                return "needs_permission";
+            }
+            if (openGameDirectly(activity)) {
+                return "launched";
+            }
         }
         boolean arm64 = false;
         for (String abi : Build.SUPPORTED_ABIS) {
@@ -436,6 +448,9 @@ final class NostalgiaBundled {
             for (ResolveInfo info : pm.queryIntentActivities(entry, 0)) {
                 if (info.activityInfo != null) {
                     launcher.add(info.activityInfo.name);
+                    if (info.activityInfo.targetActivity != null) {
+                        launcher.add(info.activityInfo.targetActivity);
+                    }
                 }
             }
         } catch (Throwable ignored) {
@@ -537,25 +552,42 @@ final class NostalgiaBundled {
      */
     private static void seedSharedConfig(Activity activity) {
         if (!canWriteSharedStorage(activity)) {
+            Log.i(TAG, "Shared-folder seeding skipped (no all-files access)");
             return;
         }
         try {
             File root = Environment.getExternalStorageDirectory();
             List<File> folders = new ArrayList<>();
             for (String name : SHARED_FOLDERS) {
+                if ("Starling".equals(name)) {
+                    continue; // Seeded below only when nothing Nos-Turbo-named exists.
+                }
                 File folder = new File(root, name);
                 if (folder.isDirectory()) {
                     folders.add(folder);
                 }
             }
             if (folders.isEmpty()) {
-                File folder = new File(root, SHARED_FOLDERS[0]);
-                if (folder.mkdirs()) {
-                    folders.add(folder);
+                File starling = new File(root, "Starling");
+                if (starling.isDirectory()) {
+                    folders.add(starling);
+                } else {
+                    // The game creates its folder on first start; pre-seed the two names
+                    // the Starling-style shell may use so that first start opens directly.
+                    for (String name : new String[]{"NosTurbo", "Starling"}) {
+                        File folder = new File(root, name);
+                        if (folder.mkdirs()) {
+                            folders.add(folder);
+                        }
+                    }
                 }
             }
             for (File folder : folders) {
                 seedFolder(folder);
+            }
+            File extFiles = new File(root, "Android/data/" + PACKAGE + "/files");
+            if (extFiles.isDirectory()) {
+                seedFolder(extFiles);
             }
         } catch (Throwable error) {
             Log.w(TAG, "Could not seed the shared Nos Turbo config", error);
@@ -573,6 +605,9 @@ final class NostalgiaBundled {
         }
         json.put("open_directly", true);
         json.put("onboarding", "complete");
+        if (!json.has("profile")) {
+            json.put("profile", 0);
+        }
         for (String key : new String[]{
                 "version", "game_version", "minecraft_version", "selected_version", "line"}) {
             json.put(key, GAME_LINE);
@@ -585,6 +620,18 @@ final class NostalgiaBundled {
         } catch (Throwable ignored) {
             Files.move(part.toPath(), config.toPath(), StandardCopyOption.REPLACE_EXISTING);
         }
+        // Some builds also accept the Play marker beside the config; a stale
+        // launcher-open would force the dashboard, so clear it where present.
+        try {
+            Files.write(new File(folder, "launcher-play").toPath(), new byte[0]);
+        } catch (Throwable ignored) {
+            // Best-effort: the config above is the deciding input.
+        }
+        try {
+            Files.deleteIfExists(new File(folder, "launcher-open").toPath());
+        } catch (Throwable ignored) {
+            // Nothing to clear.
+        }
         Log.i(TAG, "Seeded direct-play config in " + folder.getName());
     }
 
@@ -594,6 +641,88 @@ final class NostalgiaBundled {
         }
         return activity.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
                 == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /**
+     * Opens Volt Plus's all-files-access screen: seeding the shared-folder config that makes
+     * Nos Turbo open straight into the game needs it on Android 11+. The caller returns
+     * {@code needs_permission}; once granted, the next Play tap seeds and launches directly.
+     */
+    private static void openAllFilesSettings(final Activity activity) {
+        toast(activity, "Allow all-files access for Volt Plus so 1.8.9 can open straight "
+                + "into the game, then tap Play again.");
+        Runnable open = new Runnable() {
+            @Override
+            public void run() {
+                if (activity.isFinishing() || activity.isDestroyed()) {
+                    return;
+                }
+                Intent intent;
+                if (Build.VERSION.SDK_INT >= 30) {
+                    intent = new Intent(
+                            Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                            Uri.parse("package:" + activity.getPackageName()));
+                } else {
+                    intent = new Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:" + activity.getPackageName()));
+                }
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    activity.startActivity(intent);
+                } catch (Throwable error) {
+                    Log.w(TAG, "Could not open the all-files-access settings", error);
+                }
+            }
+        };
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            open.run();
+        } else {
+            activity.runOnUiThread(open);
+        }
+    }
+
+    /**
+     * Logs the installed Nos Turbo package's activities (name, exported, process, launch
+     * mode, native-lib meta-data, heuristic score) and the launcher resolution, alias targets
+     * included, so a mis-launch can be diagnosed from logcat ({@value #TAG}) instead of
+     * guessing the other app's internals.
+     */
+    private static void dumpDiagnostics(PackageManager pm) {
+        try {
+            PackageInfo pkg = pm.getPackageInfo(PACKAGE,
+                    PackageManager.GET_ACTIVITIES | PackageManager.GET_META_DATA);
+            if (pkg != null && pkg.activities != null) {
+                for (ActivityInfo info : pkg.activities) {
+                    if (info == null) {
+                        continue;
+                    }
+                    String lib = "-";
+                    if (info.metaData != null) {
+                        Object value = info.metaData.get("android.app.lib_name");
+                        if (value != null) {
+                            lib = String.valueOf(value);
+                        }
+                    }
+                    Log.i(TAG, "activity " + info.name
+                            + " exported=" + info.exported
+                            + " process=" + info.processName
+                            + " launchMode=" + info.launchMode
+                            + " lib=" + lib
+                            + " score=" + gameScore(info));
+                }
+            }
+            Intent entry = new Intent(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_LAUNCHER).setPackage(PACKAGE);
+            for (ResolveInfo resolved : pm.queryIntentActivities(entry, 0)) {
+                if (resolved.activityInfo != null) {
+                    Log.i(TAG, "launcher-entry name=" + resolved.activityInfo.name
+                            + " target=" + resolved.activityInfo.targetActivity);
+                }
+            }
+        } catch (Throwable error) {
+            Log.w(TAG, "Could not dump Nos Turbo diagnostics", error);
+        }
     }
 
     private static void openInstallSettings(final Activity activity) {
