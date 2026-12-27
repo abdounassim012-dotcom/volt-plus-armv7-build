@@ -145,11 +145,11 @@ jobs:
             .local/android/starling-cache
             .local/android/volt-ui091
             .local/android/volt-ui091-staged
-          key: android-debug-dyn1-${{ runner.os }}-${{ matrix.abi }}-${{ inputs.profile || 'fast' }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'packaging/android/build.gradle', 'tools/fetch_starling_apk.py') }}-${{ inputs.source_version || 'current' }}-${{ github.sha }}
+          key: android-debug-dyn1-${{ runner.os }}-${{ matrix.abi }}-${{ inputs.profile || 'fast' }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'packaging/android/build.gradle', 'tools/fetch_starling_apk.py', 'tools/fetch_nostalgia_apk.py') }}-${{ inputs.source_version || 'current' }}-${{ github.sha }}
           restore-keys: |
-            android-debug-dyn1-${{ runner.os }}-${{ matrix.abi }}-${{ inputs.profile || 'fast' }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'packaging/android/build.gradle', 'tools/fetch_starling_apk.py') }}-
-            android-debug-${{ runner.os }}-${{ matrix.abi }}-${{ inputs.profile || 'fast' }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'packaging/android/build.gradle', 'tools/fetch_starling_apk.py') }}-
-            android-dev-${{ runner.os }}-${{ matrix.abi }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'packaging/android/build.gradle', 'tools/fetch_starling_apk.py') }}-
+            android-debug-dyn1-${{ runner.os }}-${{ matrix.abi }}-${{ inputs.profile || 'fast' }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'packaging/android/build.gradle', 'tools/fetch_starling_apk.py', 'tools/fetch_nostalgia_apk.py') }}-
+            android-debug-${{ runner.os }}-${{ matrix.abi }}-${{ inputs.profile || 'fast' }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'packaging/android/build.gradle', 'tools/fetch_starling_apk.py', 'tools/fetch_nostalgia_apk.py') }}-
+            android-dev-${{ runner.os }}-${{ matrix.abi }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'packaging/android/build.gradle', 'tools/fetch_starling_apk.py', 'tools/fetch_nostalgia_apk.py') }}-
       - name: Install cargo-ndk and swap for arm64 dynamic build
         if: matrix.abi == 'arm64-v8a'
         run: |

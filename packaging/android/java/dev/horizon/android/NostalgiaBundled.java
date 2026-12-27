@@ -177,7 +177,7 @@ final class NostalgiaBundled {
                 }
                 session.fsync(out);
             }
-            session.commit(callback);
+            session.commit(callback.getIntentSender());
             committed = true;
         } finally {
             try {
@@ -302,7 +302,12 @@ final class NostalgiaBundled {
                     int status = intent.getIntExtra(
                             PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
                     if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-                        Intent confirm = intent.getParcelableExtra(PackageInstaller.EXTRA_INTENT);
+                        Intent confirm;
+                        if (Build.VERSION.SDK_INT >= 33) {
+                            confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class);
+                        } else {
+                            confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
+                        }
                         if (confirm != null) {
                             confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                             try {

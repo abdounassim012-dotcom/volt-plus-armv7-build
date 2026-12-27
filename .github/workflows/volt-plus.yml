@@ -214,11 +214,11 @@ jobs:
             ~/.cargo/bin/cargo-ndk
             .local/ci-target
             .local/android/starling-cache
-          key: android-dev-dyn1-${{ runner.os }}-${{ matrix.abi }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'packaging/android/build.gradle', 'tools/fetch_starling_apk.py') }}-${{ github.sha }}
+          key: android-dev-dyn1-${{ runner.os }}-${{ matrix.abi }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'packaging/android/build.gradle', 'tools/fetch_starling_apk.py', 'tools/fetch_nostalgia_apk.py') }}-${{ github.sha }}
           restore-keys: |
-            android-dev-dyn1-${{ runner.os }}-${{ matrix.abi }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'packaging/android/build.gradle', 'tools/fetch_starling_apk.py') }}-
+            android-dev-dyn1-${{ runner.os }}-${{ matrix.abi }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'packaging/android/build.gradle', 'tools/fetch_starling_apk.py', 'tools/fetch_nostalgia_apk.py') }}-
             android-debug-dyn1-${{ runner.os }}-${{ matrix.abi }}-fast-
-            android-dev-${{ runner.os }}-${{ matrix.abi }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'packaging/android/build.gradle', 'tools/fetch_starling_apk.py') }}-
+            android-dev-${{ runner.os }}-${{ matrix.abi }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'packaging/android/build.gradle', 'tools/fetch_starling_apk.py', 'tools/fetch_nostalgia_apk.py') }}-
             android-dev-${{ runner.os }}-${{ matrix.abi }}-
             android-debug-${{ runner.os }}-${{ matrix.abi }}-fast-
       - name: Install cargo-ndk and swap for arm64 dynamic build
