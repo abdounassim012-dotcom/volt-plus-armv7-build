@@ -29,6 +29,8 @@ ANDROID_DISCORD_PRESENCE = "packaging/android/java/dev/horizon/android/DiscordPr
 ANDROID_WALLPAPER_BRIDGE = "packaging/android/java/dev/horizon/android/WallpaperPlayer.java"
 ANDROID_STARLING_ACCOUNT_BRIDGE = "packaging/android/java/dev/horizon/android/StarlingAccountBridge.java"
 ANDROID_MUSIC_PLAYER = "packaging/android/java/dev/horizon/android/MusicPlayer.java"
+# Original installer for the one bundled, hash-pinned Nostalgia APK asset (no game code inside).
+ANDROID_NOSTALGIA_BRIDGE = "packaging/android/java/dev/horizon/android/NostalgiaBundled.java"
 ANDROID_APK_UPDATE_PROVIDER = "packaging/android/java/dev/horizon/android/ApkUpdateProvider.java"
 # Bundled Starling Android runtime host classes (MIT, starling-client/starling v0.9.1).
 STARLING_ANDROID_JAVA = frozenset(
@@ -86,6 +88,7 @@ def prohibited(path):
             ANDROID_NATIVE_MODS_BRIDGE,
             ANDROID_WALLPAPER_BRIDGE,
             ANDROID_MUSIC_PLAYER,
+            ANDROID_NOSTALGIA_BRIDGE,
             ANDROID_APK_UPDATE_PROVIDER,
             ANDROID_INTRO_ACTIVITY,
             ANDROID_SCREEN_RECORDER,

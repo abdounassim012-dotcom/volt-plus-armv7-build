@@ -105,6 +105,8 @@ python3 tools/android_build.py --abi armeabi-v7a --public --profile release
 
 The output lands under `.local/android/apk/`. Full developer documentation is in [docs/android.md](docs/android.md).
 
+The dashboard's version switch has a third option beside 1.2.3 and 1.1.4: **1.8.9**. Arm64 builds bundle the official Nostalgia Android APK (Nos Turbo) inside Volt Plus in `assets/` (downloaded from the pinned upstream release and SHA-256-verified at build time by `tools/fetch_nostalgia_apk.py` — never downloaded on the phone, never committed to Git). Selecting 1.8.9 and tapping Play installs that bundled copy once if needed, then opens the Nos Turbo game directly on the 1.8.9 line — its launcher is skipped, and the engine downloads the 1.8.9 game files on first launch if they are not there yet. Add `--skip-nostalgia` to `android_build.py` to leave it out of the APK.
+
 ---
 
 ## Contributing

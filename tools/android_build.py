@@ -135,6 +135,8 @@ def main():
     parser.add_argument('--check', action='store_true', help='Only type-check the Android target')
     parser.add_argument('--clippy', action='store_true', help='Run Android Clippy with warnings denied')
     parser.add_argument('--starling-apk', type=Path, help='Local prebuilt Starling v0.9.1 APK override for offline packaging')
+    parser.add_argument('--nostalgia-apk', type=Path, help='Local copy of the pinned official Nostalgia 1.0.5 APK for offline packaging (bundled on arm64-v8a by default)')
+    parser.add_argument('--skip-nostalgia', action='store_true', help='Do not bundle Nostalgia 1.0.5 into assets; the dashboard option then reports it missing (VOLT_SKIP_NOSTALGIA=1 does the same)')
     parser.add_argument('--bootstrap', type=Path, help=argparse.SUPPRESS)  # Old scripts: no longer used.
     args = parser.parse_args()
     if args.debug_apk and (args.public or args.release_candidate or args.release_version_code is not None):
@@ -238,6 +240,7 @@ def main():
     # arm64-v8a, and runtime assets) into Volt+'s single-APK Gradle staging directory.
     import sys
     sys.path.insert(0, str(ROOT / 'tools'))
+    import fetch_nostalgia_apk
     import fetch_starling_apk
     starling_result = fetch_starling_apk.fetch_and_stage(
         args.abi,
@@ -250,6 +253,27 @@ def main():
         f"{len(starling_result['assets'])} assets",
         flush=True,
     )
+    # Bundle the official Nostalgia 1.0.5 APK as an asset for the dashboard's third version
+    # option. Upstream publishes arm64-v8a only, so other ABIs ship without it (the dashboard
+    # then reports it missing, and an already-installed Nostalgia still opens). Staged after
+    # Starling's staging clean above, which would otherwise delete it as a non-reserved asset;
+    # `VOLT_SKIP_NOSTALGIA` / `--skip-nostalgia` leaves it out for a smaller APK.
+    if args.abi == 'arm64-v8a' and not args.skip_nostalgia and not os.environ.get('VOLT_SKIP_NOSTALGIA'):
+        nostalgia_result = fetch_nostalgia_apk.fetch_and_stage(
+            assets_dir=assets,
+            apk_override=args.nostalgia_apk,
+        )
+        print(
+            f"Bundled Nostalgia 1.0.5: assets/{fetch_nostalgia_apk.FILENAME} "
+            f"({nostalgia_result['size']} bytes, SHA-256 verified)",
+            flush=True,
+        )
+    else:
+        fetch_nostalgia_apk.remove_staged(assets)
+        print(
+            'Nostalgia 1.0.5 not bundled for this build (arm64-v8a release builds only)',
+            flush=True,
+        )
     # Retain v0.9.1's Java/compiler/GPU helpers and assets. On arm64-v8a with stock dynamic
     # dylibs, preserve `libsunrise_stock.so` + shared dylibs untouched and build Volt's dynamic
     # hybrid engine (`libsunrise_volt.so`, `libsunrise_mod_volt*.so`, and the thin trampoline

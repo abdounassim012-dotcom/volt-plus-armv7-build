@@ -5,8 +5,10 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" tools:replace="android:maxSdkVersion" />
-    <!-- Volt Plus owns app updates; keep the bundled runtime from installing a separate Starling APK. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <!-- Volt Plus owns its own updates. This permission exists only for the dashboard's bundled
+         Nostalgia option: it installs the one hash-pinned APK shipped in this app's assets
+         (NostalgiaBundled), never a runtime download and never the bundled runtime's updater. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- The screen recorder and background preparation: foreground services keep work alive. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
@@ -21,6 +23,8 @@
         <package android:name="com.discord.alpha" />
         <package android:name="com.discord.canary" />
         <package android:name="dev.sunrise.android" />
+        <!-- The bundled Nostalgia option: lets the dashboard open the installed Nostalgia app. -->
+        <package android:name="org.nostalgiamc.nosturbo" />
         <intent>
             <action android:name="com.discord.socialsdk.rpc.IDiscordRpcService" />
         </intent>

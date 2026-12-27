@@ -119,19 +119,45 @@ class ReleaseAuditTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.inspect({'../account.json': b'{}'})
 
-    def test_nothing_installs_another_app(self):
+    def test_only_the_pinned_bundled_nostalgia_may_install(self):
         root = Path(__file__).resolve().parents[1]
         manifest = (root / 'packaging/android/AndroidManifest.xml').read_text(encoding='utf-8')
         runtime_manifest = (root / 'packaging/android/starling-runtime/AndroidManifest.xml').read_text(encoding='utf-8')
         activity = (root / 'packaging/android/java/dev/horizon/android/HorizonActivity.java').read_text(encoding='utf-8')
+        bundled = (root / 'packaging/android/java/dev/horizon/android/NostalgiaBundled.java').read_text(encoding='utf-8')
+        fetch_nostalgia = (root / 'tools/fetch_nostalgia_apk.py').read_text(encoding='utf-8')
         gradle = (root / 'packaging/android/build.gradle').read_text(encoding='utf-8')
         workflow = (root / '.github/workflows/volt-plus.yml').read_text(encoding='utf-8')
         pages_sync = (root / 'tools/build_pages_site.py').read_text(encoding='utf-8')
 
-        # Play starts Starling's embedded GameActivity from the library module, without creating
-        # a separate app or granting its standalone APK updater the install-package permission.
+        # Play starts Starling's embedded GameActivity from the library module. The one
+        # exception is the dashboard's bundled 1.8.9 option: the install-package
+        # permission is declared (not removed) solely to install the single official,
+        # hash-pinned Nos Turbo APK shipped in assets — never a runtime download, and
+        # never via HorizonActivity itself, whose install surface stays empty. After
+        # installing, the game activity is opened directly (resolved at runtime,
+        # never the launcher entry) on the 1.8.9 line.
         self.assertIn('REQUEST_INSTALL_PACKAGES', manifest)
+        self.assertNotIn('REQUEST_INSTALL_PACKAGES" tools:node="remove"', manifest)
+        self.assertIn('org.nostalgiamc.nosturbo', manifest)
+        # Starling's standalone launcher icon stays removed.
         self.assertIn('tools:node="remove"', manifest)
+        pinned_digest = 'bd37c5d7eaa020813d029bc4c04726e074ac88940bc93a9d98b64e616c33eb76'
+        self.assertIn(pinned_digest, bundled)
+        self.assertIn(pinned_digest, fetch_nostalgia)
+        self.assertIn('nostalgia-android-1.0.5.apk', bundled)
+        self.assertIn('nostalgia-android-1.0.5.apk', fetch_nostalgia)
+        self.assertIn('PackageInstaller', bundled)
+        self.assertNotIn('PackageInstaller', activity)
+        # Direct game launch: the dashboard option is the 1.8.9 line, the game
+        # activity is discovered from the installed package (never the launcher
+        # entry point), and the shared-folder direct-play config is seeded.
+        self.assertIn('GAME_LINE = "1.8.9"', bundled)
+        self.assertIn('GET_ACTIVITIES', bundled)
+        self.assertNotIn('getLaunchIntentForPackage', bundled)
+        self.assertIn('open_directly', bundled)
+        catalog = (root / 'crates/horizon-client/src/android/catalog.rs').read_text(encoding='utf-8')
+        self.assertIn('Self::Nostalgia => "1.8.9"', catalog)
         self.assertIn('tools:replace="android:maxSdkVersion"', manifest)
         self.assertIn('tools:replace="android:icon"', manifest)
         self.assertIn('REQUEST_INSTALL_PACKAGES', runtime_manifest)

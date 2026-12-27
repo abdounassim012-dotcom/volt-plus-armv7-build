@@ -245,7 +245,12 @@ impl Launcher {
         }
         // Each Volt version checks its own prepared resources: Starling for the
         // current build, the old Volt engine for the frozen 1.1.4 build.
-        let ready = if self.catalog.config.volt_version.is_legacy() {
+        // Nostalgia needs no prepared resources: the bundled APK (or an
+        // already-installed Nostalgia) is opened as-is, so Play is always
+        // ready and the real checks happen when it is tapped.
+        let ready = if self.catalog.config.volt_version.is_nostalgia() {
+            true
+        } else if self.catalog.config.volt_version.is_legacy() {
             horizon_client::official_install::ready(&self.home)
         } else {
             crate::rust_handoff::resources_ready(&self.home)
@@ -1936,6 +1941,72 @@ impl Launcher {
         // (1.2.3) boots through the bundled `rust` activity, while the frozen
         // old Volt (1.1.4) boots the in-process engine below. Replays always
         // use the old Volt engine.
+        //
+        // The 1.8.9 option is neither: Play hands off to the Java host, which
+        // installs the bundled, hash-pinned Nos Turbo APK on first use and then
+        // opens its game activity directly (never its launcher) on the 1.8.9
+        // line. The engine downloads that line's files from Mojang on first
+        // entry if they are not there yet, and it has its own accounts and
+        // storage, so there is no session, wardrobe or settings handoff to
+        // prepare here — and no quick-play world/server/replay target either,
+        // so a pending one is dropped instead of being silently kept for later.
+        if !replay_for_volt && self.catalog.config.volt_version.is_nostalgia() {
+            if !self.launching {
+                self.launching = true;
+                self.error = None;
+                self.catalog.status = "Starting 1.8.9 (bundled)...".into();
+                self.launch_pending_tick = true;
+                if let Some(window) = &self.window {
+                    window.request_redraw();
+                }
+                return Ok(());
+            }
+            crate::platform::hide();
+            self.flush_pending_saves(true);
+            self.catalog.config.save(&self.home)?;
+            let _ = self.pending_world.take();
+            let _ = self.pending_server.take();
+            self.launching = false;
+            self.installed_cache = None;
+            match crate::platform::launch_nostalgia().as_deref() {
+                Some("launched") => {
+                    self.catalog.status =
+                        "1.8.9 is starting. The game downloads its files on first launch if \
+                         needed, then opens the game directly."
+                            .into();
+                }
+                Some("installing") => {
+                    self.catalog.status = "Installing the bundled 1.8.9 game... confirm \
+                        the Android installer prompt and it will open the game directly. \
+                        First launch downloads the 1.8.9 files if needed."
+                        .into();
+                }
+                Some("needs_permission") => {
+                    self.catalog.status = "Allow Volt Plus to install apps (Android settings \
+                        opened), then tap Play again."
+                        .into();
+                }
+                Some("missing_asset") => {
+                    return Err(
+                        "This Volt Plus build does not bundle the 1.8.9 game (only the arm64 \
+                         build does). Switch the dashboard version back to 1.2.3 or 1.1.4 to \
+                         play here."
+                            .into(),
+                    );
+                }
+                Some("unsupported_abi") => {
+                    return Err(
+                        "1.8.9 needs an arm64-v8a phone, so it cannot run on this device. \
+                         Switch the dashboard version back to 1.2.3 or 1.1.4 to play here."
+                            .into(),
+                    );
+                }
+                _ => {
+                    return Err("Android could not start 1.8.9. Try tapping Play again.".into());
+                }
+            }
+            return Ok(());
+        }
         let use_legacy = self.catalog.config.volt_version.is_legacy();
         if !replay_for_volt && !use_legacy {
             if !crate::rust_handoff::resources_ready(&self.home) {

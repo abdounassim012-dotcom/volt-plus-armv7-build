@@ -1813,21 +1813,24 @@ impl Launcher {
 
     }
 
-    /// The Volt version switch: current Starling (1.2.3, follows new releases)
-    /// or the frozen old Volt (1.1.4). Each keeps its own game directory; both
-    /// share the same process memory, so only one engine runs at a time.
+    /// The Volt version switch: current Starling (1.2.3, follows new releases),
+    /// the frozen old Volt (1.1.4), or the bundled 1.8.9 Nos Turbo game. The two
+    /// Volt engines keep their own game directory and share the same process
+    /// memory, so only one runs at a time; 1.8.9 is the bundled Nos Turbo game that
+    /// Play opens directly (installing the bundled APK first when needed).
     fn draw_volt_version_switch(&mut self, ui: &mut Ui, rect: [f32; 4]) {
         let [x, y, w, h] = rect;
         let selected = self.catalog.config.volt_version;
         let radius = (h * 0.5).min(20.0);
         ui.rounded(x, y, w, h, radius, my3_surface());
         ui.border(x, y, w, h, radius, my3_border());
-        let seg_w = (w - 4.0) * 0.5;
+        let seg_w = (w - 4.0) / 3.0;
         let seg_h = h - 4.0;
         let seg_r = (seg_h * 0.5).min(18.0);
         for (i, version) in [
             crate::catalog::VoltVersion::Current,
             crate::catalog::VoltVersion::Legacy,
+            crate::catalog::VoltVersion::Nostalgia,
         ]
         .into_iter()
         .enumerate()
@@ -1838,7 +1841,7 @@ impl Launcher {
                 ui.rounded(sx, y + 2.0, seg_w, seg_h, seg_r, my3_accent());
             }
             let ink = if active { my3_on_accent() } else { my3_muted() };
-            let caption = if version.updates() { "Latest" } else { "Frozen" };
+            let caption = version.caption();
             ui.centered_fit(
                 Face::SemiBold,
                 13.0,
@@ -2014,16 +2017,15 @@ impl Launcher {
         }
 
         // Volt version switch at the top of the dashboard: the current Starling
-        // build (1.2.3, follows new releases) or the frozen old Volt (1.1.4).
-        // Each keeps its own game directory; both share the same process memory.
-        let volt_switch_w = 172.0_f32;
+        // build (1.2.3, follows new releases), the frozen old Volt (1.1.4), or
+        // the bundled 1.8.9 game Play opens directly.
+        let volt_switch_w = 208.0_f32;
         let header_free = w - 378.0 - 218.0 - 8.0;
         let switch_in_header = !top_compact && header_free >= volt_switch_w;
         let (volt_switch_rect, scene_shift) = if switch_in_header {
             ([218.0, 8.0, volt_switch_w, 40.0], 0.0_f32)
         } else {
-            let cx = (w * 0.25).max(176.0);
-            ([12.0, 96.0, (cx - 24.0).max(140.0), 36.0], 42.0_f32)
+            ([12.0, 96.0, (w - 24.0).min(228.0).max(150.0), 36.0], 42.0_f32)
         };
         self.draw_volt_version_switch(&mut ui, volt_switch_rect);
 
@@ -2213,8 +2215,12 @@ impl Launcher {
         } else if page == Page::Play {
             use horizon_client::official_install::InstallStage;
             let installed = self.installed_for_display();
-            let stock_pending = installed && self.stock_runtime_pending_for_display();
-            let pending_mixins = if installed && !stock_pending {
+            // 1.8.9 is a separate game: the stock-runtime and paused-mixin
+            // pills belong to the in-process engines only.
+            let is_nostalgia = self.catalog.config.volt_version.is_nostalgia();
+            let stock_pending =
+                !is_nostalgia && installed && self.stock_runtime_pending_for_display();
+            let pending_mixins = if installed && !stock_pending && !is_nostalgia {
                 self.pending_mixins_for_display()
             } else {
                 String::new()
@@ -2287,9 +2293,19 @@ impl Launcher {
                 button(&mut ui, &mut self.targets, game_button, "Play Cross the Road", Action::OpenRoadGame, true);
             } else {
                 let is_launching = self.launching || self.session_worker.is_some();
-                let label = if is_launching { "Launching rust..." } else if installed {
+                let label = if is_nostalgia {
+                    if is_launching {
+                        "Launching 1.8.9..."
+                    } else {
+                        "Play 1.8.9"
+                    }
+                } else if is_launching {
+                    "Launching rust..."
+                } else if installed {
                     "Play rust"
-                } else { "Play rust (26.3)" };
+                } else {
+                    "Play rust (26.3)"
+                };
                 if stock_pending && !is_launching {
                     let pill_w = (w * 0.56).clamp(270.0, 410.0).min((w - 24.0).max(160.0));
                     let pill_rect = [(w - pill_w) * 0.5, h - 112.0, pill_w, 24.0];
@@ -10553,7 +10569,15 @@ impl Launcher {
                 // The frozen old Volt (1.1.4) never checks for or installs updates.
                 let updates_on = crate::updater::updates_enabled();
                 let (btn_lbl, btn_act, btn_enabled) = if !updates_on {
-                    ("Frozen", Action::CheckForUpdates, false)
+                    (
+                        if self.catalog.config.volt_version.is_nostalgia() {
+                            "Bundled"
+                        } else {
+                            "Frozen"
+                        },
+                        Action::CheckForUpdates,
+                        false,
+                    )
                 } else {
                     match &status {
                     crate::updater::UpdateStatus::Checking => {
@@ -10603,7 +10627,7 @@ impl Launcher {
                     &ui.fit_text(
                         Face::SemiBold,
                         15.5,
-                        &if updates_on { format!("Check for Updates  •  v{installed_ver}") } else { "Volt 1.1.4  •  frozen version".to_owned() },
+                        &if updates_on { format!("Check for Updates  •  v{installed_ver}") } else if self.catalog.config.volt_version.is_nostalgia() { "1.8.9  •  Nos Turbo bundled".to_owned() } else { "Volt 1.1.4  •  frozen version".to_owned() },
                         text_max,
                     ),
                 );
@@ -12411,7 +12435,13 @@ impl Launcher {
                     self.catalog.refresh(&self.home);
                     self.discord_presence_enabled = self.game_settings().extras.discord_presence;
                     self.sync_discord_presence();
-                    self.catalog.status = if version.is_legacy() {
+                    self.catalog.status = if version.is_nostalgia() {
+                        if was_preparing {
+                            "1.8.9 selected (bundled with Volt Plus). The other version's preparation was stopped; what it downloaded is kept. Tap Play: the game files download on first launch if needed, then the game opens directly.".into()
+                        } else {
+                            "1.8.9 selected (bundled with Volt Plus). Tap Play: the game files download on first launch if needed, then the game opens directly.".into()
+                        }
+                    } else if version.is_legacy() {
                         if was_preparing {
                             "Old Volt 1.1.4 selected (frozen, never updates). The other version's preparation was stopped; what it downloaded is kept.".into()
                         } else {
@@ -13206,6 +13236,9 @@ impl Launcher {
                 if crate::updater::updates_enabled() {
                     self.catalog.status = "Checking for updates...".into();
                     crate::updater::check_manual_in_background();
+                } else if self.catalog.config.volt_version.is_nostalgia() {
+                    self.catalog.status =
+                        "Volt updates stay off while 1.8.9 is selected: it never checks for or installs updates.".into();
                 } else {
                     self.catalog.status =
                         "Volt 1.1.4 is frozen: it never checks for or installs updates.".into();

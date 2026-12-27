@@ -932,6 +932,28 @@ pub fn launch_rust(storage_folder: &std::path::Path, player_folder: &std::path::
     .unwrap_or(false)
 }
 
+/// Plays the bundled 1.8.9 selection: asks the Java host to open the Nos
+/// Turbo game activity directly (never its launcher), installing the
+/// hash-pinned APK bundled in this app's assets first when that version is
+/// not installed yet. Returns the host's short result code (`launched`,
+/// `installing`, `needs_permission`, `missing_asset`, `unsupported_abi`,
+/// ...), or `None` when the Java host could not be reached at all. The
+/// install itself finishes in Java, which opens the game directly as soon
+/// as Android reports the install succeeded; the engine downloads the
+/// 1.8.9 files on first entry when they are missing.
+pub fn launch_nostalgia() -> Option<String> {
+    with_context(|env, activity| {
+        let value = env
+            .call_method(activity, "launchNostalgia", "()Ljava/lang/String;")?
+            .l()?;
+        if value.is_null() {
+            return Ok(String::new());
+        }
+        let text: String = env.get_string(&value.into())?.into();
+        Ok(text)
+    })
+}
+
 /// Seals `secret_json` under `StarlingActivity`'s Android Keystore key (`starling-account`) so
 /// `rust`'s in-game profile renewal (`accounts::resume`) seamlessly recognizes Volt Plus's active
 /// account.

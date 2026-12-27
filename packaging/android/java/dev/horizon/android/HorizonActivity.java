@@ -944,4 +944,14 @@ public final class HorizonActivity extends android.app.NativeActivity {
     public boolean syncRustAccountSecret(String key, String secretJson) {
         return StarlingAccountBridge.writeSealedAccountSecret(this, key, secretJson);
     }
+
+    /**
+     * Plays the dashboard's bundled 1.8.9 selection: installs the hash-pinned Nos Turbo APK
+     * bundled in this app's assets on first use, then opens its game activity directly on the
+     * 1.8.9 line (never its launcher). Returns a short result code the Rust dashboard turns
+     * into its status line.
+     */
+    public String launchNostalgia() {
+        return NostalgiaBundled.launch(this);
+    }
 }

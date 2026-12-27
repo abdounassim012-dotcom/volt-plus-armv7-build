@@ -142,6 +142,16 @@ def assets(out):
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir()
     shutil.copyfile(HERE / "media" / "intro.mp4", folder / "intro.mp4")
+    # The dashboard's bundled Nostalgia option: the pinned official APK staged into media/ by
+    # tools/fetch_nostalgia_apk.py --assets-dir packaging/android/media (the Gradle build stages
+    # it into .local/android/gradle-assets instead). Absent here only means that option reports
+    # the asset missing on this legacy-built APK.
+    nostalgia = HERE / "media" / "nostalgia-android-1.0.5.apk"
+    if nostalgia.is_file():
+        shutil.copyfile(nostalgia, folder / "nostalgia-android-1.0.5.apk")
+    else:
+        print("build_apk: no bundled Nostalgia APK in media/; stage it with "
+              "tools/fetch_nostalgia_apk.py --assets-dir packaging/android/media")
     with zipfile.ZipFile(folder / "prepare-kit.zip", "w", zipfile.ZIP_DEFLATED) as kit:
         for entry in PREPARE_KIT:
             path = ROOT / entry
@@ -202,7 +212,7 @@ def link_resources(aapt2, android_jar, out, assets, variant):
         "--min-sdk-version", MIN_SDK, "--target-sdk-version", TARGET_SDK,
         "--version-code", VERSION_CODE, "--version-name", VERSION_NAME,
         *debug,
-        "-0", "mp4", "-A", assets,
+        "-0", "mp4", "-0", "apk", "-A", assets,
         *sorted(compiled.glob("*.flat")),
     )
 

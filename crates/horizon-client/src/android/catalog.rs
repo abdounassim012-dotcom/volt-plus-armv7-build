@@ -64,12 +64,24 @@ impl RendererMode {
 /// (1.1.4): it is frozen, never updates, and keeps its own directory so its
 /// worlds, mods and packs never mix with the current build's. Both engines
 /// share the same process memory — only one runs at a time.
+///
+/// `Nostalgia` is the dashboard's `1.8.9` option. It is not an in-process
+/// engine at all: the official Nostalgia Android 1.0.5 APK (Nos Turbo, which
+/// carries the 26.3 / 1.21.11 / 1.8.9 lines) ships inside the Volt Plus APK as
+/// a bundled asset (fetched and hash-verified at build time by
+/// `tools/fetch_nostalgia_apk.py`, never downloaded on the phone). Selecting
+/// 1.8.9 and tapping Play installs that exact bundled APK once if needed,
+/// then launches the Nos Turbo game activity directly — never its launcher —
+/// with the 1.8.9 line selected, so the engine downloads that line's game
+/// files from Mojang on first entry and opens the game. A newer
+/// separately-installed copy is opened as-is instead of being replaced.
 #[derive(Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum VoltVersion {
     #[default]
     Current,
     Legacy,
+    Nostalgia,
 }
 
 impl VoltVersion {
@@ -78,6 +90,9 @@ impl VoltVersion {
         match self {
             Self::Current => "1.2.3",
             Self::Legacy => "1.1.4",
+            // The Minecraft line this option plays (the bundled Nos Turbo
+            // app that provides it is version 1.0.5 internally).
+            Self::Nostalgia => "1.8.9",
         }
     }
 
@@ -86,6 +101,16 @@ impl VoltVersion {
         match self {
             Self::Current => "1.2.3",
             Self::Legacy => "1.1.4",
+            Self::Nostalgia => "1.8.9",
+        }
+    }
+
+    /// Small caption under the switch label.
+    pub fn caption(self) -> &'static str {
+        match self {
+            Self::Current => "Latest",
+            Self::Legacy => "Frozen",
+            Self::Nostalgia => "Nos Turbo",
         }
     }
 
@@ -97,6 +122,11 @@ impl VoltVersion {
     /// Whether this is the frozen old Volt build.
     pub fn is_legacy(self) -> bool {
         matches!(self, Self::Legacy)
+    }
+
+    /// Whether this is the bundled 1.8.9 (Nos Turbo) option.
+    pub fn is_nostalgia(self) -> bool {
+        matches!(self, Self::Nostalgia)
     }
 }
 
@@ -199,8 +229,9 @@ pub struct Config {
     /// distance are turned down here, and the remember-to-press switch is on.
     #[serde(default)]
     pub discord_overlay_mode: bool,
-    /// Which Volt engine the dashboard boots: current Starling (1.2.3, updating)
-    /// or the frozen old Volt (1.1.4). Each keeps its own game directory.
+    /// Which Volt engine the dashboard boots: current Starling (1.2.3, updating),
+    /// the frozen old Volt (1.1.4), or the bundled 1.8.9 Nos Turbo option. Each
+    /// keeps its own game directory; Nostalgia itself runs as a separate app.
     #[serde(default)]
     pub volt_version: VoltVersion,
 }
@@ -536,7 +567,47 @@ impl Config {
         let _ = std::fs::create_dir_all(&private);
         private
     }
+    /// The Nostalgia selection's own directory, beside the current build's
+    /// shared folder just like the legacy one. The standalone Nostalgia app
+    /// keeps its real data in its own storage; this folder only holds the
+    /// Volt launcher's adopted preferences while Nostalgia is selected, so
+    /// its settings never overwrite the current build's.
+    pub fn nostalgia_root(&self, home: &Path) -> PathBuf {
+        #[cfg(target_os = "android")]
+        if let Some(root) = crate::platform::starling_game_directory()
+            && let Some(parent) = root.parent()
+        {
+            // A developer or preview folder keeps its own sibling, so the three do not mix.
+            let name = root
+                .file_name()
+                .map(|name| format!("{}Nostalgia", name.to_string_lossy()))
+                .unwrap_or_else(|| "VoltNostalgia".to_owned());
+            let candidate = parent.join(name);
+            if std::fs::create_dir_all(&candidate).is_ok() {
+                return candidate;
+            }
+        }
+        let private = home.join("volt-nostalgia");
+        let _ = std::fs::create_dir_all(&private);
+        private
+    }
     pub fn game_home(&self, home: &Path) -> PathBuf {
+        // Nostalgia is a separate app with its own storage; the folder below
+        // only separates this launcher's own settings while it is selected.
+        if self.volt_version.is_nostalgia() {
+            let nostalgia = self.nostalgia_root(home);
+            let target = if self.profile == 0 {
+                nostalgia
+            } else {
+                nostalgia
+                    .join("profiles")
+                    .join(format!("profile-{}", self.profile))
+            };
+            if !target.join(".volt-preferences-adopted").exists() {
+                Self::adopt_preferences(&self.shared_home(home), &target);
+            }
+            return target;
+        }
         // The frozen old Volt (1.1.4) keeps its own directory, separate from
         // Starling's shared folder, so its worlds, mods and packs never mix with
         // the current build's. Both engines share the same process memory; only one
@@ -5198,6 +5269,50 @@ mod world_tests {
             config.game_home(home),
             home.join("profiles").join("profile-2")
         );
+    }
+
+    #[test]
+    fn nostalgia_is_the_bundled_third_dashboard_option() {
+        let nostalgia = VoltVersion::Nostalgia;
+        assert!(nostalgia.is_nostalgia());
+        assert!(!nostalgia.is_legacy());
+        assert!(!nostalgia.updates());
+        assert_eq!(nostalgia.version(), "1.8.9");
+        assert_eq!(nostalgia.label(), "1.8.9");
+        assert_eq!(nostalgia.caption(), "Nos Turbo");
+        // Persisted selections keep their meaning across restarts.
+        assert_eq!(
+            serde_json::to_string(&nostalgia).unwrap(),
+            "\"nostalgia\""
+        );
+        assert_eq!(
+            serde_json::from_str::<VoltVersion>("\"nostalgia\"").unwrap(),
+            nostalgia
+        );
+        // The existing selections are unchanged.
+        assert_eq!(VoltVersion::Current.caption(), "Latest");
+        assert_eq!(VoltVersion::Legacy.caption(), "Frozen");
+        assert!(VoltVersion::Current.updates());
+    }
+
+    #[test]
+    fn nostalgia_keeps_its_own_game_home() {
+        let dir = std::env::temp_dir().join(format!("volt-nostalgia-home-{}", std::process::id()));
+        let mut config = Config::default();
+        let current = config.game_home(&dir);
+        config.volt_version = VoltVersion::Legacy;
+        let legacy = config.game_home(&dir);
+        config.volt_version = VoltVersion::Nostalgia;
+        let nostalgia = config.game_home(&dir);
+        assert_ne!(nostalgia, current);
+        assert_ne!(nostalgia, legacy);
+        assert!(nostalgia.ends_with("volt-nostalgia") || nostalgia.ends_with("StarlingNostalgia"));
+        config.profile = 1;
+        assert_eq!(
+            config.game_home(&dir),
+            nostalgia.join("profiles").join("profile-1")
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
