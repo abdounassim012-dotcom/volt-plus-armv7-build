@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import io
 from pathlib import Path
@@ -87,6 +88,13 @@ class ReleaseAuditTests(unittest.TestCase):
         report = self.inspect(extra={'assets/another.mp4': original})
         self.assertIn('unexpected_asset', {f['kind'] for f in report['findings']})
 
+    def test_only_the_pinned_bundled_nostalgia_is_allowed(self):
+        payload = b'pinned nostalgia apk bytes'
+        with patch.object(audit, 'NOSTALGIA_SHA256', hashlib.sha256(payload).hexdigest()):
+            self.assertEqual(self.inspect(extra={'assets/nostalgia-android-1.0.5.apk': payload})['findings'], [])
+        report = self.inspect(extra={'assets/nostalgia-android-1.0.5.apk': b'not the pinned apk'})
+        self.assertEqual({f['kind'] for f in report['findings']}, {'nostalgia_checksum'})
+
     def test_nexora_archive_is_allowed_but_still_inspected(self):
         media = archive({'manifest.json': b'{}', 'intro/00001.jpg': b'image'})
         self.assertEqual(self.inspect(extra={'assets/nexora.zip': media})['findings'], [])
@@ -145,6 +153,9 @@ class ReleaseAuditTests(unittest.TestCase):
         pinned_digest = 'bd37c5d7eaa020813d029bc4c04726e074ac88940bc93a9d98b64e616c33eb76'
         self.assertIn(pinned_digest, bundled)
         self.assertIn(pinned_digest, fetch_nostalgia)
+        release_audit = (root / 'tools/check_android_release.py').read_text(encoding='utf-8')
+        self.assertIn(pinned_digest, release_audit)
+        self.assertIn('assets/nostalgia-android-1.0.5.apk', release_audit)
         self.assertIn('nostalgia-android-1.0.5.apk', bundled)
         self.assertIn('nostalgia-android-1.0.5.apk', fetch_nostalgia)
         self.assertIn('PackageInstaller', bundled)

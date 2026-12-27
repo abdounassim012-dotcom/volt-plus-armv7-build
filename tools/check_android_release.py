@@ -31,6 +31,12 @@ RUST_ENGINE_ASSETS = {
 # The user-provided intro is the only additional media allowed in a release APK.
 INTRO_ASSET = 'assets/intro.mp4'
 INTRO_SHA256 = '7917a156073ebf9b6534881764eb350e7b51f9929d61416d8d758868c722cccd'
+# Pinned official Nostalgia 1.0.5 APK bundled on arm64-v8a for the dashboard's 1.8.9 option.
+# The build verifies this digest before staging (tools/fetch_nostalgia_apk.py) and the app
+# re-verifies it on-device before installing, so the audit allowlists the exact path below
+# and checks the digest instead of recursing into the nested APK.
+NOSTALGIA_ASSETS = {'assets/nostalgia-android-1.0.5.apk'}
+NOSTALGIA_SHA256 = 'bd37c5d7eaa020813d029bc4c04726e074ac88940bc93a9d98b64e616c33eb76'
 PRIVATE_PARTS = {'accounts', 'accounts.json', 'session.json', 'session-file.json',
                  'control.json', 'servers.dat', 'level.dat', 'options.txt',
                  'android-launch.json', 'android-launcher.json', 'saves', 'profiles',
@@ -75,11 +81,13 @@ def inspect_payload(path, public=False):
                 raise ValueError('APK exceeds audit decompression limits')
             if any(part.lower() in PRIVATE_PARTS for part in parts) or PurePosixPath(name).suffix.lower() in PRIVATE_SUFFIXES:
                 findings.append({'path': full, 'kind': 'private_file'})
-            if depth == 0 and name.startswith('assets/') and name not in ASSETS | BUILD_ASSETS | LICENSE_ASSETS | NEXORA_ASSETS | RUST_ENGINE_ASSETS | {INTRO_ASSET}:
+            if depth == 0 and name.startswith('assets/') and name not in ASSETS | BUILD_ASSETS | LICENSE_ASSETS | NEXORA_ASSETS | RUST_ENGINE_ASSETS | NOSTALGIA_ASSETS | {INTRO_ASSET}:
                 findings.append({'path': full, 'kind': 'unexpected_asset'})
             data = archive.read(entry)
             if depth == 0 and name == INTRO_ASSET and hashlib.sha256(data).hexdigest() != INTRO_SHA256:
                 findings.append({'path': full, 'kind': 'intro_checksum'})
+            if depth == 0 and name in NOSTALGIA_ASSETS and hashlib.sha256(data).hexdigest() != NOSTALGIA_SHA256:
+                findings.append({'path': full, 'kind': 'nostalgia_checksum'})
             for kind, pattern in PATTERNS.items():
                 if pattern.search(data):
                     findings.append({'path': full, 'kind': kind})
