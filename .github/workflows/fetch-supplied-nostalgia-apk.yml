@@ -43,6 +43,27 @@ jobs:
             echo '=== entries ==='
             unzip -Z1 nostalgia-android-1.0.5.apk
           } > nostalgia-inspection.txt
+          rm -rf nostalgia-apk-inspect
+          mkdir nostalgia-apk-inspect
+          cd nostalgia-apk-inspect
+          unzip -q ../nostalgia-android-1.0.5.apk
+          {
+            echo '=== native exported symbols ==='
+            nm -D --defined-only lib/arm64-v8a/libhorizon_android.so 2>/dev/null | head -120 || true
+            echo '=== native version and launch strings ==='
+            strings -a lib/arm64-v8a/libhorizon_android.so | grep -Ei '1[.]8[.]9|1[.]0[.]5|26[.]3|minecraft|horizon|sunrise|starling|nostalgia|open_directly|launcher-play|launcher-open|android-launcher|game-dir|resources' | sort -u | head -1200 || true
+            echo '=== dex launch strings ==='
+            strings -a classes.dex | grep -Ei 'horizon|nostalgia|launcher|direct|game|open_directly|android-launcher|activity|horizon_on_create' | sort -u | head -800 || true
+            echo '=== engine data entries ==='
+            unzip -l assets/engine-data.zip
+            echo '=== engine data text files ==='
+            for f in research-lock.json horizon-resources.json asset-index.json android-launcher.json options.txt; do
+              echo "--- $f ---"
+              unzip -p assets/engine-data.zip "$f" 2>/dev/null | head -c 20000 || true
+              echo
+            done
+          } >> ../nostalgia-inspection.txt
+          cd ..
           cat nostalgia-inspection.txt
       - name: Record the inspection report on the current branch
         run: |
