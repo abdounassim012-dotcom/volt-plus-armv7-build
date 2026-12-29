@@ -2,9 +2,13 @@
 """Temporary offline inspection of the pinned Nostalgia native library."""
 from pathlib import Path
 from elftools.elf.elffile import ELFFile
+from capstone import Cs, CS_ARCH_ARM64, CS_MODE_ARM
+from capstone.arm64 import ARM64_OP_IMM, ARM64_OP_REG
 
 p = Path("lib/arm64-v8a/libhorizon_android.so")
 data = p.read_bytes()
+import hashlib
+print("supplied library sha256", hashlib.sha256(data).hexdigest())
 with p.open("rb") as f:
     elf = ELFFile(f)
     loads = [s for s in elf.iter_segments() if s.header.p_type == "PT_LOAD"]
@@ -44,3 +48,46 @@ with p.open("rb") as f:
     for start, end in [(0x522000, 0x522f00), (0x4c8000, 0x4c9000), (0x54b000, 0x54ba00)]:
         print(f"=== bytes {start:x}..{end:x} ===")
         print(repr(data[start:end]))
+
+    print("=== targeted string cross references ===")
+    needles = [
+        b"HORIZON_GAME_LIBRARY", b"JunXmas/nos-releases", b"NOS_EDITION",
+        b"android-launcher.json", b"horizon-update.apk", b"Checking for updates...",
+    ]
+    targets = {}
+    for needle in needles:
+        start = 0
+        while True:
+            offset = data.find(needle, start)
+            if offset < 0:
+                break
+            address = vaddr(offset)
+            if address is not None:
+                targets.setdefault(address, []).append(needle.decode())
+            start = offset + 1
+    text = elf.get_section_by_name(".text")
+    code = text.data()
+    base = text.header.sh_addr
+    md = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
+    md.detail = True
+    instructions = list(md.disasm(code, base))
+    pages = {}
+    for index, instruction in enumerate(instructions):
+        operands = instruction.operands
+        if instruction.mnemonic == "adrp" and len(operands) >= 2 \
+                and operands[0].type == ARM64_OP_REG and operands[1].type == ARM64_OP_IMM:
+            pages[instruction.reg_name(operands[0].reg)] = operands[1].imm
+        if instruction.mnemonic != "add" or len(operands) < 3:
+            continue
+        if operands[0].type != ARM64_OP_REG or operands[1].type != ARM64_OP_REG \
+                or operands[2].type != ARM64_OP_IMM:
+            continue
+        source = instruction.reg_name(operands[1].reg)
+        if source not in pages:
+            continue
+        address = pages[source] + operands[2].imm
+        if address not in targets:
+            continue
+        print("xref", [hex(address)], targets[address], "at", hex(instruction.address))
+        for nearby in instructions[max(0, index - 8):index + 9]:
+            print(" ", hex(nearby.address), nearby.mnemonic, nearby.op_str)
