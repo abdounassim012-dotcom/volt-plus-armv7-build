@@ -3,7 +3,7 @@
 from pathlib import Path
 from elftools.elf.elffile import ELFFile
 from capstone import Cs, CS_ARCH_ARM64, CS_MODE_ARM
-from capstone.arm64 import ARM64_OP_IMM, ARM64_OP_REG
+from collections import deque
 
 p = Path("lib/arm64-v8a/libhorizon_android.so")
 data = p.read_bytes()
@@ -69,25 +69,29 @@ with p.open("rb") as f:
     code = text.data()
     base = text.header.sh_addr
     md = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
-    md.detail = True
-    instructions = list(md.disasm(code, base))
+    md.detail = False
     pages = {}
-    for index, instruction in enumerate(instructions):
-        operands = instruction.operands
-        if instruction.mnemonic == "adrp" and len(operands) >= 2 \
-                and operands[0].type == ARM64_OP_REG and operands[1].type == ARM64_OP_IMM:
-            pages[instruction.reg_name(operands[0].reg)] = operands[1].imm
-        if instruction.mnemonic != "add" or len(operands) < 3:
+    history = deque(maxlen=17)
+
+    def immediate(text):
+        return int(text.strip().lstrip("#"), 0)
+
+    for instruction in md.disasm(code, base):
+        history.append(instruction)
+        operands = [part.strip() for part in instruction.op_str.split(",")]
+        if instruction.mnemonic == "adrp" and len(operands) >= 2:
+            try:
+                pages[operands[0]] = immediate(operands[1])
+            except ValueError:
+                pass
+        if instruction.mnemonic != "add" or len(operands) < 3 or operands[1] not in pages:
             continue
-        if operands[0].type != ARM64_OP_REG or operands[1].type != ARM64_OP_REG \
-                or operands[2].type != ARM64_OP_IMM:
+        try:
+            address = pages[operands[1]] + immediate(operands[2])
+        except ValueError:
             continue
-        source = instruction.reg_name(operands[1].reg)
-        if source not in pages:
-            continue
-        address = pages[source] + operands[2].imm
         if address not in targets:
             continue
         print("xref", [hex(address)], targets[address], "at", hex(instruction.address))
-        for nearby in instructions[max(0, index - 8):index + 9]:
+        for nearby in history:
             print(" ", hex(nearby.address), nearby.mnemonic, nearby.op_str)
