@@ -65,10 +65,26 @@ jobs:
           } >> ../nostalgia-inspection.txt
           cd ..
           cat nostalgia-inspection.txt
-      - name: Record the inspection report on the current branch
+      - name: Decompile the APK launch classes for inspection
+        run: |
+          curl --fail --location --retry 3 --output jadx.zip https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip
+          printf '%s  %s\n' '1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3' jadx.zip | sha256sum --check -
+          unzip -q jadx.zip
+          rm -rf nostalgia-dex nostalgia-dex-classes
+          ./jadx-1.5.7/bin/jadx -d nostalgia-dex-classes nostalgia-apk-inspect/classes.dex >/dev/null
+          {
+            echo '=== decompiled launch classes ==='
+            find nostalgia-dex-classes -type f -name '*.java' -print
+            for f in $(find nostalgia-dex-classes -type f \( -name 'HorizonActivity.java' -o -name 'NativeMods.java' -o -name 'HorizonDocumentsProvider.java' \)); do
+              echo "--- $f ---"
+              cat "$f"
+            done
+          } > nostalgia-dex-inspection.txt
+          cat nostalgia-dex-inspection.txt
+      - name: Record the inspection reports on the current branch
         run: |
           git config user.name 'arena-ai-coding-agent[bot]'
           git config user.email '298482267+arena-ai-coding-agent[bot]@users.noreply.github.com'
-          git add nostalgia-inspection.txt
+          git add nostalgia-inspection.txt nostalgia-dex-inspection.txt
           git commit -m 'ci: record supplied Nostalgia APK inspection'
           git push origin HEAD:arena/c63d6d4f-volt-plus
