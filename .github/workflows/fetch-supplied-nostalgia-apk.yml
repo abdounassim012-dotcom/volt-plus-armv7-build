@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
         with:
           ref: arena/c63d6d4f-volt-plus
-          persist-credentials: false
+          persist-credentials: true
       - name: Download and verify the supplied APK
         env:
           APK_URL: https://github.com/JunXmas/nos-releases/releases/download/android-v1.0.5/nostalgia-android-1.0.5.apk
