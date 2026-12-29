@@ -37,6 +37,11 @@ jobs:
             aarch64-linux-gnu-objdump -d --start-address=0x165240c --stop-address=0x1653588 lib/arm64-v8a/libhorizon_android.so
             echo '=== supplied on_create region ==='
             aarch64-linux-gnu-objdump -d --start-address=0x1a0e04c --stop-address=0x1a10400 lib/arm64-v8a/libhorizon_android.so
+            echo '=== home and edition helpers ==='
+            for range in 0x2282004:0x2282304 0x16fbc94:0x16fbf94 0x170390c:0x1703c0c 0x231df48:0x2324448 0x21e4c5c:0x21e4d5c 0x21e4c94:0x21e4d94 0x21bc92c:0x21c0b2c 0x42b70a8:0x42b72a8; do
+              start=${range%%:*}; stop=${range##*:}
+              aarch64-linux-gnu-objdump -d --start-address=$start --stop-address=$stop lib/arm64-v8a/libhorizon_android.so
+            done
           } >> nostalgia-static-contract.txt 2>&1
           git config user.name 'arena-ai-coding-agent[bot]'
           git config user.email '298482267+arena-ai-coding-agent[bot]@users.noreply.github.com'

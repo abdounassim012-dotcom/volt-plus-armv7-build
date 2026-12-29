@@ -41,3 +41,6 @@ with p.open("rb") as f:
         if symbol.name in ("android_main", "ANativeActivity_onCreate", "horizon_on_create") \
                 or "getenv" in symbol.name or "chdir" in symbol.name:
             print(symbol.name, hex(symbol.entry.st_value), symbol.entry.st_size)
+    for start, end in [(0x522000, 0x522f00), (0x4c8000, 0x4c9000), (0x54b000, 0x54ba00)]:
+        print(f"=== bytes {start:x}..{end:x} ===")
+        print(repr(data[start:end]))
