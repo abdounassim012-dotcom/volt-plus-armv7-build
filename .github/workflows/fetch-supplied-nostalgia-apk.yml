@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   inspect_emulator:
@@ -91,3 +91,13 @@ jobs:
             nostalgia-emulator.png
           if-no-files-found: warn
           retention-days: 7
+      - name: Record fresh-emulator diagnostics for inspection
+        if: always()
+        run: |
+          if [ ! -f nostalgia-emulator-report.txt ]; then exit 0; fi
+          git config user.name 'arena-ai-coding-agent[bot]'
+          git config user.email '298482267+arena-ai-coding-agent[bot]@users.noreply.github.com'
+          git add -f nostalgia-emulator-report.txt
+          if [ -f nostalgia-emulator.png ]; then git add -f nostalgia-emulator.png; fi
+          git commit -m 'ci: record temporary Nostalgia emulator diagnostics'
+          git push origin HEAD:arena/c63d6d4f-volt-plus
