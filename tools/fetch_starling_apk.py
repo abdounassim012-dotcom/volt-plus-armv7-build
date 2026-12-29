@@ -76,6 +76,7 @@ RESERVED_VOLT_ASSETS = frozenset({
     'assets/bedrock-controls.zip',
     'assets/nexora.zip',
     'assets/intro.mp4',
+    'assets/nostalgia-android-1.0.5.apk',
     'assets/LICENSE.txt',
     'assets/THIRD_PARTY_NOTICES.md',
     'assets/dexopt/baseline.prof',

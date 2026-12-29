@@ -1813,21 +1813,22 @@ impl Launcher {
 
     }
 
-    /// The Volt version switch: current Starling (1.2.3, follows new releases)
-    /// or the frozen old Volt (1.1.4). Each keeps its own game directory; both
-    /// share the same process memory, so only one engine runs at a time.
+    /// The source switch: current Starling (1.2.3), frozen old Volt (1.1.4),
+    /// or the embedded Nostalgia source displayed as 1.8.9. Each keeps its own
+    /// game directory; only one engine runs at a time.
     fn draw_volt_version_switch(&mut self, ui: &mut Ui, rect: [f32; 4]) {
         let [x, y, w, h] = rect;
         let selected = self.catalog.config.volt_version;
         let radius = (h * 0.5).min(20.0);
         ui.rounded(x, y, w, h, radius, my3_surface());
         ui.border(x, y, w, h, radius, my3_border());
-        let seg_w = (w - 4.0) * 0.5;
+        let seg_w = (w - 4.0) / 3.0;
         let seg_h = h - 4.0;
         let seg_r = (seg_h * 0.5).min(18.0);
         for (i, version) in [
             crate::catalog::VoltVersion::Current,
             crate::catalog::VoltVersion::Legacy,
+            crate::catalog::VoltVersion::Nostalgia,
         ]
         .into_iter()
         .enumerate()
@@ -1838,7 +1839,11 @@ impl Launcher {
                 ui.rounded(sx, y + 2.0, seg_w, seg_h, seg_r, my3_accent());
             }
             let ink = if active { my3_on_accent() } else { my3_muted() };
-            let caption = if version.updates() { "Latest" } else { "Frozen" };
+            let caption = match version {
+                crate::catalog::VoltVersion::Current => "Latest",
+                crate::catalog::VoltVersion::Legacy => "Frozen",
+                crate::catalog::VoltVersion::Nostalgia => "Embedded APK 1.0.5",
+            };
             ui.centered_fit(
                 Face::SemiBold,
                 13.0,
@@ -2013,17 +2018,18 @@ impl Launcher {
                 "Background images", Action::OpenWallpapers, false);
         }
 
-        // Volt version switch at the top of the dashboard: the current Starling
-        // build (1.2.3, follows new releases) or the frozen old Volt (1.1.4).
-        // Each keeps its own game directory; both share the same process memory.
-        let volt_switch_w = 172.0_f32;
+        // Source switch at the top of the dashboard. The third segment is the
+        // embedded Nostalgia APK with its exact requested dashboard label, 1.8.9;
+        // its secondary caption keeps the source APK version visible.
+        let volt_switch_w = 246.0_f32;
         let header_free = w - 378.0 - 218.0 - 8.0;
         let switch_in_header = !top_compact && header_free >= volt_switch_w;
         let (volt_switch_rect, scene_shift) = if switch_in_header {
             ([218.0, 8.0, volt_switch_w, 40.0], 0.0_f32)
         } else {
             let cx = (w * 0.25).max(176.0);
-            ([12.0, 96.0, (cx - 24.0).max(140.0), 36.0], 42.0_f32)
+            let row_w = (cx - 24.0).max(246.0).min((w - 24.0).max(140.0));
+            ([12.0, 96.0, row_w, 36.0], 42.0_f32)
         };
         self.draw_volt_version_switch(&mut ui, volt_switch_rect);
 
@@ -7300,7 +7306,7 @@ impl Launcher {
 
     /// Full screen Material 3 view for update detection and automated installation.
     fn draw_update_fullscreen_ui(&mut self, ui: &mut Ui, w: f32, h: f32) {
-        // The frozen old Volt (1.1.4) never offers or shows an update.
+        // Frozen Legacy and pinned Nostalgia never offer or show an update.
         if !crate::updater::updates_enabled() {
             self.catalog.update_ui_open = false;
             return;
@@ -10550,10 +10556,14 @@ impl Launcher {
                 ui.rounded(content_x + 18.0, uc_y + 18.0, 44.0, 44.0, 12.0, my3_accent_soft());
                 ui.icon(Icon::Download, content_x + 29.0, uc_y + 29.0, 22.0, my3_accent());
 
-                // The frozen old Volt (1.1.4) never checks for or installs updates.
+                // Frozen Legacy and pinned Nostalgia never check for or install updates.
                 let updates_on = crate::updater::updates_enabled();
                 let (btn_lbl, btn_act, btn_enabled) = if !updates_on {
-                    ("Frozen", Action::CheckForUpdates, false)
+                    if self.catalog.config.volt_version.is_nostalgia() {
+                        ("Pinned", Action::CheckForUpdates, false)
+                    } else {
+                        ("Frozen", Action::CheckForUpdates, false)
+                    }
                 } else {
                     match &status {
                     crate::updater::UpdateStatus::Checking => {
@@ -10594,6 +10604,13 @@ impl Launcher {
                 let text_x = content_x + 74.0;
                 let text_max = (btn_x - text_x - 14.0).max(80.0);
 
+                let update_title = if updates_on {
+                    format!("Check for Updates  •  v{installed_ver}")
+                } else if self.catalog.config.volt_version.is_nostalgia() {
+                    "Nostalgia 1.8.9  •  embedded APK 1.0.5".to_owned()
+                } else {
+                    "Volt 1.1.4  •  frozen version".to_owned()
+                };
                 ui.text(
                     Face::SemiBold,
                     15.5,
@@ -10603,7 +10620,7 @@ impl Launcher {
                     &ui.fit_text(
                         Face::SemiBold,
                         15.5,
-                        &if updates_on { format!("Check for Updates  •  v{installed_ver}") } else { "Volt 1.1.4  •  frozen version".to_owned() },
+                        &update_title,
                         text_max,
                     ),
                 );
@@ -10674,6 +10691,8 @@ impl Launcher {
                 };
                 let (sub_text, sub_color) = if updates_on {
                     (sub_text, sub_color)
+                } else if self.catalog.config.volt_version.is_nostalgia() {
+                    ("Pinned to embedded APK 1.0.5 / Minecraft 26.3; no runtime APK download or update.".to_owned(), my3_muted())
                 } else {
                     ("This version stays exactly as it is and never updates.".to_owned(), my3_muted())
                 };
@@ -12401,8 +12420,8 @@ impl Launcher {
                     let home = self.catalog.config.game_home(&self.home);
                     std::fs::create_dir_all(&home)?;
                     self.catalog.config.save(&self.home)?;
-                    // Only the current build follows releases; the frozen old
-                    // Volt must never prompt for an update.
+                    // Only Current follows releases; Legacy and pinned Nostalgia
+                    // must never prompt for an update.
                     crate::updater::set_updates_enabled(version.updates());
                     self.invalidate_settings_cache();
                     self.installed_cache = None;
@@ -12411,7 +12430,13 @@ impl Launcher {
                     self.catalog.refresh(&self.home);
                     self.discord_presence_enabled = self.game_settings().extras.discord_presence;
                     self.sync_discord_presence();
-                    self.catalog.status = if version.is_legacy() {
+                    self.catalog.status = if version.is_nostalgia() {
+                        if was_preparing {
+                            "Nostalgia 1.8.9 selected (embedded APK 1.0.5 / Minecraft 26.3). The other preparation was stopped; completed downloads are kept.".into()
+                        } else {
+                            "Nostalgia 1.8.9 selected (embedded APK 1.0.5 / Minecraft 26.3). Play prepares missing files and opens the game directly.".into()
+                        }
+                    } else if version.is_legacy() {
                         if was_preparing {
                             "Old Volt 1.1.4 selected (frozen, never updates). The other version's preparation was stopped; what it downloaded is kept.".into()
                         } else {
@@ -13206,6 +13231,9 @@ impl Launcher {
                 if crate::updater::updates_enabled() {
                     self.catalog.status = "Checking for updates...".into();
                     crate::updater::check_manual_in_background();
+                } else if self.catalog.config.volt_version.is_nostalgia() {
+                    self.catalog.status =
+                        "Nostalgia 1.8.9 is pinned to embedded APK 1.0.5 / Minecraft 26.3; updates are disabled.".into();
                 } else {
                     self.catalog.status =
                         "Volt 1.1.4 is frozen: it never checks for or installs updates.".into();

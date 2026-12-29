@@ -73,6 +73,7 @@ android {
         assets.srcDirs = ['../../.local/android/gradle-assets', 'media']
         res.srcDirs = ['res']
     }
+    // The supplied Nostalgia APK is embedded as an asset, not downloaded by Play.
     androidResources { noCompress += ['mp4', 'apk'] }
     packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += '**/*.so' } }
 }

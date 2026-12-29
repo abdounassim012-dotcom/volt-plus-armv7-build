@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import io
 from pathlib import Path
@@ -86,6 +87,32 @@ class ReleaseAuditTests(unittest.TestCase):
         self.assertIn('intro_checksum', {f['kind'] for f in report['findings']})
         report = self.inspect(extra={'assets/another.mp4': original})
         self.assertIn('unexpected_asset', {f['kind'] for f in report['findings']})
+
+    def test_embedded_nostalgia_apk_is_verified(self):
+        engine = archive({'horizon-resources.json': b'{"minecraft":"26.3"}'})
+        payload = archive({
+            'AndroidManifest.xml': b'manifest',
+            'classes.dex': b'dex',
+            'lib/arm64-v8a/libhorizon_android.so': b'native',
+            'assets/engine-data.zip': engine,
+        })
+        with patch.object(audit, 'NOSTALGIA_APK_SIZE', len(payload)), patch.object(
+                audit, 'NOSTALGIA_APK_SHA256', hashlib.sha256(payload).hexdigest()):
+            report = self.inspect(extra={audit.NOSTALGIA_APK_ASSET: payload})
+            self.assertNotIn('nostalgia_apk_checksum', {f['kind'] for f in report['findings']})
+            self.assertNotIn('nostalgia_engine_version', {f['kind'] for f in report['findings']})
+
+        wrong_engine = archive({'horizon-resources.json': b'{"minecraft":"1.8.9"}'})
+        wrong_payload = archive({
+            'AndroidManifest.xml': b'manifest',
+            'classes.dex': b'dex',
+            'lib/arm64-v8a/libhorizon_android.so': b'native',
+            'assets/engine-data.zip': wrong_engine,
+        })
+        with patch.object(audit, 'NOSTALGIA_APK_SIZE', len(wrong_payload)), patch.object(
+                audit, 'NOSTALGIA_APK_SHA256', hashlib.sha256(wrong_payload).hexdigest()):
+            report = self.inspect(extra={audit.NOSTALGIA_APK_ASSET: wrong_payload})
+            self.assertIn('nostalgia_engine_version', {f['kind'] for f in report['findings']})
 
     def test_nexora_archive_is_allowed_but_still_inspected(self):
         media = archive({'manifest.json': b'{}', 'intro/00001.jpg': b'image'})

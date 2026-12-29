@@ -182,6 +182,7 @@ jobs:
             python3 -m unittest discover -s tests -p 'test_volt_followup.py'
             python3 -m unittest discover -s tests -p 'test_volt_control_runtime.py'
             python3 -m unittest discover -s tests -p 'test_android_rust_bundle.py'
+            python3 -m unittest discover -s tests -p 'test_nostalgia_apk_bundle.py'
           } 2>&1 | tee "$RUNNER_TEMP/volt-debug-build.log"
       - name: Prepare private engine inputs from official downloads
         run: |

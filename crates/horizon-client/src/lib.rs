@@ -104,6 +104,7 @@ pub mod nexora;
 pub mod net;
 pub mod nether_portal;
 pub mod no_resources;
+pub mod nostalgia_apk;
 pub mod official_install;
 pub mod offline_name;
 pub mod old_world;

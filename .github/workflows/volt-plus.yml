@@ -247,6 +247,7 @@ jobs:
             tests/test_volt_followup.py \
             tests/test_volt_control_runtime.py \
             tests/test_android_rust_bundle.py \
+            tests/test_nostalgia_apk_bundle.py \
             tests/test_volt_website.py
       - name: Prepare private engine inputs from official downloads
         run: |

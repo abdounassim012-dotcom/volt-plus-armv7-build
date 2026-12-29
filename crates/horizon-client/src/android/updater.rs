@@ -56,8 +56,9 @@ static CHECKING: AtomicBool = AtomicBool::new(false);
 static AUTO_CHECK_STARTED: AtomicBool = AtomicBool::new(false);
 static AUTO_PROMPT_ACTIVE: AtomicBool = AtomicBool::new(false);
 static LAST_CHECK_UP_TO_DATE: AtomicBool = AtomicBool::new(false);
-/// Whether this build follows new releases. The frozen old Volt (1.1.4) turns
-/// updates off entirely; the current build (1.2.3) keeps them on.
+/// Whether this build follows new releases. Frozen Legacy (1.1.4) and pinned
+/// Nostalgia (dashboard label 1.8.9) turn updates off entirely; Current (1.2.3)
+/// keeps them on.
 static UPDATES_ENABLED: AtomicBool = AtomicBool::new(true);
 
 /// Enables or disables release updates for the selected Volt version.

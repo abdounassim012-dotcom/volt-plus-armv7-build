@@ -57,19 +57,21 @@ impl RendererMode {
     }
 }
 
-/// Which Volt engine the launcher boots from the dashboard switch.
+/// Which engine the launcher boots from the dashboard switch.
 ///
 /// `Current` is the bundled Starling build (1.2.3): it follows the latest
 /// release and the in-app updater stays on. `Legacy` is the old Volt build
 /// (1.1.4): it is frozen, never updates, and keeps its own directory so its
-/// worlds, mods and packs never mix with the current build's. Both engines
-/// share the same process memory — only one runs at a time.
+/// worlds, mods and packs never mix with the current build's. `Nostalgia` is
+/// the separately identified, build-time-embedded source APK displayed as
+/// 1.8.9; its artifact metadata remains APK 1.0.5 / Minecraft 26.3.
 #[derive(Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum VoltVersion {
     #[default]
     Current,
     Legacy,
+    Nostalgia,
 }
 
 impl VoltVersion {
@@ -78,6 +80,7 @@ impl VoltVersion {
         match self {
             Self::Current => "1.2.3",
             Self::Legacy => "1.1.4",
+            Self::Nostalgia => "1.8.9",
         }
     }
 
@@ -86,6 +89,7 @@ impl VoltVersion {
         match self {
             Self::Current => "1.2.3",
             Self::Legacy => "1.1.4",
+            Self::Nostalgia => "1.8.9",
         }
     }
 
@@ -97,6 +101,10 @@ impl VoltVersion {
     /// Whether this is the frozen old Volt build.
     pub fn is_legacy(self) -> bool {
         matches!(self, Self::Legacy)
+    }
+
+    pub fn is_nostalgia(self) -> bool {
+        matches!(self, Self::Nostalgia)
     }
 }
 
@@ -199,8 +207,9 @@ pub struct Config {
     /// distance are turned down here, and the remember-to-press switch is on.
     #[serde(default)]
     pub discord_overlay_mode: bool,
-    /// Which Volt engine the dashboard boots: current Starling (1.2.3, updating)
-    /// or the frozen old Volt (1.1.4). Each keeps its own game directory.
+    /// Which source the dashboard boots: current Starling (1.2.3, updating),
+    /// frozen old Volt (1.1.4), or the embedded Nostalgia source (label 1.8.9).
+    /// Each keeps its own game directory.
     #[serde(default)]
     pub volt_version: VoltVersion,
 }
@@ -536,7 +545,25 @@ impl Config {
         let _ = std::fs::create_dir_all(&private);
         private
     }
+    /// Private directory for the embedded Nostalgia source. It deliberately does
+    /// not use Starling's shared directory or the old Volt directory.
+    pub fn nostalgia_root(&self, home: &Path) -> PathBuf {
+        let root = home.join("nostalgia-1.8.9");
+        let target = if self.profile == 0 {
+            root
+        } else {
+            root.join("profiles").join(format!("profile-{}", self.profile))
+        };
+        let _ = std::fs::create_dir_all(&target);
+        target
+    }
     pub fn game_home(&self, home: &Path) -> PathBuf {
+        // Each selectable source keeps its own worlds, mods and packs. The
+        // Nostalgia option uses a private directory rather than Starling's
+        // shared folder, so preparing it cannot overwrite the Current install.
+        if self.volt_version.is_nostalgia() {
+            return self.nostalgia_root(home);
+        }
         // The frozen old Volt (1.1.4) keeps its own directory, separate from
         // Starling's shared folder, so its worlds, mods and packs never mix with
         // the current build's. Both engines share the same process memory; only one
@@ -1425,7 +1452,7 @@ impl Catalog {
             searches: crate::search_queue::Queue::new(),
         };
         crate::updater::init_home(home);
-        // The frozen old Volt (1.1.4) never updates; only the current build does.
+        // Frozen Legacy and pinned Nostalgia never update; only Current does.
         crate::updater::set_updates_enabled(result.config.volt_version.updates());
         crate::updater::check_in_background();
         result.refresh(home);
@@ -5198,6 +5225,15 @@ mod world_tests {
             config.game_home(home),
             home.join("profiles").join("profile-2")
         );
+    }
+
+    #[test]
+    fn nostalgia_label_and_persisted_value_are_explicit() {
+        let version = VoltVersion::Nostalgia;
+        assert_eq!(version.label(), "1.8.9");
+        assert!(version.is_nostalgia());
+        assert!(!version.updates());
+        assert_eq!(serde_json::to_string(&version).unwrap(), "\"nostalgia\"");
     }
 
     #[test]

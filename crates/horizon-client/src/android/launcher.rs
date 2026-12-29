@@ -243,9 +243,12 @@ impl Launcher {
         {
             return ready;
         }
-        // Each Volt version checks its own prepared resources: Starling for the
-        // current build, the old Volt engine for the frozen 1.1.4 build.
-        let ready = if self.catalog.config.volt_version.is_legacy() {
+        // Each source checks its own prepared resources. The embedded Nostalgia
+        // option uses its private game home and verifies its source marker too.
+        let version = self.catalog.config.volt_version;
+        let ready = if version.is_nostalgia() {
+            horizon_client::nostalgia_apk::ready(&self.catalog.config.game_home(&self.home))
+        } else if version.is_legacy() {
             horizon_client::official_install::ready(&self.home)
         } else {
             crate::rust_handoff::resources_ready(&self.home)
@@ -1932,12 +1935,19 @@ impl Launcher {
         crate::configure_input_mode(self.catalog.config.input_host);
         crate::device_runtime::configure(self.catalog.config.device);
         let replay_for_volt = self.pending_replay.is_some();
-        // The dashboard switch picks the engine: the current Starling build
-        // (1.2.3) boots through the bundled `rust` activity, while the frozen
-        // old Volt (1.1.4) boots the in-process engine below. Replays always
-        // use the old Volt engine.
-        let use_legacy = self.catalog.config.volt_version.is_legacy();
-        if !replay_for_volt && !use_legacy {
+        // The dashboard switch picks the engine: Current uses the bundled
+        // Starling activity, while Legacy and the embedded Nostalgia source
+        // use the direct in-process game launch below. No Nostalgia launcher
+        // activity or intent is involved.
+        let version = self.catalog.config.volt_version;
+        let use_legacy = version.is_legacy();
+        let use_nostalgia = version.is_nostalgia();
+        let launch_home = if use_nostalgia {
+            self.catalog.config.game_home(&self.home)
+        } else {
+            self.home.clone()
+        };
+        if !replay_for_volt && !use_legacy && !use_nostalgia {
             if !crate::rust_handoff::resources_ready(&self.home) {
                 self.launching = false;
                 if self.worker.is_none() {
@@ -2168,7 +2178,12 @@ impl Launcher {
             self.catalog.status = "rust is running.".into();
             return Ok(());
         }
-        if horizon_client::official_install::ready(&self.home) {
+        let resources_ready = if use_nostalgia {
+            horizon_client::nostalgia_apk::ready(&launch_home)
+        } else {
+            horizon_client::official_install::ready(&launch_home)
+        };
+        if resources_ready {
             if !self.launching {
                 self.launching = true;
                 self.error = None;
@@ -2219,9 +2234,8 @@ impl Launcher {
                 return Ok(());
             }
             horizon_client::android_resources::repair_structure_transforms(
-                &self.home.join("engine-data.zip"),
-                &self
-                    .home
+                &launch_home.join("engine-data.zip"),
+                &launch_home
                     .join(".local/horizon-client")
                     .join(horizon_core::VANILLA_VERSION),
             )?;
@@ -2332,8 +2346,7 @@ impl Launcher {
                 self.pending_server.take()
             };
             let request = crate::game_launch::LaunchRequest {
-                resources: self
-                    .home
+                resources: launch_home
                     .join(".local/horizon-client")
                     .join(horizon_core::VANILLA_VERSION),
                 game_home,
@@ -2430,11 +2443,19 @@ impl Launcher {
             self.configure_screen();
             crate::platform::hide_os_pointer();
         } else {
-            if !self.home.join("engine-data.zip").is_file() {
+            if !use_nostalgia && !launch_home.join("engine-data.zip").is_file() {
                 return Err(
                     "This APK is missing its engine data. Install a complete build.".into(),
                 );
             }
+            // AssetManager is thread-local to the Android UI context. Read the
+            // embedded bytes before moving work to the installer thread.
+            let embedded_apk = if use_nostalgia {
+                Some(crate::platform::read_apk_asset(horizon_client::nostalgia_apk::APK_ASSET)
+                    .ok_or("The embedded Nostalgia APK asset is missing from this build.")?)
+            } else {
+                None
+            };
             self.error = None;
             *self
                 .install
@@ -2445,35 +2466,44 @@ impl Launcher {
             self.install_cancelled
                 .store(false, std::sync::atomic::Ordering::Relaxed);
             self.install_transfer.reset();
-            let home = self.home.clone();
+            // A Nostalgia Play tap is a complete request: after missing files
+            // are prepared, continue into the direct in-process launch without
+            // requiring a second tap or opening the Nostalgia dashboard.
+            if use_nostalgia {
+                self.auto_launch_after_install = true;
+            }
+            let home = launch_home.clone();
             let install = self.install.clone();
             let paused = self.install_paused.clone();
             let cancelled = self.install_cancelled.clone();
             let (sender, receiver) = mpsc::channel();
             self.worker = Some(receiver);
             std::thread::spawn(move || {
-                let result =
-                    horizon_client::official_install::install_controlled(&home, |update| {
-                        while paused.load(std::sync::atomic::Ordering::Relaxed)
-                            && !cancelled.load(std::sync::atomic::Ordering::Relaxed)
-                        {
-                            std::thread::sleep(Duration::from_millis(50));
-                        }
-                        if cancelled.load(std::sync::atomic::Ordering::Relaxed) {
-                            return false;
-                        }
-                        let mut current = install
-                            .lock()
-                            .unwrap_or_else(std::sync::PoisonError::into_inner);
-                        let done = if current.stage == update.stage {
-                            current.done.max(update.done)
-                        } else {
-                            update.done
-                        };
-                        *current =
-                            horizon_client::official_install::InstallProgress { done, ..update };
-                        true
-                    });
+                let progress = |update: horizon_client::official_install::InstallProgress| {
+                    while paused.load(std::sync::atomic::Ordering::Relaxed)
+                        && !cancelled.load(std::sync::atomic::Ordering::Relaxed)
+                    {
+                        std::thread::sleep(Duration::from_millis(50));
+                    }
+                    if cancelled.load(std::sync::atomic::Ordering::Relaxed) {
+                        return false;
+                    }
+                    let mut current = install
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner);
+                    let done = if current.stage == update.stage {
+                        current.done.max(update.done)
+                    } else {
+                        update.done
+                    };
+                    *current = horizon_client::official_install::InstallProgress { done, ..update };
+                    true
+                };
+                let result = if let Some(apk) = embedded_apk {
+                    horizon_client::nostalgia_apk::prepare(&home, &apk, &progress)
+                } else {
+                    horizon_client::official_install::install_controlled(&home, &progress)
+                };
                 let _ = sender.send(result.map_err(|e| e.to_string()));
             });
         }

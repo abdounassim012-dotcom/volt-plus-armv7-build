@@ -31,6 +31,13 @@ RUST_ENGINE_ASSETS = {
 # The user-provided intro is the only additional media allowed in a release APK.
 INTRO_ASSET = 'assets/intro.mp4'
 INTRO_SHA256 = '7917a156073ebf9b6534881764eb350e7b51f9929d61416d8d758868c722cccd'
+# User-supplied source APK, fetched and verified by tools/fetch_nostalgia_apk.py at build time.
+NOSTALGIA_APK_ASSET = 'assets/nostalgia-android-1.0.5.apk'
+NOSTALGIA_APK_SHA256 = 'bd37c5d7eaa020813d029bc4c04726e074ac88940bc93a9d98b64e616c33eb76'
+NOSTALGIA_APK_SIZE = 42637930
+ALLOWED_ASSETS = ASSETS | BUILD_ASSETS | LICENSE_ASSETS | NEXORA_ASSETS | RUST_ENGINE_ASSETS | {
+    INTRO_ASSET, NOSTALGIA_APK_ASSET,
+}
 PRIVATE_PARTS = {'accounts', 'accounts.json', 'session.json', 'session-file.json',
                  'control.json', 'servers.dat', 'level.dat', 'options.txt',
                  'android-launch.json', 'android-launcher.json', 'saves', 'profiles',
@@ -75,11 +82,27 @@ def inspect_payload(path, public=False):
                 raise ValueError('APK exceeds audit decompression limits')
             if any(part.lower() in PRIVATE_PARTS for part in parts) or PurePosixPath(name).suffix.lower() in PRIVATE_SUFFIXES:
                 findings.append({'path': full, 'kind': 'private_file'})
-            if depth == 0 and name.startswith('assets/') and name not in ASSETS | BUILD_ASSETS | LICENSE_ASSETS | NEXORA_ASSETS | RUST_ENGINE_ASSETS | {INTRO_ASSET}:
+            if depth == 0 and name.startswith('assets/') and name not in ALLOWED_ASSETS:
                 findings.append({'path': full, 'kind': 'unexpected_asset'})
             data = archive.read(entry)
             if depth == 0 and name == INTRO_ASSET and hashlib.sha256(data).hexdigest() != INTRO_SHA256:
                 findings.append({'path': full, 'kind': 'intro_checksum'})
+            if depth == 0 and name == NOSTALGIA_APK_ASSET:
+                if len(data) != NOSTALGIA_APK_SIZE or hashlib.sha256(data).hexdigest() != NOSTALGIA_APK_SHA256:
+                    findings.append({'path': full, 'kind': 'nostalgia_apk_checksum'})
+                else:
+                    # Check the nested payload without treating the source APK as a
+                    # runtime download or extracting it into the source tree.
+                    with zipfile.ZipFile(io.BytesIO(data)) as nested_apk:
+                        required = {'AndroidManifest.xml', 'classes.dex',
+                                    'lib/arm64-v8a/libhorizon_android.so', 'assets/engine-data.zip'}
+                        if not required.issubset(nested_apk.namelist()):
+                            findings.append({'path': full, 'kind': 'nostalgia_apk_payload'})
+                        else:
+                            with zipfile.ZipFile(io.BytesIO(nested_apk.read('assets/engine-data.zip'))) as engine:
+                                manifest = json.loads(engine.read('horizon-resources.json'))
+                                if manifest.get('minecraft') != '26.3':
+                                    findings.append({'path': full, 'kind': 'nostalgia_engine_version'})
             for kind, pattern in PATTERNS.items():
                 if pattern.search(data):
                     findings.append({'path': full, 'kind': kind})
@@ -114,7 +137,10 @@ def audit(path, aapt2, public=False, app_id='vp.net.voltplus'):
     report['bytes'] = path.stat().st_size
     report['passed'] = not report['findings']
     report['payload_mode'] = 'generated-tables-and-official-downloads' if public else 'private-development'
-    report['bundled_game_resources'] = ['assets/engine-data.zip (generated tables)'] if public else sorted(ASSETS)
+    report['bundled_game_resources'] = (
+        ['assets/engine-data.zip (generated tables)', NOSTALGIA_APK_ASSET]
+        if public else sorted(ASSETS | {NOSTALGIA_APK_ASSET})
+    )
     report['distribution_clearance'] = 'Technical payload audit; no legal certification.'
     report['scope'] = 'Archive paths, packaged assets, known credential patterns, personal compiler paths and manifest debuggability; no exhaustive secret-format guarantee.'
     return report

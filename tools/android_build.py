@@ -135,6 +135,7 @@ def main():
     parser.add_argument('--check', action='store_true', help='Only type-check the Android target')
     parser.add_argument('--clippy', action='store_true', help='Run Android Clippy with warnings denied')
     parser.add_argument('--starling-apk', type=Path, help='Local prebuilt Starling v0.9.1 APK override for offline packaging')
+    parser.add_argument('--nostalgia-apk', type=Path, help='Local copy of the verified Nostalgia APK for offline packaging')
     parser.add_argument('--bootstrap', type=Path, help=argparse.SUPPRESS)  # Old scripts: no longer used.
     args = parser.parse_args()
     if args.debug_apk and (args.public or args.release_candidate or args.release_version_code is not None):
@@ -233,11 +234,26 @@ def main():
                                environment.get('HORIZON_ANDROID_BUILD_COMMIT', 'unknown'))
     assets = ROOT / '.local/android/gradle-assets'
     assets.mkdir(parents=True, exist_ok=True)
+    # Fetch and verify the user-supplied APK at build time, then embed the APK file itself
+    # as an uncompressed asset. The game never downloads an APK when Play is pressed.
+    import sys
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import fetch_nostalgia_apk
+    metadata_tool = tools / ('aapt' + suffix)
+    if not metadata_tool.is_file():
+        metadata_tool = tools / ('aapt2' + suffix)
+    nostalgia_apk = (
+        fetch_nostalgia_apk.stage_apk(assets, args.nostalgia_apk, metadata_tool)
+        if args.nostalgia_apk
+        else fetch_nostalgia_apk.stage_apk(assets, metadata_tool=metadata_tool)
+    )
+    print(
+        f"Embedded Nostalgia APK (source 1.0.5 / Minecraft 26.3): {nostalgia_apk.stat().st_size} bytes",
+        flush=True,
+    )
     # Fetch and unpack the prebuilt Starling APK (`lib/<abi>/*.so` including `libsunrise_android.so`,
     # `libstarling_java*.so`, `libc++_shared.so`, `libemutls.so` / Rust dylibs, adrenotools on
     # arm64-v8a, and runtime assets) into Volt+'s single-APK Gradle staging directory.
-    import sys
-    sys.path.insert(0, str(ROOT / 'tools'))
     import fetch_starling_apk
     starling_result = fetch_starling_apk.fetch_and_stage(
         args.abi,
