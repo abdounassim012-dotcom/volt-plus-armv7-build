@@ -1,1 +1,2832 @@
+=== dynamic entry symbols ===
+000000000429a760 T ANativeActivity_onCreate
+0000000001653588 T Java_dev_horizon_android_HorizonActivity_nativeDisplayRotationChanged
+00000000021d4f24 T Java_dev_horizon_android_HorizonActivity_nativeDocumentResult
+00000000016535a4 T Java_dev_horizon_android_HorizonActivity_nativeInputDevicesChanged
+000000000165240c T android_main
+0000000001653570 T horizon_on_create
+=== exact string offsets ===
+ 4d75a7   --home DIR              Logs and crash reports (default $HORIZON_HOME, else the platform data folder)
+ 4ef9ec Update check failed: 
+ 522807 Should have switched to stored and unencrypted beforehandZipWriter's inner writer is not availableinternal error: entered unreachable code: switch_to_non_encrypting_writer called with incompatible GenericZipWriter variantadvancing IoSlice beyond its lengthadvancing io slices beyond their lengthCosmetics accountfailed to write the buffered dataZipWriter was already closedUnsupported compression levelAES encryption is enabled through FileOptions::with_aes_encryptionUnsupported compressionandroid_main sets account homeminecraft:cakeminecraft:weeping_vinesminecraft:twisting_vinesminecraft:kelpminecraft:big_dripleafminecraft:glow_berriesminecraft:sweet_berriesminecraft:torchflower_seedsminecraft:beetroot_seedsminecraft:wheat_seedsminecraft:melon_seedsminecraft:pumpkin_seedsweapon.mainhandweapon.offhandarmor.feetarmor.legsarmor.chestarmor.headarmor.bodysaddlehorizon:fresh_addhorizon:same_level_movePassengershorizon_android::game::persistxyzhorizon:attachmentsAttachEntityleashShoulderEntityLeftShoulderEntityRightreplaceMore than 2 bytes unexpectedly written to Deflate encoder's closed internal writerstruct Manifeststruct PartFilestruct Headstruct EventNo file has been startedwrite(): ZipWriter was already closedCannot get last fileLarge file option has not been setfailed to write whole bufferoverflow when multiplying duration by scalarnumber of read bytes exceeds limitTryFromIntErrorno entry found for keyMonitorHandleinnerUiKitWindowHandleui_viewui_view_controllera Display implementation returned an error unexpectedlyErrorUnormUnormSrgbHdrinternal error: entered unreachable code: splice should not return > 0 bytes on the fallback pathNOS_EDITIONhorizon_androidclientandroid-error.txtAndroid supplied no application cache directoryAndroid supplied no application data directory
+ 54b880 Too many duplicate filenames in destination folder.Directory contains a symbolic link.Refusing to operate on symbolic links.android-launcher.jsonandroid-launcher.partialImported Worldtext/plainimage/pngapplication/zipapplication/x-ndjsonapplication/octet-streamvnd.android.document/directorydocument_id_display_namemime_typelast_modifiedNostalgiamkdirpacksshadersreportsmime_typeswInvalid Horizon documentConfigurationShader PacksResource Packsoptions.txthorizon-graphics.txthorizon-touch.jsonhorizon-keypad.jsonToo many files in one folder to list safelyRefusing to copy or move symbolic links.Destination is not a valid folder.Clipboard is empty.Refusing to delete a symbolic link.No items selected to delete.The selected item no longer exists.Built-in profile root folders cannot be renamed.HORIZON_GAME_LIBRARYJunXmas/nos-releases1.0.5User-AgentAcceptapplication/vnd.github.v3+jsonNew release with improvements and fixes.assetsbrowser_download_urldigestDownloaded APK failed SHA-256 integrity check. Try again.UpdateCheckersha256sha-256horizon-update.apkGitHub API rate limit reached. Try again in a few minutes.No published release found yet.GitHub Releases request timed out (HTTP 408).Retry-AfterX-RateLimit-ResetNo APK asset found in release.motion_blur | minecraft:crafting_shaped# 1.8.9's recipes in RecipeDispatcher order (the first that matches wins), then FurnaceRecipes.
+ 7c420b  last session exited cleanly with zero unhandled errors..local/horizon-client/26.3options.txtNew player(?i)access.?token|refresh.?token|authorization|bearer |password|client.?secret|xbl3\.0|chat message|connecting to|joining server|player name|username(?i)\b(?:[a-z0-9_-]+\.)+[a-z]{2,}\b|\[[a-f0-9:]+\](?::[0-9]+)?(?i)https?://[^\s\"<>]+|\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?::[0-9]+)?|/data/(?:user|user_de)/[^\s\"<>]+|/storage/emulated/[^\s\"<>]+|[a-z]:\\Users\\[^\\\s]+ui.loadhorizon_android::gamelightcore.motionrest.transformers_modelsminecraft:player#mainminecraft:player_slim#mainminecraft:spin_attack#mainitemsbehavioursblock_entity_renderanimatecore.assetsrendervisibilitybiomesenvironmentcollisionValidating package manifest and assets...hshaderPackage has an invalid ID or filename, File already exists: choose Keep both, Replace or CancelUnpacking world archive into saves/...Running real-time Horizon Native Compiler...Invalid content folderToo many filename conflictsA mod ID cannot be installed twice; choose Replace to update itCannot replace a folder or symbolic linkkaraokeNOS_EDITIONcos# Id s
+ 7c94be  Nostalgia will auto-detect MCPE or GoyControl and save it in the right folder.Cancelled replacing existing control preset.backgroundsChoose a GIF for your custom background (photos are ignored).Theme reset to the Nostalgia default (Nostalgia Hearth).New FolderBuilt-in profile root folders cannot be renamed.Select a single file or folder to rename.Built-in profile root folders cannot be deleted.Select one or more items to delete.Select a file or folder (or tap Export on any row) to export.Checking for updates...join.manyjoin.as_p1join.noYour Nostalgia account. Sign in with Google or Discord.Working...New here: pick your Nos name to create the account.Signed inNos AccountGoogleDiscord3-20 letters, digits or _Create...redpurplegreencrosshair,horizon_android::game::splitHORIZON_SPLITHORIZON_SPLIT_WINDOWSHORIZON_SPLIT_STATSHORIZON_SPLIT_PICKapplication/octet-streamtext/plainimage/pngapplication/zipOnly regular files can be exported.Could not access the Android import cachefile-manager-importsImporting file...Choose a file in Android file picker (or tap Cancel)...Android document picker is unavailableChoose a file to import into this folderFinish or cancel the current import firstCould not access Android's import cacheappearance-importsSelect skin or cape PNG...Waiting for Android file picker...Choose a skin or cape PNGfile-exportsSelect save destination in Android file manager...Android file save picker is unavailableFinish or cancel the current file operation firstcontrol-exportsChoose destination in Android file manager...control-importsImporting control preset...Select a control preset (.json) file...Choose a control preset (.json) 
+ 7d6288 --resourcesThe prepared resources (horizon-prepare's output). Default: `resources` beside the executable, else `.local/horizon-client/26.3`.DIR--game-dirThe game folder: `saves/`, `options.txt`, `resourcepacks/`, `horizon-mods/`, `screenshots/`. Created when missing. Default: the working directory. `--gameDir` is the same.--homeLogs (`logs/latest.log`) and crash reports (`crash-reports/`). Default: `HORIZON_HOME`, else `horizon` in the platform data folder.--player-dirOne player's own files, for several games playing in one game folder at the same time: `options.txt` and the settings beside it, `logs/`, `crash-reports/`, `horizon-player.txt`, `servers.dat`, `hotbar.nbt`, `screenshots/`. Saves, packs, mods and their config, the chat's command history and Play with Friends' relay settings stay in the game folder. A relative path is taken from the folder the game starts in. Created when missing. Default: the game folder, and `--home` for logs. Crash telemetry still follows `--home`'s consent, and `horizon-ctl logs` and the launcher read `--home`'s logs.--widthThe window's starting width (default 1280).NThe window's starting height (default 720).--fullscreenOpens the window fullscreen, whatever `options.txt` says; `options.txt` is not changed.--session-fileThe signed-in account, as the session JSON below. Read once, then deleted.--session-stdinThe same JSON on standard input, so it never touches the disk.--quickPlaySingleplayerOpens this world of `saves/` at start, only if it exists (else the title screen). WORLD is one folder name: a path is refused.WORLD--quickPlayMultiplayerJoins this server at start.HOST[:PORT]--launch-apiPrints the reply below and exits 0, before anything else runs.launch_apiexit_codesThe player quit, or `--help` or `--launch-api` printed.The game stopped on an error. A crash report was saved.The command line was refused: an unknown option, a missing or bad value. No crash report.The game panicked. A crash report was saved.crash_report_lineHorizon: crash report saved to a JSON valueleft_body_stickshoulder_stickright_armright_legplayerpiglincreeperzombiewither_skeletonminecraft:menuminecraft:merchantminecraft:craftingminecraft:lecternhorizon:mount_inventoryminecraft:soul_speedminecraft:flagsis_on_groundminecraft:vehicleenchantmentsstored_enchantmentsrepair_costcustom_namehorizon_android::game::reproname_tagssidebarinputdebugclipboard_text/input/replayhorizon-repro/1createdgame_versionstart_tickrecordings/server/address/server/name/input/recording/world/server/players/world/start/world/start/server/name/start/server/address%Y-%m-%d_%H-%M-%Sfabricforgequiltgallerysource_urlissues_urldiscord_urldonation_urlscategoriesadditional_categoriesfollowerspublishedclient_sideserver_sideurl
+ 92842f effect.nonecrash-reportshorizonXDG_DATA_HOME.local/shareHORIZON_HOMEDebug Info (F3)Swap Hands (F)Screenshot (F2)Hide HUD (F1)Command /Pick BlockPlayer ListOpen ChatInventoryDrop ItemSprintSneakStrafe RightWalk BackStrafe LeftWalk ForwardUse / PlaceAttack / Minekey.keyboard.Mouse LookVirtual MouseWheel DownMouse 5Mouse 4MMB (Pick)RMB (Use)LMB (Attack)UnassignedPipelineCompilationOptionsconstantsstruct CustomButtonFillLinePointstrip_index_formatfront_facecull_modeunclipped_depthpolygon_modeconservativePrimitiveStatealpha_to_coverage_enabledVertexPointListLineListLineStripTriangleListTriangleStripCcwCwno entry found for keyYCbCrQSOFDHTDACRSTSOIEOISOSDQTDNLDRIAPPCOMnumber of read bytes exceeds limitfailed to fill whole bufferTryFromIntErrorNanBoundInvertedBoundsEmptyInputNanMappedBoundVertexBufferLayoutarray_stridestep_modea Display implementation returned an error unexpectedlyErrorVertexStatemoduleentry_pointcompilation_optionsbuffersFragmentStatetargetslabellayoutvertexprimitivedepth_stencilmultisamplemultiview_maskcacheRenderPipelineDescriptorResolveArraySizeErrorPending()
+=== 0x165240c:0x1653570 ===
 
+native/lib/arm64-v8a/libhorizon_android.so:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+000000000165240c <android_main@@Base>:
+ 165240c:	a9bb7bfd 	stp	x29, x30, [sp, #-80]!
+ 1652410:	a90167fc 	stp	x28, x25, [sp, #16]
+ 1652414:	a9025ff8 	stp	x24, x23, [sp, #32]
+ 1652418:	a90357f6 	stp	x22, x21, [sp, #48]
+ 165241c:	a9044ff4 	stp	x20, x19, [sp, #64]
+ 1652420:	910003fd 	mov	x29, sp
+ 1652424:	d14083e9 	sub	x9, sp, #0x20, lsl #12
+ 1652428:	d14007ff 	sub	sp, sp, #0x1, lsl #12
+ 165242c:	f94003ff 	ldr	xzr, [sp]
+ 1652430:	eb2963ff 	cmp	sp, x9
+ 1652434:	54ffffa1 	b.ne	1652428 <android_main@@Base+0x1c>  // b.any
+ 1652438:	d11b43ff 	sub	sp, sp, #0x6d0
+ 165243c:	f94003ff 	ldr	xzr, [sp]
+ 1652440:	f90007e0 	str	x0, [sp, #8]
+ 1652444:	910023e0 	add	x0, sp, #0x8
+ 1652448:	52800121 	mov	w1, #0x9                   	// #9
+ 165244c:	94b19317 	bl	42b70a8 <ANativeActivity_onCreate@@Base+0x1c948>
+ 1652450:	910023e0 	add	x0, sp, #0x8
+ 1652454:	52800141 	mov	w1, #0xa                   	// #10
+ 1652458:	94b19314 	bl	42b70a8 <ANativeActivity_onCreate@@Base+0x1c948>
+ 165245c:	910023e0 	add	x0, sp, #0x8
+ 1652460:	52800361 	mov	w1, #0x1b                  	// #27
+ 1652464:	94b19311 	bl	42b70a8 <ANativeActivity_onCreate@@Base+0x1c948>
+ 1652468:	910023e0 	add	x0, sp, #0x8
+ 165246c:	52800381 	mov	w1, #0x1c                  	// #28
+ 1652470:	94b1930e 	bl	42b70a8 <ANativeActivity_onCreate@@Base+0x1c948>
+ 1652474:	b0ff7248 	adrp	x8, 49b000 <android_main@@Base-0x11b740c>
+ 1652478:	914043f3 	add	x19, sp, #0x10, lsl #12
+ 165247c:	3dc34900 	ldr	q0, [x8, #3360]
+ 1652480:	910b2273 	add	x19, x19, #0x2c8
+ 1652484:	52801fe8 	mov	w8, #0xff                  	// #255
+ 1652488:	f900367f 	str	xzr, [x19, #104]
+ 165248c:	f9003e7f 	str	xzr, [x19, #120]
+ 1652490:	3c828260 	stur	q0, [x19, #40]
+ 1652494:	39022268 	strb	w8, [x19, #136]
+ 1652498:	914083e8 	add	x8, sp, #0x20, lsl #12
+ 165249c:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 16524a0:	90ff7681 	adrp	x1, 522000 <android_main@@Base-0x113040c>
+ 16524a4:	910da421 	add	x1, x1, #0x369
+ 16524a8:	91158108 	add	x8, x8, #0x560
+ 16524ac:	910bc000 	add	x0, x0, #0x2f0
+ 16524b0:	528000e2 	mov	w2, #0x7                   	// #7
+ 16524b4:	9430bed4 	bl	2282004 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0xad0e0>
+ 16524b8:	914083e9 	add	x9, sp, #0x20, lsl #12
+ 16524bc:	910143e8 	add	x8, sp, #0x50
+ 16524c0:	91158129 	add	x9, x9, #0x560
+ 16524c4:	ad420520 	ldp	q0, q1, [x9, #64]
+ 16524c8:	f940312a 	ldr	x10, [x9, #96]
+ 16524cc:	f9005bea 	str	x10, [sp, #176]
+ 16524d0:	ad020500 	stp	q0, q1, [x8, #64]
+ 16524d4:	ad400520 	ldp	q0, q1, [x9]
+ 16524d8:	ad0287e0 	stp	q0, q1, [sp, #80]
+ 16524dc:	ad410122 	ldp	q2, q0, [x9, #32]
+ 16524e0:	d0019cc9 	adrp	x9, 49ec000 <fwrite@plt+0x19b840>
+ 16524e4:	91214129 	add	x9, x9, #0x850
+ 16524e8:	ad0383e2 	stp	q2, q0, [sp, #112]
+ 16524ec:	88dffd29 	ldar	w9, [x9]
+ 16524f0:	35000809 	cbnz	w9, 16525f0 <android_main@@Base+0x1e4>
+ 16524f4:	910143e0 	add	x0, sp, #0x50
+ 16524f8:	94325c68 	bl	22e9698 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x114774>
+ 16524fc:	d0019cc0 	adrp	x0, 49ec000 <fwrite@plt+0x19b840>
+ 1652500:	911f8000 	add	x0, x0, #0x7e0
+ 1652504:	f0019021 	adrp	x1, 4859000 <fwrite@plt+0x8840>
+ 1652508:	911fc021 	add	x1, x1, #0x7f0
+ 165250c:	94c496bb 	bl	4777ff8 <ANativeActivity_onCreate@@Base+0x4dd898>
+ 1652510:	f001a1f7 	adrp	x23, 4a91000 <fwrite@plt+0x240840>
+ 1652514:	911862f7 	add	x23, x23, #0x618
+ 1652518:	37000060 	tbnz	w0, #0, 1652524 <android_main@@Base+0x118>
+ 165251c:	52800068 	mov	w8, #0x3                   	// #3
+ 1652520:	f90002e8 	str	x8, [x23]
+ 1652524:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652528:	910023e0 	add	x0, sp, #0x8
+ 165252c:	910bc108 	add	x8, x8, #0x2f0
+ 1652530:	94b1932f 	bl	42b71ec <ANativeActivity_onCreate@@Base+0x1ca8c>
+ 1652534:	f9401668 	ldr	x8, [x19, #40]
+ 1652538:	b100051f 	cmn	x8, #0x1
+ 165253c:	540007c1 	b.ne	1652634 <android_main@@Base+0x228>  // b.any
+ 1652540:	f94002e8 	ldr	x8, [x23]
+ 1652544:	b4000348 	cbz	x8, 16525ac <android_main@@Base+0x1a0>
+ 1652548:	90ff7688 	adrp	x8, 522000 <android_main@@Base-0x113040c>
+ 165254c:	913a2508 	add	x8, x8, #0xe89
+ 1652550:	528001e9 	mov	w9, #0xf                   	// #15
+ 1652554:	a9062668 	stp	x8, x9, [x19, #96]
+ 1652558:	52800ba9 	mov	w9, #0x5d                  	// #93
+ 165255c:	f9004269 	str	x9, [x19, #128]
+ 1652560:	90ff7229 	adrp	x9, 496000 <android_main@@Base-0x11bc40c>
+ 1652564:	3dc03920 	ldr	q0, [x9, #224]
+ 1652568:	a902a27f 	stp	xzr, x8, [x19, #40]
+ 165256c:	d0ff7228 	adrp	x8, 498000 <android_main@@Base-0x11ba40c>
+ 1652570:	d2800029 	mov	x9, #0x1                   	// #1
+ 1652574:	3c838260 	stur	q0, [x19, #56]
+ 1652578:	3dc1cd00 	ldr	q0, [x8, #1840]
+ 165257c:	f0ff7568 	adrp	x8, 501000 <android_main@@Base-0x115140c>
+ 1652580:	91024508 	add	x8, x8, #0x91
+ 1652584:	f2c01c09 	movk	x9, #0xe0, lsl #32
+ 1652588:	f9002668 	str	x8, [x19, #72]
+ 165258c:	90ff7688 	adrp	x8, 522000 <android_main@@Base-0x113040c>
+ 1652590:	913b7908 	add	x8, x8, #0xede
+ 1652594:	3c850260 	stur	q0, [x19, #80]
+ 1652598:	a9072269 	stp	x9, x8, [x19, #112]
+ 165259c:	914043e1 	add	x1, sp, #0x10, lsl #12
+ 16525a0:	d10007a0 	sub	x0, x29, #0x1
+ 16525a4:	910bc021 	add	x1, x1, #0x2f0
+ 16525a8:	94c496cc 	bl	47780d8 <ANativeActivity_onCreate@@Base+0x4dd978>
+ 16525ac:	f94007e8 	ldr	x8, [sp, #8]
+ 16525b0:	c85f7d09 	ldxr	x9, [x8]
+ 16525b4:	f1000529 	subs	x9, x9, #0x1
+ 16525b8:	c80afd09 	stlxr	w10, x9, [x8]
+ 16525bc:	35ffffaa 	cbnz	w10, 16525b0 <android_main@@Base+0x1a4>
+ 16525c0:	54000081 	b.ne	16525d0 <android_main@@Base+0x1c4>  // b.any
+ 16525c4:	910023e0 	add	x0, sp, #0x8
+ 16525c8:	d50339bf 	dmb	ishld
+ 16525cc:	94b1698c 	bl	42acbfc <ANativeActivity_onCreate@@Base+0x1249c>
+ 16525d0:	914083ff 	add	sp, sp, #0x20, lsl #12
+ 16525d4:	911b43ff 	add	sp, sp, #0x6d0
+ 16525d8:	a9444ff4 	ldp	x20, x19, [sp, #64]
+ 16525dc:	a94357f6 	ldp	x22, x21, [sp, #48]
+ 16525e0:	a9425ff8 	ldp	x24, x23, [sp, #32]
+ 16525e4:	a94167fc 	ldp	x28, x25, [sp, #16]
+ 16525e8:	a8c57bfd 	ldp	x29, x30, [sp], #80
+ 16525ec:	d65f03c0 	ret
+ 16525f0:	ad420500 	ldp	q0, q1, [x8, #64]
+ 16525f4:	f9405be8 	ldr	x8, [sp, #176]
+ 16525f8:	f9004668 	str	x8, [x19, #136]
+ 16525fc:	3c868260 	stur	q0, [x19, #104]
+ 1652600:	3c878261 	stur	q1, [x19, #120]
+ 1652604:	ad4287e0 	ldp	q0, q1, [sp, #80]
+ 1652608:	3c828260 	stur	q0, [x19, #40]
+ 165260c:	3c838261 	stur	q1, [x19, #56]
+ 1652610:	ad4387e0 	ldp	q0, q1, [sp, #112]
+ 1652614:	3c848260 	stur	q0, [x19, #72]
+ 1652618:	3c858261 	stur	q1, [x19, #88]
+ 165261c:	914043e1 	add	x1, sp, #0x10, lsl #12
+ 1652620:	d0019cc0 	adrp	x0, 49ec000 <fwrite@plt+0x19b840>
+ 1652624:	911f8000 	add	x0, x0, #0x7e0
+ 1652628:	910bc021 	add	x1, x1, #0x2f0
+ 165262c:	942e231e 	bl	21db2a4 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x6380>
+ 1652630:	17ffffb3 	b	16524fc <android_main@@Base+0xf0>
+ 1652634:	914083f8 	add	x24, sp, #0x20, lsl #12
+ 1652638:	3cc28260 	ldur	q0, [x19, #40]
+ 165263c:	f9401e68 	ldr	x8, [x19, #56]
+ 1652640:	91158318 	add	x24, x24, #0x560
+ 1652644:	52800039 	mov	w25, #0x1                   	// #1
+ 1652648:	3d8007e0 	str	q0, [sp, #16]
+ 165264c:	f90013e8 	str	x8, [sp, #32]
+ 1652650:	910143e8 	add	x8, sp, #0x50
+ 1652654:	910043e0 	add	x0, sp, #0x10
+ 1652658:	942da8b5 	bl	21bc92c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x96371c>
+ 165265c:	3dc017e0 	ldr	q0, [sp, #80]
+ 1652660:	f94033e8 	ldr	x8, [sp, #96]
+ 1652664:	914043e9 	add	x9, sp, #0x10, lsl #12
+ 1652668:	910b2129 	add	x9, x9, #0x2c8
+ 165266c:	914043f4 	add	x20, sp, #0x10, lsl #12
+ 1652670:	3c828120 	stur	q0, [x9, #40]
+ 1652674:	910b2294 	add	x20, x20, #0x2c8
+ 1652678:	f9001d28 	str	x8, [x9, #56]
+ 165267c:	d0019cc8 	adrp	x8, 49ec000 <fwrite@plt+0x19b840>
+ 1652680:	911f6108 	add	x8, x8, #0x7d8
+ 1652684:	88dffd08 	ldar	w8, [x8]
+ 1652688:	35001548 	cbnz	w8, 1652930 <android_main@@Base+0x524>
+ 165268c:	f9401681 	ldr	x1, [x20, #40]
+ 1652690:	b100043f 	cmn	x1, #0x1
+ 1652694:	540000a0 	b.eq	16526a8 <android_main@@Base+0x29c>  // b.none
+ 1652698:	b4000081 	cbz	x1, 16526a8 <android_main@@Base+0x29c>
+ 165269c:	f9401a80 	ldr	x0, [x20, #48]
+ 16526a0:	52800022 	mov	w2, #0x1                   	// #1
+ 16526a4:	943d62de 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 16526a8:	a941d3f3 	ldp	x19, x20, [sp, #24]
+ 16526ac:	52800039 	mov	w25, #0x1                   	// #1
+ 16526b0:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 16526b4:	aa1303e0 	mov	x0, x19
+ 16526b8:	aa1403e1 	mov	x1, x20
+ 16526bc:	910bc108 	add	x8, x8, #0x2f0
+ 16526c0:	9402a575 	bl	16fbc94 <Java_dev_horizon_android_HorizonActivity_nativeInputDevicesChanged@@Base+0xa86f0>
+ 16526c4:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 16526c8:	910bc000 	add	x0, x0, #0x2f0
+ 16526cc:	9402c490 	bl	170390c <Java_dev_horizon_android_HorizonActivity_nativeInputDevicesChanged@@Base+0xb0368>
+ 16526d0:	aa0003f5 	mov	x21, x0
+ 16526d4:	aa0103f6 	mov	x22, x1
+ 16526d8:	52800039 	mov	w25, #0x1                   	// #1
+ 16526dc:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 16526e0:	910bc000 	add	x0, x0, #0x2f0
+ 16526e4:	94332e19 	bl	231df48 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x149024>
+ 16526e8:	f10012df 	cmp	x22, #0x4
+ 16526ec:	540000c1 	b.ne	1652704 <android_main@@Base+0x2f8>  // b.any
+ 16526f0:	b94002a8 	ldr	w8, [x21]
+ 16526f4:	5286c649 	mov	w9, #0x3632                	// #13874
+ 16526f8:	72a665c9 	movk	w9, #0x332e, lsl #16
+ 16526fc:	6b09011f 	cmp	w8, w9
+ 1652700:	54000100 	b.eq	1652720 <android_main@@Base+0x314>  // b.none
+ 1652704:	52800039 	mov	w25, #0x1                   	// #1
+ 1652708:	90ff7680 	adrp	x0, 522000 <android_main@@Base-0x113040c>
+ 165270c:	9139f800 	add	x0, x0, #0xe7e
+ 1652710:	52800161 	mov	w1, #0xb                   	// #11
+ 1652714:	aa1503e2 	mov	x2, x21
+ 1652718:	aa1603e3 	mov	x3, x22
+ 165271c:	942e4950 	bl	21e4c5c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0xfd38>
+ 1652720:	52800039 	mov	w25, #0x1                   	// #1
+ 1652724:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652728:	910043e0 	add	x0, sp, #0x10
+ 165272c:	910bc108 	add	x8, x8, #0x2f0
+ 1652730:	942da87f 	bl	21bc92c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x96371c>
+ 1652734:	52800039 	mov	w25, #0x1                   	// #1
+ 1652738:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 165273c:	910bc000 	add	x0, x0, #0x2f0
+ 1652740:	947e667c 	bl	35ec130 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x141720c>
+ 1652744:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652748:	528000a9 	mov	w9, #0x5                   	// #5
+ 165274c:	52800039 	mov	w25, #0x1                   	// #1
+ 1652750:	910b2108 	add	x8, x8, #0x2c8
+ 1652754:	f900191f 	str	xzr, [x8, #48]
+ 1652758:	f900211f 	str	xzr, [x8, #64]
+ 165275c:	3900a109 	strb	w9, [x8, #40]
+ 1652760:	914043e2 	add	x2, sp, #0x10, lsl #12
+ 1652764:	aa1303e0 	mov	x0, x19
+ 1652768:	aa1403e1 	mov	x1, x20
+ 165276c:	910bc042 	add	x2, x2, #0x2f0
+ 1652770:	94032b57 	bl	171d4cc <Java_dev_horizon_android_HorizonActivity_nativeInputDevicesChanged@@Base+0xc9f28>
+ 1652774:	b40003c0 	cbz	x0, 16527ec <android_main@@Base+0x3e0>
+ 1652778:	f9000300 	str	x0, [x24]
+ 165277c:	f94002e8 	ldr	x8, [x23]
+ 1652780:	b40002e8 	cbz	x8, 16527dc <android_main@@Base+0x3d0>
+ 1652784:	90019ca9 	adrp	x9, 49e6000 <fwrite@plt+0x195840>
+ 1652788:	914083e8 	add	x8, sp, #0x20, lsl #12
+ 165278c:	914043ea 	add	x10, sp, #0x10, lsl #12
+ 1652790:	f9453129 	ldr	x9, [x9, #2656]
+ 1652794:	91158108 	add	x8, x8, #0x560
+ 1652798:	910b214a 	add	x10, x10, #0x2c8
+ 165279c:	a90527e8 	stp	x8, x9, [sp, #80]
+ 16527a0:	90ff7688 	adrp	x8, 522000 <android_main@@Base-0x113040c>
+ 16527a4:	913a2508 	add	x8, x8, #0xe89
+ 16527a8:	528001e9 	mov	w9, #0xf                   	// #15
+ 16527ac:	a902a548 	stp	x8, x9, [x10, #40]
+ 16527b0:	a903a548 	stp	x8, x9, [x10, #56]
+ 16527b4:	90019048 	adrp	x8, 485a000 <fwrite@plt+0x9840>
+ 16527b8:	91150108 	add	x8, x8, #0x540
+ 16527bc:	f9002548 	str	x8, [x10, #72]
+ 16527c0:	914043e3 	add	x3, sp, #0x10, lsl #12
+ 16527c4:	d0ff73a0 	adrp	x0, 4c8000 <android_main@@Base-0x118a40c>
+ 16527c8:	91025800 	add	x0, x0, #0x96
+ 16527cc:	910143e1 	add	x1, sp, #0x50
+ 16527d0:	910bc063 	add	x3, x3, #0x2f0
+ 16527d4:	52800022 	mov	w2, #0x1                   	// #1
+ 16527d8:	942e492f 	bl	21e4c94 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0xfd70>
+ 16527dc:	52800039 	mov	w25, #0x1                   	// #1
+ 16527e0:	914083e0 	add	x0, sp, #0x20, lsl #12
+ 16527e4:	91158000 	add	x0, x0, #0x560
+ 16527e8:	94333602 	bl	231fff0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x14b0cc>
+ 16527ec:	52800039 	mov	w25, #0x1                   	// #1
+ 16527f0:	910023e0 	add	x0, sp, #0x8
+ 16527f4:	94b1939d 	bl	42b7668 <ANativeActivity_onCreate@@Base+0x1cf08>
+ 16527f8:	b5000180 	cbnz	x0, 1652828 <android_main@@Base+0x41c>
+ 16527fc:	914043ea 	add	x10, sp, #0x10, lsl #12
+ 1652800:	528000e8 	mov	w8, #0x7                   	// #7
+ 1652804:	914043f3 	add	x19, sp, #0x10, lsl #12
+ 1652808:	910b214a 	add	x10, x10, #0x2c8
+ 165280c:	528002a9 	mov	w9, #0x15                  	// #21
+ 1652810:	910b2273 	add	x19, x19, #0x2c8
+ 1652814:	3900a148 	strb	w8, [x10, #40]
+ 1652818:	90ff7688 	adrp	x8, 522000 <android_main@@Base-0x113040c>
+ 165281c:	91175108 	add	x8, x8, #0x5d4
+ 1652820:	a9032548 	stp	x8, x9, [x10, #48]
+ 1652824:	1400000e 	b	165285c <android_main@@Base+0x450>
+ 1652828:	914043e9 	add	x9, sp, #0x10, lsl #12
+ 165282c:	52801fe8 	mov	w8, #0xff                  	// #255
+ 1652830:	914043f3 	add	x19, sp, #0x10, lsl #12
+ 1652834:	910b2129 	add	x9, x9, #0x2c8
+ 1652838:	910b2273 	add	x19, x19, #0x2c8
+ 165283c:	3900a128 	strb	w8, [x9, #40]
+ 1652840:	52800028 	mov	w8, #0x1                   	// #1
+ 1652844:	f9001920 	str	x0, [x9, #48]
+ 1652848:	a90503e8 	stp	x8, x0, [sp, #80]
+ 165284c:	d0019cc8 	adrp	x8, 49ec000 <fwrite@plt+0x19b840>
+ 1652850:	91256108 	add	x8, x8, #0x958
+ 1652854:	88dffd08 	ldar	w8, [x8]
+ 1652858:	35001ba8 	cbnz	w8, 1652bcc <android_main@@Base+0x7c0>
+ 165285c:	52800039 	mov	w25, #0x1                   	// #1
+ 1652860:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 1652864:	910bc000 	add	x0, x0, #0x2f0
+ 1652868:	97fe75cc 	bl	15eff98 <android_main@@Base-0x62474>
+ 165286c:	910023e0 	add	x0, sp, #0x8
+ 1652870:	94b190a3 	bl	42b6afc <ANativeActivity_onCreate@@Base+0x1c39c>
+ 1652874:	f9001660 	str	x0, [x19, #40]
+ 1652878:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 165287c:	b0ff7401 	adrp	x1, 4d3000 <android_main@@Base-0x117f40c>
+ 1652880:	9125d821 	add	x1, x1, #0x976
+ 1652884:	910bc000 	add	x0, x0, #0x2f0
+ 1652888:	52800202 	mov	w2, #0x10                  	// #16
+ 165288c:	94b1a4eb 	bl	42bbc38 <ANativeActivity_onCreate@@Base+0x214d8>
+ 1652890:	f94007e1 	ldr	x1, [sp, #8]
+ 1652894:	f90017e0 	str	x0, [sp, #40]
+ 1652898:	f0019020 	adrp	x0, 4859000 <fwrite@plt+0x8840>
+ 165289c:	91208000 	add	x0, x0, #0x820
+ 16528a0:	94083f15 	bl	18624f4 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x92e4>
+ 16528a4:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 16528a8:	90019180 	adrp	x0, 4882000 <fwrite@plt+0x31840>
+ 16528ac:	9104c000 	add	x0, x0, #0x130
+ 16528b0:	910bc108 	add	x8, x8, #0x2f0
+ 16528b4:	940833bc 	bl	185f7a4 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x6594>
+ 16528b8:	f9401668 	ldr	x8, [x19, #40]
+ 16528bc:	b100051f 	cmn	x8, #0x1
+ 16528c0:	54000441 	b.ne	1652948 <android_main@@Base+0x53c>  // b.any
+ 16528c4:	f94002e8 	ldr	x8, [x23]
+ 16528c8:	b4000248 	cbz	x8, 1652910 <android_main@@Base+0x504>
+ 16528cc:	914043ea 	add	x10, sp, #0x10, lsl #12
+ 16528d0:	90ff7688 	adrp	x8, 522000 <android_main@@Base-0x113040c>
+ 16528d4:	913a2508 	add	x8, x8, #0xe89
+ 16528d8:	528001e9 	mov	w9, #0xf                   	// #15
+ 16528dc:	910b214a 	add	x10, x10, #0x2c8
+ 16528e0:	a902a548 	stp	x8, x9, [x10, #40]
+ 16528e4:	a903a548 	stp	x8, x9, [x10, #56]
+ 16528e8:	90019048 	adrp	x8, 485a000 <fwrite@plt+0x9840>
+ 16528ec:	91168108 	add	x8, x8, #0x5a0
+ 16528f0:	f9002548 	str	x8, [x10, #72]
+ 16528f4:	914043e3 	add	x3, sp, #0x10, lsl #12
+ 16528f8:	90ff7680 	adrp	x0, 522000 <android_main@@Base-0x113040c>
+ 16528fc:	913abc00 	add	x0, x0, #0xeaf
+ 1652900:	910bc063 	add	x3, x3, #0x2f0
+ 1652904:	52800be1 	mov	w1, #0x5f                  	// #95
+ 1652908:	52800022 	mov	w2, #0x1                   	// #1
+ 165290c:	942e48e2 	bl	21e4c94 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0xfd70>
+ 1652910:	f94017e8 	ldr	x8, [sp, #40]
+ 1652914:	b4000068 	cbz	x8, 1652920 <android_main@@Base+0x514>
+ 1652918:	9100a3e0 	add	x0, sp, #0x28
+ 165291c:	94b1a4ca 	bl	42bbc44 <ANativeActivity_onCreate@@Base+0x214e4>
+ 1652920:	d10007a0 	sub	x0, x29, #0x1
+ 1652924:	2a1f03f9 	mov	w25, wzr
+ 1652928:	943401e3 	bl	23530b4 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x17e190>
+ 165292c:	14000294 	b	165337c <android_main@@Base+0xf70>
+ 1652930:	914043e1 	add	x1, sp, #0x10, lsl #12
+ 1652934:	d0019cc0 	adrp	x0, 49ec000 <fwrite@plt+0x19b840>
+ 1652938:	911f0000 	add	x0, x0, #0x7c0
+ 165293c:	910bc021 	add	x1, x1, #0x2f0
+ 1652940:	942e215c 	bl	21daeb0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x5f8c>
+ 1652944:	17ffff52 	b	165268c <android_main@@Base+0x280>
+ 1652948:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 165294c:	910b2108 	add	x8, x8, #0x2c8
+ 1652950:	3cc28100 	ldur	q0, [x8, #40]
+ 1652954:	f9401d08 	ldr	x8, [x8, #56]
+ 1652958:	3d800fe0 	str	q0, [sp, #48]
+ 165295c:	f90023e8 	str	x8, [sp, #64]
+ 1652960:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652964:	9100c3e0 	add	x0, sp, #0x30
+ 1652968:	910bc108 	add	x8, x8, #0x2f0
+ 165296c:	942da7f0 	bl	21bc92c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x96371c>
+ 1652970:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 1652974:	910bc000 	add	x0, x0, #0x2f0
+ 1652978:	947e5ea7 	bl	35ea414 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x14154f0>
+ 165297c:	3dc00fe0 	ldr	q0, [sp, #48]
+ 1652980:	f94023e8 	ldr	x8, [sp, #64]
+ 1652984:	914043e9 	add	x9, sp, #0x10, lsl #12
+ 1652988:	910b2129 	add	x9, x9, #0x2c8
+ 165298c:	52800035 	mov	w21, #0x1                   	// #1
+ 1652990:	3c828120 	stur	q0, [x9, #40]
+ 1652994:	f9001d28 	str	x8, [x9, #56]
+ 1652998:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 165299c:	910bc000 	add	x0, x0, #0x2f0
+ 16529a0:	94561dcb 	bl	2bda0cc <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0xa051a8>
+ 16529a4:	d503201f 	nop
+ 16529a8:	106ddbe0 	adr	x0, 172e524 <Java_dev_horizon_android_HorizonActivity_nativeInputDevicesChanged@@Base+0xdaf80>
+ 16529ac:	d503201f 	nop
+ 16529b0:	106ddc01 	adr	x1, 172e530 <Java_dev_horizon_android_HorizonActivity_nativeInputDevicesChanged@@Base+0xdaf8c>
+ 16529b4:	9486471c 	bl	37e4624 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x160f700>
+ 16529b8:	a941d3f3 	ldp	x19, x20, [sp, #24]
+ 16529bc:	914043e9 	add	x9, sp, #0x10, lsl #12
+ 16529c0:	914043f6 	add	x22, sp, #0x10, lsl #12
+ 16529c4:	52803fe8 	mov	w8, #0x1ff                 	// #511
+ 16529c8:	910b2129 	add	x9, x9, #0x2c8
+ 16529cc:	910b22d6 	add	x22, x22, #0x2c8
+ 16529d0:	b9002928 	str	w8, [x9, #40]
+ 16529d4:	3900b135 	strb	w21, [x9, #44]
+ 16529d8:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 16529dc:	aa1303e1 	mov	x1, x19
+ 16529e0:	aa1403e2 	mov	x2, x20
+ 16529e4:	910bc000 	add	x0, x0, #0x2f0
+ 16529e8:	94c6e9dd 	bl	480d15c <ANativeActivity_onCreate@@Base+0x5729fc>
+ 16529ec:	b5000a60 	cbnz	x0, 1652b38 <android_main@@Base+0x72c>
+ 16529f0:	aa1303e0 	mov	x0, x19
+ 16529f4:	aa1403e1 	mov	x1, x20
+ 16529f8:	94c72e2f 	bl	481e2b4 <ANativeActivity_onCreate@@Base+0x583b54>
+ 16529fc:	b50009e0 	cbnz	x0, 1652b38 <android_main@@Base+0x72c>
+ 1652a00:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652a04:	910043e0 	add	x0, sp, #0x10
+ 1652a08:	910bc108 	add	x8, x8, #0x2f0
+ 1652a0c:	942da7c8 	bl	21bc92c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x96371c>
+ 1652a10:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 1652a14:	90ff7681 	adrp	x1, 522000 <android_main@@Base-0x113040c>
+ 1652a18:	913a6021 	add	x1, x1, #0xe98
+ 1652a1c:	910bc000 	add	x0, x0, #0x2f0
+ 1652a20:	528000c2 	mov	w2, #0x6                   	// #6
+ 1652a24:	94813b4b 	bl	36a1750 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x14cc82c>
+ 1652a28:	aa1303e0 	mov	x0, x19
+ 1652a2c:	aa1403e1 	mov	x1, x20
+ 1652a30:	94035501 	bl	1727e34 <Java_dev_horizon_android_HorizonActivity_nativeInputDevicesChanged@@Base+0xd4890>
+ 1652a34:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652a38:	90ff7682 	adrp	x2, 522000 <android_main@@Base-0x113040c>
+ 1652a3c:	913a7842 	add	x2, x2, #0xe9e
+ 1652a40:	910bc108 	add	x8, x8, #0x2f0
+ 1652a44:	aa1303e0 	mov	x0, x19
+ 1652a48:	aa1403e1 	mov	x1, x20
+ 1652a4c:	52800223 	mov	w3, #0x11                  	// #17
+ 1652a50:	94c6d239 	bl	4807334 <ANativeActivity_onCreate@@Base+0x56cbd4>
+ 1652a54:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652a58:	910b2108 	add	x8, x8, #0x2c8
+ 1652a5c:	a9430515 	ldp	x21, x1, [x8, #48]
+ 1652a60:	aa1503e0 	mov	x0, x21
+ 1652a64:	94c71e83 	bl	481a470 <ANativeActivity_onCreate@@Base+0x57fd10>
+ 1652a68:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652a6c:	aa0003f6 	mov	x22, x0
+ 1652a70:	910b2108 	add	x8, x8, #0x2c8
+ 1652a74:	f9401501 	ldr	x1, [x8, #40]
+ 1652a78:	b4000081 	cbz	x1, 1652a88 <android_main@@Base+0x67c>
+ 1652a7c:	aa1503e0 	mov	x0, x21
+ 1652a80:	52800022 	mov	w2, #0x1                   	// #1
+ 1652a84:	943d61e6 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1652a88:	f9002bf6 	str	x22, [sp, #80]
+ 1652a8c:	b4000096 	cbz	x22, 1652a9c <android_main@@Base+0x690>
+ 1652a90:	52800035 	mov	w21, #0x1                   	// #1
+ 1652a94:	910143e0 	add	x0, sp, #0x50
+ 1652a98:	94333556 	bl	231fff0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x14b0cc>
+ 1652a9c:	f94017e8 	ldr	x8, [sp, #40]
+ 1652aa0:	f100011f 	cmp	x8, #0x0
+ 1652aa4:	1a9f17f9 	cset	w25, eq	// eq = none
+ 1652aa8:	b40014a8 	cbz	x8, 1652d3c <android_main@@Base+0x930>
+ 1652aac:	914043e9 	add	x9, sp, #0x10, lsl #12
+ 1652ab0:	910b2129 	add	x9, x9, #0x2c8
+ 1652ab4:	f9000928 	str	x8, [x9, #16]
+ 1652ab8:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652abc:	90ff7682 	adrp	x2, 522000 <android_main@@Base-0x113040c>
+ 1652ac0:	910c6042 	add	x2, x2, #0x318
+ 1652ac4:	910bc108 	add	x8, x8, #0x2f0
+ 1652ac8:	aa1303e0 	mov	x0, x19
+ 1652acc:	aa1403e1 	mov	x1, x20
+ 1652ad0:	52800263 	mov	w3, #0x13                  	// #19
+ 1652ad4:	94c6d218 	bl	4807334 <ANativeActivity_onCreate@@Base+0x56cbd4>
+ 1652ad8:	914043ea 	add	x10, sp, #0x10, lsl #12
+ 1652adc:	d2802008 	mov	x8, #0x100                 	// #256
+ 1652ae0:	914043f6 	add	x22, sp, #0x10, lsl #12
+ 1652ae4:	910b214a 	add	x10, x10, #0x2c8
+ 1652ae8:	f2a02008 	movk	x8, #0x100, lsl #16
+ 1652aec:	d2c036c9 	mov	x9, #0x1b600000000         	// #1881195675648
+ 1652af0:	a9430955 	ldp	x21, x2, [x10, #48]
+ 1652af4:	f2c00028 	movk	x8, #0x1, lsl #32
+ 1652af8:	910b22d6 	add	x22, x22, #0x2c8
+ 1652afc:	a90523e9 	stp	x9, x8, [sp, #80]
+ 1652b00:	914083e8 	add	x8, sp, #0x20, lsl #12
+ 1652b04:	910143e0 	add	x0, sp, #0x50
+ 1652b08:	aa1503e1 	mov	x1, x21
+ 1652b0c:	91158108 	add	x8, x8, #0x560
+ 1652b10:	94c711bf 	bl	481720c <ANativeActivity_onCreate@@Base+0x57caac>
+ 1652b14:	f94016c1 	ldr	x1, [x22, #40]
+ 1652b18:	b4000081 	cbz	x1, 1652b28 <android_main@@Base+0x71c>
+ 1652b1c:	aa1503e0 	mov	x0, x21
+ 1652b20:	52800022 	mov	w2, #0x1                   	// #1
+ 1652b24:	943d61be 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1652b28:	b9400308 	ldr	w8, [x24]
+ 1652b2c:	340005a8 	cbz	w8, 1652be0 <android_main@@Base+0x7d4>
+ 1652b30:	f9400715 	ldr	x21, [x24, #8]
+ 1652b34:	14000062 	b	1652cbc <android_main@@Base+0x8b0>
+ 1652b38:	f9000ac0 	str	x0, [x22, #16]
+ 1652b3c:	f94002e8 	ldr	x8, [x23]
+ 1652b40:	b40003e8 	cbz	x8, 1652bbc <android_main@@Base+0x7b0>
+ 1652b44:	914083e8 	add	x8, sp, #0x20, lsl #12
+ 1652b48:	90019ca9 	adrp	x9, 49e6000 <fwrite@plt+0x195840>
+ 1652b4c:	914043ea 	add	x10, sp, #0x10, lsl #12
+ 1652b50:	91158108 	add	x8, x8, #0x560
+ 1652b54:	910b214a 	add	x10, x10, #0x2c8
+ 1652b58:	a9005113 	stp	x19, x20, [x8]
+ 1652b5c:	914083e8 	add	x8, sp, #0x20, lsl #12
+ 1652b60:	f9453529 	ldr	x9, [x9, #2664]
+ 1652b64:	91158108 	add	x8, x8, #0x560
+ 1652b68:	a90527e8 	stp	x8, x9, [sp, #80]
+ 1652b6c:	90019ca9 	adrp	x9, 49e6000 <fwrite@plt+0x195840>
+ 1652b70:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652b74:	f9453129 	ldr	x9, [x9, #2656]
+ 1652b78:	910b6108 	add	x8, x8, #0x2d8
+ 1652b7c:	a90627e8 	stp	x8, x9, [sp, #96]
+ 1652b80:	90ff7688 	adrp	x8, 522000 <android_main@@Base-0x113040c>
+ 1652b84:	913a2508 	add	x8, x8, #0xe89
+ 1652b88:	528001e9 	mov	w9, #0xf                   	// #15
+ 1652b8c:	a902a548 	stp	x8, x9, [x10, #40]
+ 1652b90:	a903a548 	stp	x8, x9, [x10, #56]
+ 1652b94:	90019048 	adrp	x8, 485a000 <fwrite@plt+0x9840>
+ 1652b98:	91156108 	add	x8, x8, #0x558
+ 1652b9c:	f9002548 	str	x8, [x10, #72]
+ 1652ba0:	914043e3 	add	x3, sp, #0x10, lsl #12
+ 1652ba4:	f0ff7380 	adrp	x0, 4c5000 <android_main@@Base-0x118d40c>
+ 1652ba8:	9113e400 	add	x0, x0, #0x4f9
+ 1652bac:	910143e1 	add	x1, sp, #0x50
+ 1652bb0:	910bc063 	add	x3, x3, #0x2f0
+ 1652bb4:	52800022 	mov	w2, #0x1                   	// #1
+ 1652bb8:	942e4837 	bl	21e4c94 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0xfd70>
+ 1652bbc:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 1652bc0:	910b6000 	add	x0, x0, #0x2d8
+ 1652bc4:	9433350b 	bl	231fff0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x14b0cc>
+ 1652bc8:	17ffff52 	b	1652910 <android_main@@Base+0x504>
+ 1652bcc:	d0019cc0 	adrp	x0, 49ec000 <fwrite@plt+0x19b840>
+ 1652bd0:	91254000 	add	x0, x0, #0x950
+ 1652bd4:	910143e1 	add	x1, sp, #0x50
+ 1652bd8:	942e21a5 	bl	21db26c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x6348>
+ 1652bdc:	17ffff20 	b	165285c <android_main@@Base+0x450>
+ 1652be0:	b9400708 	ldr	w8, [x24, #4]
+ 1652be4:	b90002c8 	str	w8, [x22]
+ 1652be8:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 1652bec:	914043e1 	add	x1, sp, #0x10, lsl #12
+ 1652bf0:	910b6000 	add	x0, x0, #0x2d8
+ 1652bf4:	910b2021 	add	x1, x1, #0x2c8
+ 1652bf8:	97fe9e91 	bl	15fa63c <android_main@@Base-0x57dd0>
+ 1652bfc:	360000c0 	tbz	w0, #0, 1652c14 <android_main@@Base+0x808>
+ 1652c00:	b94002c0 	ldr	w0, [x22]
+ 1652c04:	aa0103f5 	mov	x21, x1
+ 1652c08:	94c7f2b6 	bl	484f6e0 <close@plt>
+ 1652c0c:	b5000595 	cbnz	x21, 1652cbc <android_main@@Base+0x8b0>
+ 1652c10:	14000047 	b	1652d2c <android_main@@Base+0x920>
+ 1652c14:	b94002c0 	ldr	w0, [x22]
+ 1652c18:	94c7f2b2 	bl	484f6e0 <close@plt>
+ 1652c1c:	90ff7682 	adrp	x2, 522000 <android_main@@Base-0x113040c>
+ 1652c20:	910c6042 	add	x2, x2, #0x318
+ 1652c24:	910143e8 	add	x8, sp, #0x50
+ 1652c28:	aa1303e0 	mov	x0, x19
+ 1652c2c:	aa1403e1 	mov	x1, x20
+ 1652c30:	52800263 	mov	w3, #0x13                  	// #19
+ 1652c34:	94c6d1c0 	bl	4807334 <ANativeActivity_onCreate@@Base+0x56cbd4>
+ 1652c38:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652c3c:	90ff7682 	adrp	x2, 522000 <android_main@@Base-0x113040c>
+ 1652c40:	910cac42 	add	x2, x2, #0x32b
+ 1652c44:	910bc108 	add	x8, x8, #0x2f0
+ 1652c48:	aa1303e0 	mov	x0, x19
+ 1652c4c:	aa1403e1 	mov	x1, x20
+ 1652c50:	528001e3 	mov	w3, #0xf                   	// #15
+ 1652c54:	94c6d1b8 	bl	4807334 <ANativeActivity_onCreate@@Base+0x56cbd4>
+ 1652c58:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652c5c:	a94587f3 	ldp	x19, x1, [sp, #88]
+ 1652c60:	910b2108 	add	x8, x8, #0x2c8
+ 1652c64:	914043f6 	add	x22, sp, #0x10, lsl #12
+ 1652c68:	a9430d14 	ldp	x20, x3, [x8, #48]
+ 1652c6c:	910b22d6 	add	x22, x22, #0x2c8
+ 1652c70:	aa1303e0 	mov	x0, x19
+ 1652c74:	aa1403e2 	mov	x2, x20
+ 1652c78:	94c720b0 	bl	481af38 <ANativeActivity_onCreate@@Base+0x5807d8>
+ 1652c7c:	f94016c1 	ldr	x1, [x22, #40]
+ 1652c80:	aa0003f5 	mov	x21, x0
+ 1652c84:	b50000a1 	cbnz	x1, 1652c98 <android_main@@Base+0x88c>
+ 1652c88:	f9402be1 	ldr	x1, [sp, #80]
+ 1652c8c:	b5000101 	cbnz	x1, 1652cac <android_main@@Base+0x8a0>
+ 1652c90:	b5000175 	cbnz	x21, 1652cbc <android_main@@Base+0x8b0>
+ 1652c94:	14000026 	b	1652d2c <android_main@@Base+0x920>
+ 1652c98:	aa1403e0 	mov	x0, x20
+ 1652c9c:	52800022 	mov	w2, #0x1                   	// #1
+ 1652ca0:	943d615f 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1652ca4:	f9402be1 	ldr	x1, [sp, #80]
+ 1652ca8:	b4ffff41 	cbz	x1, 1652c90 <android_main@@Base+0x884>
+ 1652cac:	aa1303e0 	mov	x0, x19
+ 1652cb0:	52800022 	mov	w2, #0x1                   	// #1
+ 1652cb4:	943d615a 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1652cb8:	b40003b5 	cbz	x21, 1652d2c <android_main@@Base+0x920>
+ 1652cbc:	f9000315 	str	x21, [x24]
+ 1652cc0:	f94002e8 	ldr	x8, [x23]
+ 1652cc4:	b40002e8 	cbz	x8, 1652d20 <android_main@@Base+0x914>
+ 1652cc8:	90019ca9 	adrp	x9, 49e6000 <fwrite@plt+0x195840>
+ 1652ccc:	914083e8 	add	x8, sp, #0x20, lsl #12
+ 1652cd0:	914043ea 	add	x10, sp, #0x10, lsl #12
+ 1652cd4:	f9453129 	ldr	x9, [x9, #2656]
+ 1652cd8:	91158108 	add	x8, x8, #0x560
+ 1652cdc:	910b214a 	add	x10, x10, #0x2c8
+ 1652ce0:	a90527e8 	stp	x8, x9, [sp, #80]
+ 1652ce4:	90ff7688 	adrp	x8, 522000 <android_main@@Base-0x113040c>
+ 1652ce8:	913a2508 	add	x8, x8, #0xe89
+ 1652cec:	528001e9 	mov	w9, #0xf                   	// #15
+ 1652cf0:	a902a548 	stp	x8, x9, [x10, #40]
+ 1652cf4:	a903a548 	stp	x8, x9, [x10, #56]
+ 1652cf8:	90019048 	adrp	x8, 485a000 <fwrite@plt+0x9840>
+ 1652cfc:	9115c108 	add	x8, x8, #0x570
+ 1652d00:	f9002548 	str	x8, [x10, #72]
+ 1652d04:	914043e3 	add	x3, sp, #0x10, lsl #12
+ 1652d08:	b0ff72c0 	adrp	x0, 4ab000 <android_main@@Base-0x11a740c>
+ 1652d0c:	910db800 	add	x0, x0, #0x36e
+ 1652d10:	910143e1 	add	x1, sp, #0x50
+ 1652d14:	910bc063 	add	x3, x3, #0x2f0
+ 1652d18:	52800022 	mov	w2, #0x1                   	// #1
+ 1652d1c:	942e47de 	bl	21e4c94 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0xfd70>
+ 1652d20:	914083e0 	add	x0, sp, #0x20, lsl #12
+ 1652d24:	91158000 	add	x0, x0, #0x560
+ 1652d28:	943334b2 	bl	231fff0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x14b0cc>
+ 1652d2c:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 1652d30:	2a1f03f5 	mov	w21, wzr
+ 1652d34:	910b6000 	add	x0, x0, #0x2d8
+ 1652d38:	94b1a3c3 	bl	42bbc44 <ANativeActivity_onCreate@@Base+0x214e4>
+ 1652d3c:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652d40:	910043e0 	add	x0, sp, #0x10
+ 1652d44:	2a1903f5 	mov	w21, w25
+ 1652d48:	910bc108 	add	x8, x8, #0x2f0
+ 1652d4c:	942da6f8 	bl	21bc92c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x96371c>
+ 1652d50:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 1652d54:	910143e8 	add	x8, sp, #0x50
+ 1652d58:	2a1903f5 	mov	w21, w25
+ 1652d5c:	910bc000 	add	x0, x0, #0x2f0
+ 1652d60:	942eb398 	bl	21ffbc0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x2ac9c>
+ 1652d64:	914083e8 	add	x8, sp, #0x20, lsl #12
+ 1652d68:	f0019020 	adrp	x0, 4859000 <fwrite@plt+0x8840>
+ 1652d6c:	91208000 	add	x0, x0, #0x820
+ 1652d70:	91172108 	add	x8, x8, #0x5c8
+ 1652d74:	914083f3 	add	x19, sp, #0x20, lsl #12
+ 1652d78:	91172273 	add	x19, x19, #0x5c8
+ 1652d7c:	94083eae 	bl	1862834 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x9624>
+ 1652d80:	f9403708 	ldr	x8, [x24, #104]
+ 1652d84:	f100091f 	cmp	x8, #0x2
+ 1652d88:	54000081 	b.ne	1652d98 <android_main@@Base+0x98c>  // b.any
+ 1652d8c:	91002260 	add	x0, x19, #0x8
+ 1652d90:	9430a77c 	bl	227cb80 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0xa7c5c>
+ 1652d94:	14000028 	b	1652e34 <android_main@@Base+0xa28>
+ 1652d98:	914083f3 	add	x19, sp, #0x20, lsl #12
+ 1652d9c:	914043ea 	add	x10, sp, #0x10, lsl #12
+ 1652da0:	f940a309 	ldr	x9, [x24, #320]
+ 1652da4:	91172273 	add	x19, x19, #0x5c8
+ 1652da8:	910b214a 	add	x10, x10, #0x2c8
+ 1652dac:	3cca8260 	ldur	q0, [x19, #168]
+ 1652db0:	3ccb8261 	ldur	q1, [x19, #184]
+ 1652db4:	3cc78264 	ldur	q4, [x19, #120]
+ 1652db8:	3ccc8262 	ldur	q2, [x19, #200]
+ 1652dbc:	3cc98263 	ldur	q3, [x19, #152]
+ 1652dc0:	f9008149 	str	x9, [x10, #256]
+ 1652dc4:	ad068540 	stp	q0, q1, [x10, #208]
+ 1652dc8:	3cc58260 	ldur	q0, [x19, #88]
+ 1652dcc:	3cc68261 	ldur	q1, [x19, #104]
+ 1652dd0:	3c8f0142 	stur	q2, [x10, #240]
+ 1652dd4:	3cc48262 	ldur	q2, [x19, #72]
+ 1652dd8:	ad040540 	stp	q0, q1, [x10, #128]
+ 1652ddc:	3cc88260 	ldur	q0, [x19, #136]
+ 1652de0:	3cc28261 	ldur	q1, [x19, #40]
+ 1652de4:	3c8c0143 	stur	q3, [x10, #192]
+ 1652de8:	ad050144 	stp	q4, q0, [x10, #160]
+ 1652dec:	3cc38260 	ldur	q0, [x19, #56]
+ 1652df0:	3c870142 	stur	q2, [x10, #112]
+ 1652df4:	ad028141 	stp	q1, q0, [x10, #80]
+ 1652df8:	3cc18260 	ldur	q0, [x19, #24]
+ 1652dfc:	3cc08261 	ldur	q1, [x19, #8]
+ 1652e00:	f9001548 	str	x8, [x10, #40]
+ 1652e04:	ad018141 	stp	q1, q0, [x10, #48]
+ 1652e08:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 1652e0c:	d100a3a8 	sub	x8, x29, #0x28
+ 1652e10:	910143e1 	add	x1, sp, #0x50
+ 1652e14:	910bc000 	add	x0, x0, #0x2f0
+ 1652e18:	940856ce 	bl	1868950 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0xf740>
+ 1652e1c:	b940e268 	ldr	w8, [x19, #224]
+ 1652e20:	3100051f 	cmn	w8, #0x1
+ 1652e24:	54001720 	b.eq	1653108 <android_main@@Base+0xcfc>  // b.none
+ 1652e28:	d100a3a0 	sub	x0, x29, #0x28
+ 1652e2c:	9430a755 	bl	227cb80 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0xa7c5c>
+ 1652e30:	b40016c0 	cbz	x0, 1653108 <android_main@@Base+0xcfc>
+ 1652e34:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652e38:	910b2108 	add	x8, x8, #0x2c8
+ 1652e3c:	a9000500 	stp	x0, x1, [x8]
+ 1652e40:	f94002e8 	ldr	x8, [x23]
+ 1652e44:	b40003a8 	cbz	x8, 1652eb8 <android_main@@Base+0xaac>
+ 1652e48:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652e4c:	914083ea 	add	x10, sp, #0x20, lsl #12
+ 1652e50:	f0006149 	adrp	x9, 227d000 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0xa80dc>
+ 1652e54:	911b1129 	add	x9, x9, #0x6c4
+ 1652e58:	910b2108 	add	x8, x8, #0x2c8
+ 1652e5c:	9115814a 	add	x10, x10, #0x560
+ 1652e60:	a9002548 	stp	x8, x9, [x10]
+ 1652e64:	914043ea 	add	x10, sp, #0x10, lsl #12
+ 1652e68:	90ff7688 	adrp	x8, 522000 <android_main@@Base-0x113040c>
+ 1652e6c:	913a2508 	add	x8, x8, #0xe89
+ 1652e70:	528001e9 	mov	w9, #0xf                   	// #15
+ 1652e74:	910b214a 	add	x10, x10, #0x2c8
+ 1652e78:	a902a548 	stp	x8, x9, [x10, #40]
+ 1652e7c:	a903a548 	stp	x8, x9, [x10, #56]
+ 1652e80:	90019048 	adrp	x8, 485a000 <fwrite@plt+0x9840>
+ 1652e84:	91162108 	add	x8, x8, #0x588
+ 1652e88:	f9002548 	str	x8, [x10, #72]
+ 1652e8c:	914083e1 	add	x1, sp, #0x20, lsl #12
+ 1652e90:	914043e3 	add	x3, sp, #0x10, lsl #12
+ 1652e94:	f0ff72e0 	adrp	x0, 4b1000 <android_main@@Base-0x11a140c>
+ 1652e98:	91055000 	add	x0, x0, #0x154
+ 1652e9c:	91158021 	add	x1, x1, #0x560
+ 1652ea0:	910bc063 	add	x3, x3, #0x2f0
+ 1652ea4:	52800022 	mov	w2, #0x1                   	// #1
+ 1652ea8:	942e477b 	bl	21e4c94 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0xfd70>
+ 1652eac:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652eb0:	910b2108 	add	x8, x8, #0x2c8
+ 1652eb4:	a9400500 	ldp	x0, x1, [x8]
+ 1652eb8:	914083e9 	add	x9, sp, #0x20, lsl #12
+ 1652ebc:	52800028 	mov	w8, #0x1                   	// #1
+ 1652ec0:	52800416 	mov	w22, #0x20                  	// #32
+ 1652ec4:	91158129 	add	x9, x9, #0x560
+ 1652ec8:	914083f4 	add	x20, sp, #0x20, lsl #12
+ 1652ecc:	72ac0016 	movk	w22, #0x6000, lsl #16
+ 1652ed0:	a900213f 	stp	xzr, x8, [x9]
+ 1652ed4:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652ed8:	91158294 	add	x20, x20, #0x560
+ 1652edc:	f900093f 	str	xzr, [x9, #16]
+ 1652ee0:	914083e9 	add	x9, sp, #0x20, lsl #12
+ 1652ee4:	910b2108 	add	x8, x8, #0x2c8
+ 1652ee8:	91158129 	add	x9, x9, #0x560
+ 1652eec:	90019057 	adrp	x23, 485a000 <fwrite@plt+0x9840>
+ 1652ef0:	9112c2f7 	add	x23, x23, #0x4b0
+ 1652ef4:	f940102a 	ldr	x10, [x1, #32]
+ 1652ef8:	f9001509 	str	x9, [x8, #40]
+ 1652efc:	a9035917 	stp	x23, x22, [x8, #48]
+ 1652f00:	914043e1 	add	x1, sp, #0x10, lsl #12
+ 1652f04:	910bc021 	add	x1, x1, #0x2f0
+ 1652f08:	d63f0140 	blr	x10
+ 1652f0c:	35000a20 	cbnz	w0, 1653050 <android_main@@Base+0xc44>
+ 1652f10:	914083e8 	add	x8, sp, #0x20, lsl #12
+ 1652f14:	91158108 	add	x8, x8, #0x560
+ 1652f18:	a9405514 	ldp	x20, x21, [x8]
+ 1652f1c:	f9400901 	ldr	x1, [x8, #16]
+ 1652f20:	aa1503e0 	mov	x0, x21
+ 1652f24:	94032ec7 	bl	171ea40 <Java_dev_horizon_android_HorizonActivity_nativeInputDevicesChanged@@Base+0xcb49c>
+ 1652f28:	b40000b4 	cbz	x20, 1652f3c <android_main@@Base+0xb30>
+ 1652f2c:	aa1503e0 	mov	x0, x21
+ 1652f30:	aa1403e1 	mov	x1, x20
+ 1652f34:	52800022 	mov	w2, #0x1                   	// #1
+ 1652f38:	943d60b9 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1652f3c:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652f40:	a941d3f3 	ldp	x19, x20, [sp, #24]
+ 1652f44:	910b2108 	add	x8, x8, #0x2c8
+ 1652f48:	914043f5 	add	x21, sp, #0x10, lsl #12
+ 1652f4c:	a9401504 	ldp	x4, x5, [x8]
+ 1652f50:	910b22b5 	add	x21, x21, #0x2c8
+ 1652f54:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652f58:	90ff7682 	adrp	x2, 522000 <android_main@@Base-0x113040c>
+ 1652f5c:	913a6042 	add	x2, x2, #0xe98
+ 1652f60:	910bc108 	add	x8, x8, #0x2f0
+ 1652f64:	aa1303e0 	mov	x0, x19
+ 1652f68:	aa1403e1 	mov	x1, x20
+ 1652f6c:	528000c3 	mov	w3, #0x6                   	// #6
+ 1652f70:	94813398 	bl	369fdd0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x14caeac>
+ 1652f74:	f94016a1 	ldr	x1, [x21, #40]
+ 1652f78:	b100043f 	cmn	x1, #0x1
+ 1652f7c:	540000a0 	b.eq	1652f90 <android_main@@Base+0xb84>  // b.none
+ 1652f80:	b4000081 	cbz	x1, 1652f90 <android_main@@Base+0xb84>
+ 1652f84:	f9401aa0 	ldr	x0, [x21, #48]
+ 1652f88:	52800022 	mov	w2, #0x1                   	// #1
+ 1652f8c:	943d60a4 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1652f90:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652f94:	90ff7682 	adrp	x2, 522000 <android_main@@Base-0x113040c>
+ 1652f98:	913a7842 	add	x2, x2, #0xe9e
+ 1652f9c:	910b6108 	add	x8, x8, #0x2d8
+ 1652fa0:	aa1303e0 	mov	x0, x19
+ 1652fa4:	aa1403e1 	mov	x1, x20
+ 1652fa8:	52800223 	mov	w3, #0x11                  	// #17
+ 1652fac:	94c6d0e2 	bl	4807334 <ANativeActivity_onCreate@@Base+0x56cbd4>
+ 1652fb0:	914083e9 	add	x9, sp, #0x20, lsl #12
+ 1652fb4:	52800028 	mov	w8, #0x1                   	// #1
+ 1652fb8:	914083f5 	add	x21, sp, #0x20, lsl #12
+ 1652fbc:	91158129 	add	x9, x9, #0x560
+ 1652fc0:	914083ea 	add	x10, sp, #0x20, lsl #12
+ 1652fc4:	914043f4 	add	x20, sp, #0x10, lsl #12
+ 1652fc8:	a900213f 	stp	xzr, x8, [x9]
+ 1652fcc:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1652fd0:	911582b5 	add	x21, x21, #0x560
+ 1652fd4:	910b2108 	add	x8, x8, #0x2c8
+ 1652fd8:	f900093f 	str	xzr, [x9, #16]
+ 1652fdc:	9115814a 	add	x10, x10, #0x560
+ 1652fe0:	a9402500 	ldp	x0, x9, [x8]
+ 1652fe4:	910b2294 	add	x20, x20, #0x2c8
+ 1652fe8:	a9035917 	stp	x23, x22, [x8, #48]
+ 1652fec:	f900150a 	str	x10, [x8, #40]
+ 1652ff0:	f9401129 	ldr	x9, [x9, #32]
+ 1652ff4:	914043e1 	add	x1, sp, #0x10, lsl #12
+ 1652ff8:	910bc021 	add	x1, x1, #0x2f0
+ 1652ffc:	d63f0120 	blr	x9
+ 1653000:	350003c0 	cbnz	w0, 1653078 <android_main@@Base+0xc6c>
+ 1653004:	914083e8 	add	x8, sp, #0x20, lsl #12
+ 1653008:	914043f7 	add	x23, sp, #0x10, lsl #12
+ 165300c:	91158108 	add	x8, x8, #0x560
+ 1653010:	910b22f7 	add	x23, x23, #0x2c8
+ 1653014:	a9405915 	ldp	x21, x22, [x8]
+ 1653018:	f9400903 	ldr	x3, [x8, #16]
+ 165301c:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1653020:	910b2108 	add	x8, x8, #0x2c8
+ 1653024:	a9418514 	ldp	x20, x1, [x8, #24]
+ 1653028:	aa1403e0 	mov	x0, x20
+ 165302c:	aa1603e2 	mov	x2, x22
+ 1653030:	94c73a34 	bl	4821900 <ANativeActivity_onCreate@@Base+0x5871a0>
+ 1653034:	aa0003f3 	mov	x19, x0
+ 1653038:	b5000355 	cbnz	x21, 16530a0 <android_main@@Base+0xc94>
+ 165303c:	f9400ae1 	ldr	x1, [x23, #16]
+ 1653040:	b50003c1 	cbnz	x1, 16530b8 <android_main@@Base+0xcac>
+ 1653044:	f90016f3 	str	x19, [x23, #40]
+ 1653048:	b5000433 	cbnz	x19, 16530cc <android_main@@Base+0xcc0>
+ 165304c:	14000023 	b	16530d8 <android_main@@Base+0xccc>
+ 1653050:	f0ff7660 	adrp	x0, 522000 <android_main@@Base-0x113040c>
+ 1653054:	91374000 	add	x0, x0, #0xdd0
+ 1653058:	d0019023 	adrp	x3, 4859000 <fwrite@plt+0x8840>
+ 165305c:	9121a063 	add	x3, x3, #0x868
+ 1653060:	f0019024 	adrp	x4, 485a000 <fwrite@plt+0x9840>
+ 1653064:	91138084 	add	x4, x4, #0x4e0
+ 1653068:	d10007a2 	sub	x2, x29, #0x1
+ 165306c:	528006e1 	mov	w1, #0x37                  	// #55
+ 1653070:	94c7addf 	bl	483e7ec <ANativeActivity_onCreate@@Base+0x5a408c>
+ 1653074:	140000c2 	b	165337c <android_main@@Base+0xf70>
+ 1653078:	f0ff7660 	adrp	x0, 522000 <android_main@@Base-0x113040c>
+ 165307c:	91374000 	add	x0, x0, #0xdd0
+ 1653080:	d0019023 	adrp	x3, 4859000 <fwrite@plt+0x8840>
+ 1653084:	9121a063 	add	x3, x3, #0x868
+ 1653088:	f0019024 	adrp	x4, 485a000 <fwrite@plt+0x9840>
+ 165308c:	91138084 	add	x4, x4, #0x4e0
+ 1653090:	d10007a2 	sub	x2, x29, #0x1
+ 1653094:	528006e1 	mov	w1, #0x37                  	// #55
+ 1653098:	94c7add5 	bl	483e7ec <ANativeActivity_onCreate@@Base+0x5a408c>
+ 165309c:	140000b8 	b	165337c <android_main@@Base+0xf70>
+ 16530a0:	aa1603e0 	mov	x0, x22
+ 16530a4:	aa1503e1 	mov	x1, x21
+ 16530a8:	52800022 	mov	w2, #0x1                   	// #1
+ 16530ac:	943d605c 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 16530b0:	f9400ae1 	ldr	x1, [x23, #16]
+ 16530b4:	b4fffc81 	cbz	x1, 1653044 <android_main@@Base+0xc38>
+ 16530b8:	aa1403e0 	mov	x0, x20
+ 16530bc:	52800022 	mov	w2, #0x1                   	// #1
+ 16530c0:	943d6057 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 16530c4:	f90016f3 	str	x19, [x23, #40]
+ 16530c8:	b4000093 	cbz	x19, 16530d8 <android_main@@Base+0xccc>
+ 16530cc:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 16530d0:	910bc000 	add	x0, x0, #0x2f0
+ 16530d4:	943333c7 	bl	231fff0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x14b0cc>
+ 16530d8:	914043e9 	add	x9, sp, #0x10, lsl #12
+ 16530dc:	910b2129 	add	x9, x9, #0x2c8
+ 16530e0:	a9405534 	ldp	x20, x21, [x9]
+ 16530e4:	f94002a8 	ldr	x8, [x21]
+ 16530e8:	b4000068 	cbz	x8, 16530f4 <android_main@@Base+0xce8>
+ 16530ec:	aa1403e0 	mov	x0, x20
+ 16530f0:	d63f0100 	blr	x8
+ 16530f4:	f94006a1 	ldr	x1, [x21, #8]
+ 16530f8:	b4000081 	cbz	x1, 1653108 <android_main@@Base+0xcfc>
+ 16530fc:	f9400aa2 	ldr	x2, [x21, #16]
+ 1653100:	aa1403e0 	mov	x0, x20
+ 1653104:	943d6046 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1653108:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 165310c:	52804e02 	mov	w2, #0x270                 	// #624
+ 1653110:	910143e1 	add	x1, sp, #0x50
+ 1653114:	910bc000 	add	x0, x0, #0x2f0
+ 1653118:	72a00022 	movk	w2, #0x1, lsl #16
+ 165311c:	94c7f169 	bl	484f6c0 <memcpy@plt>
+ 1653120:	52800034 	mov	w20, #0x1                   	// #1
+ 1653124:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 1653128:	910bc000 	add	x0, x0, #0x2f0
+ 165312c:	94332faa 	bl	231efd4 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x14a0b0>
+ 1653130:	d10007a0 	sub	x0, x29, #0x1
+ 1653134:	2a1f03f4 	mov	w20, wzr
+ 1653138:	9433ffdf 	bl	23530b4 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x17e190>
+ 165313c:	14000090 	b	165337c <android_main@@Base+0xf70>
+ 1653140:	aa0003f3 	mov	x19, x0
+ 1653144:	1400007e 	b	165333c <android_main@@Base+0xf30>
+ 1653148:	f94006a1 	ldr	x1, [x21, #8]
+ 165314c:	aa0003f3 	mov	x19, x0
+ 1653150:	b4000581 	cbz	x1, 1653200 <android_main@@Base+0xdf4>
+ 1653154:	f9400aa2 	ldr	x2, [x21, #16]
+ 1653158:	aa1403e0 	mov	x0, x20
+ 165315c:	943d6030 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1653160:	14000028 	b	1653200 <android_main@@Base+0xdf4>
+ 1653164:	aa0003f3 	mov	x19, x0
+ 1653168:	14000020 	b	16531e8 <android_main@@Base+0xddc>
+ 165316c:	f94002a1 	ldr	x1, [x21]
+ 1653170:	aa0003f3 	mov	x19, x0
+ 1653174:	b4000081 	cbz	x1, 1653184 <android_main@@Base+0xd78>
+ 1653178:	f94006a0 	ldr	x0, [x21, #8]
+ 165317c:	52800022 	mov	w2, #0x1                   	// #1
+ 1653180:	943d6027 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1653184:	f9400a81 	ldr	x1, [x20, #16]
+ 1653188:	b4000301 	cbz	x1, 16531e8 <android_main@@Base+0xddc>
+ 165318c:	f9400e80 	ldr	x0, [x20, #24]
+ 1653190:	14000014 	b	16531e0 <android_main@@Base+0xdd4>
+ 1653194:	f9400281 	ldr	x1, [x20]
+ 1653198:	aa0003f3 	mov	x19, x0
+ 165319c:	b4000261 	cbz	x1, 16531e8 <android_main@@Base+0xddc>
+ 16531a0:	f9400680 	ldr	x0, [x20, #8]
+ 16531a4:	1400000f 	b	16531e0 <android_main@@Base+0xdd4>
+ 16531a8:	aa0003f3 	mov	x19, x0
+ 16531ac:	b40000b5 	cbz	x21, 16531c0 <android_main@@Base+0xdb4>
+ 16531b0:	aa1603e0 	mov	x0, x22
+ 16531b4:	aa1503e1 	mov	x1, x21
+ 16531b8:	52800022 	mov	w2, #0x1                   	// #1
+ 16531bc:	943d6018 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 16531c0:	f9400ae1 	ldr	x1, [x23, #16]
+ 16531c4:	b4000121 	cbz	x1, 16531e8 <android_main@@Base+0xddc>
+ 16531c8:	aa1403e0 	mov	x0, x20
+ 16531cc:	14000005 	b	16531e0 <android_main@@Base+0xdd4>
+ 16531d0:	aa0003f3 	mov	x19, x0
+ 16531d4:	b40000b4 	cbz	x20, 16531e8 <android_main@@Base+0xddc>
+ 16531d8:	aa1503e0 	mov	x0, x21
+ 16531dc:	aa1403e1 	mov	x1, x20
+ 16531e0:	52800022 	mov	w2, #0x1                   	// #1
+ 16531e4:	943d600e 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 16531e8:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 16531ec:	910b2108 	add	x8, x8, #0x2c8
+ 16531f0:	a9400500 	ldp	x0, x1, [x8]
+ 16531f4:	97fe755f 	bl	15f0770 <android_main@@Base-0x61c9c>
+ 16531f8:	14000002 	b	1653200 <android_main@@Base+0xdf4>
+ 16531fc:	aa0003f3 	mov	x19, x0
+ 1653200:	910143e0 	add	x0, sp, #0x50
+ 1653204:	94332f74 	bl	231efd4 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x14a0b0>
+ 1653208:	1400004c 	b	1653338 <android_main@@Base+0xf2c>
+ 165320c:	1400001a 	b	1653274 <android_main@@Base+0xe68>
+ 1653210:	914083e0 	add	x0, sp, #0x20, lsl #12
+ 1653214:	91158000 	add	x0, x0, #0x560
+ 1653218:	94333376 	bl	231fff0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x14b0cc>
+ 165321c:	14000016 	b	1653274 <android_main@@Base+0xe68>
+ 1653220:	f94016c1 	ldr	x1, [x22, #40]
+ 1653224:	b4000081 	cbz	x1, 1653234 <android_main@@Base+0xe28>
+ 1653228:	aa1403e0 	mov	x0, x20
+ 165322c:	52800022 	mov	w2, #0x1                   	// #1
+ 1653230:	943d5ffb 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1653234:	f9402be1 	ldr	x1, [sp, #80]
+ 1653238:	b40001e1 	cbz	x1, 1653274 <android_main@@Base+0xe68>
+ 165323c:	aa1303e0 	mov	x0, x19
+ 1653240:	1400000b 	b	165326c <android_main@@Base+0xe60>
+ 1653244:	f9402be1 	ldr	x1, [sp, #80]
+ 1653248:	b4000161 	cbz	x1, 1653274 <android_main@@Base+0xe68>
+ 165324c:	f9402fe0 	ldr	x0, [sp, #88]
+ 1653250:	14000007 	b	165326c <android_main@@Base+0xe60>
+ 1653254:	b94002c0 	ldr	w0, [x22]
+ 1653258:	94c7f122 	bl	484f6e0 <close@plt>
+ 165325c:	14000006 	b	1653274 <android_main@@Base+0xe68>
+ 1653260:	f94016c1 	ldr	x1, [x22, #40]
+ 1653264:	b4000081 	cbz	x1, 1653274 <android_main@@Base+0xe68>
+ 1653268:	aa1503e0 	mov	x0, x21
+ 165326c:	52800022 	mov	w2, #0x1                   	// #1
+ 1653270:	943d5feb 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1653274:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 1653278:	910b6000 	add	x0, x0, #0x2d8
+ 165327c:	94b1a272 	bl	42bbc44 <ANativeActivity_onCreate@@Base+0x214e4>
+ 1653280:	1400003d 	b	1653374 <android_main@@Base+0xf68>
+ 1653284:	914043e8 	add	x8, sp, #0x10, lsl #12
+ 1653288:	aa0003f3 	mov	x19, x0
+ 165328c:	910b2108 	add	x8, x8, #0x2c8
+ 1653290:	f9401501 	ldr	x1, [x8, #40]
+ 1653294:	b4000501 	cbz	x1, 1653334 <android_main@@Base+0xf28>
+ 1653298:	aa1503e0 	mov	x0, x21
+ 165329c:	52800022 	mov	w2, #0x1                   	// #1
+ 16532a0:	52800039 	mov	w25, #0x1                   	// #1
+ 16532a4:	943d5fde 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 16532a8:	14000024 	b	1653338 <android_main@@Base+0xf2c>
+ 16532ac:	aa0003f3 	mov	x19, x0
+ 16532b0:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 16532b4:	910b6000 	add	x0, x0, #0x2d8
+ 16532b8:	9433334e 	bl	231fff0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x14b0cc>
+ 16532bc:	1400001e 	b	1653334 <android_main@@Base+0xf28>
+ 16532c0:	aa0003f3 	mov	x19, x0
+ 16532c4:	914043e0 	add	x0, sp, #0x10, lsl #12
+ 16532c8:	910bc000 	add	x0, x0, #0x2f0
+ 16532cc:	97fe7333 	bl	15eff98 <android_main@@Base-0x62474>
+ 16532d0:	14000027 	b	165336c <android_main@@Base+0xf60>
+ 16532d4:	aa0003f3 	mov	x19, x0
+ 16532d8:	52800034 	mov	w20, #0x1                   	// #1
+ 16532dc:	2a1503f9 	mov	w25, w21
+ 16532e0:	14000017 	b	165333c <android_main@@Base+0xf30>
+ 16532e4:	f9401be1 	ldr	x1, [sp, #48]
+ 16532e8:	aa0003f3 	mov	x19, x0
+ 16532ec:	b4000241 	cbz	x1, 1653334 <android_main@@Base+0xf28>
+ 16532f0:	f9401fe0 	ldr	x0, [sp, #56]
+ 16532f4:	52800022 	mov	w2, #0x1                   	// #1
+ 16532f8:	52800034 	mov	w20, #0x1                   	// #1
+ 16532fc:	943d5fc8 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1653300:	2a1403f9 	mov	w25, w20
+ 1653304:	1400000e 	b	165333c <android_main@@Base+0xf30>
+ 1653308:	f9401681 	ldr	x1, [x20, #40]
+ 165330c:	aa0003f3 	mov	x19, x0
+ 1653310:	b100043f 	cmn	x1, #0x1
+ 1653314:	540002c0 	b.eq	165336c <android_main@@Base+0xf60>  // b.none
+ 1653318:	b40002a1 	cbz	x1, 165336c <android_main@@Base+0xf60>
+ 165331c:	f9401a80 	ldr	x0, [x20, #48]
+ 1653320:	52800022 	mov	w2, #0x1                   	// #1
+ 1653324:	52800039 	mov	w25, #0x1                   	// #1
+ 1653328:	943d5fbd 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 165332c:	14000016 	b	1653384 <android_main@@Base+0xf78>
+ 1653330:	aa0003f3 	mov	x19, x0
+ 1653334:	52800039 	mov	w25, #0x1                   	// #1
+ 1653338:	52800034 	mov	w20, #0x1                   	// #1
+ 165333c:	340000b9 	cbz	w25, 1653350 <android_main@@Base+0xf44>
+ 1653340:	f94017e8 	ldr	x8, [sp, #40]
+ 1653344:	b4000068 	cbz	x8, 1653350 <android_main@@Base+0xf44>
+ 1653348:	9100a3e0 	add	x0, sp, #0x28
+ 165334c:	94b1a23e 	bl	42bbc44 <ANativeActivity_onCreate@@Base+0x214e4>
+ 1653350:	37000134 	tbnz	w20, #0, 1653374 <android_main@@Base+0xf68>
+ 1653354:	2a1f03f9 	mov	w25, wzr
+ 1653358:	1400000b 	b	1653384 <android_main@@Base+0xf78>
+ 165335c:	aa0003f3 	mov	x19, x0
+ 1653360:	914083e0 	add	x0, sp, #0x20, lsl #12
+ 1653364:	91158000 	add	x0, x0, #0x560
+ 1653368:	94333322 	bl	231fff0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x14b0cc>
+ 165336c:	52800039 	mov	w25, #0x1                   	// #1
+ 1653370:	14000005 	b	1653384 <android_main@@Base+0xf78>
+ 1653374:	d10007a0 	sub	x0, x29, #0x1
+ 1653378:	9433ff4f 	bl	23530b4 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x17e190>
+ 165337c:	d4200020 	brk	#0x1
+ 1653380:	aa0003f3 	mov	x19, x0
+ 1653384:	f9400be1 	ldr	x1, [sp, #16]
+ 1653388:	b4000081 	cbz	x1, 1653398 <android_main@@Base+0xf8c>
+ 165338c:	f9400fe0 	ldr	x0, [sp, #24]
+ 1653390:	52800022 	mov	w2, #0x1                   	// #1
+ 1653394:	943d5fa2 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1653398:	37000099 	tbnz	w25, #0, 16533a8 <android_main@@Base+0xf9c>
+ 165339c:	1400000c 	b	16533cc <android_main@@Base+0xfc0>
+ 16533a0:	14000001 	b	16533a4 <android_main@@Base+0xf98>
+ 16533a4:	aa0003f3 	mov	x19, x0
+ 16533a8:	f94007e8 	ldr	x8, [sp, #8]
+ 16533ac:	c85f7d09 	ldxr	x9, [x8]
+ 16533b0:	f1000529 	subs	x9, x9, #0x1
+ 16533b4:	c80afd09 	stlxr	w10, x9, [x8]
+ 16533b8:	35ffffaa 	cbnz	w10, 16533ac <android_main@@Base+0xfa0>
+ 16533bc:	54000081 	b.ne	16533cc <android_main@@Base+0xfc0>  // b.any
+ 16533c0:	d50339bf 	dmb	ishld
+ 16533c4:	910023e0 	add	x0, sp, #0x8
+ 16533c8:	94b1660d 	bl	42acbfc <ANativeActivity_onCreate@@Base+0x1249c>
+ 16533cc:	aa1303e0 	mov	x0, x19
+ 16533d0:	94c7e09c 	bl	484b640 <ANativeActivity_onCreate@@Base+0x5b0ee0>
+ 16533d4:	94c7ad21 	bl	483e858 <ANativeActivity_onCreate@@Base+0x5a40f8>
+
+00000000016533d8 <android_on_create@@Base>:
+ 16533d8:	d10503ff 	sub	sp, sp, #0x140
+ 16533dc:	a9117bfd 	stp	x29, x30, [sp, #272]
+ 16533e0:	f90093fc 	str	x28, [sp, #288]
+ 16533e4:	a9134ff4 	stp	x20, x19, [sp, #304]
+ 16533e8:	910443fd 	add	x29, sp, #0x110
+ 16533ec:	90ff7248 	adrp	x8, 49b000 <android_main@@Base-0x11b740c>
+ 16533f0:	aa0003f3 	mov	x19, x0
+ 16533f4:	f0ff7661 	adrp	x1, 522000 <android_main@@Base-0x113040c>
+ 16533f8:	910da421 	add	x1, x1, #0x369
+ 16533fc:	3dc34900 	ldr	q0, [x8, #3360]
+ 1653400:	52801fe8 	mov	w8, #0xff                  	// #255
+ 1653404:	390243e8 	strb	w8, [sp, #144]
+ 1653408:	d101c3a8 	sub	x8, x29, #0x70
+ 165340c:	9100c3e0 	add	x0, sp, #0x30
+ 1653410:	528000e2 	mov	w2, #0x7                   	// #7
+ 1653414:	f9003bff 	str	xzr, [sp, #112]
+ 1653418:	f90043ff 	str	xzr, [sp, #128]
+ 165341c:	3d800fe0 	str	q0, [sp, #48]
+ 1653420:	9430baf9 	bl	2282004 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0xad0e0>
+ 1653424:	b0019cc8 	adrp	x8, 49ec000 <fwrite@plt+0x19b840>
+ 1653428:	91214108 	add	x8, x8, #0x850
+ 165342c:	88dffd08 	ldar	w8, [x8]
+ 1653430:	35000868 	cbnz	w8, 165353c <android_on_create@@Base+0x164>
+ 1653434:	d101c3a0 	sub	x0, x29, #0x70
+ 1653438:	94325898 	bl	22e9698 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x114774>
+ 165343c:	b0019cc0 	adrp	x0, 49ec000 <fwrite@plt+0x19b840>
+ 1653440:	911f8000 	add	x0, x0, #0x7e0
+ 1653444:	d0019021 	adrp	x1, 4859000 <fwrite@plt+0x8840>
+ 1653448:	911fc021 	add	x1, x1, #0x7f0
+ 165344c:	94c492eb 	bl	4777ff8 <ANativeActivity_onCreate@@Base+0x4dd898>
+ 1653450:	d001a1f4 	adrp	x20, 4a91000 <fwrite@plt+0x240840>
+ 1653454:	91186294 	add	x20, x20, #0x618
+ 1653458:	37000060 	tbnz	w0, #0, 1653464 <android_on_create@@Base+0x8c>
+ 165345c:	52800068 	mov	w8, #0x3                   	// #3
+ 1653460:	f9000288 	str	x8, [x20]
+ 1653464:	d0001d40 	adrp	x0, 19fd000 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1a3df0>
+ 1653468:	9107f000 	add	x0, x0, #0x1fc
+ 165346c:	94aa11e1 	bl	40d7bf0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1f02ccc>
+ 1653470:	a9410660 	ldp	x0, x1, [x19, #16]
+ 1653474:	910023e8 	add	x8, sp, #0x8
+ 1653478:	940322cf 	bl	171bfb4 <Java_dev_horizon_android_HorizonActivity_nativeInputDevicesChanged@@Base+0xc8a10>
+ 165347c:	f94007e8 	ldr	x8, [sp, #8]
+ 1653480:	b100051f 	cmn	x8, #0x1
+ 1653484:	54000520 	b.eq	1653528 <android_on_create@@Base+0x150>  // b.none
+ 1653488:	3cc083e0 	ldur	q0, [sp, #8]
+ 165348c:	f9400fe8 	ldr	x8, [sp, #24]
+ 1653490:	3d800fe0 	str	q0, [sp, #48]
+ 1653494:	f90023e8 	str	x8, [sp, #64]
+ 1653498:	f9400288 	ldr	x8, [x20]
+ 165349c:	b40003c8 	cbz	x8, 1653514 <android_on_create@@Base+0x13c>
+ 16534a0:	9100c3e8 	add	x8, sp, #0x30
+ 16534a4:	d503201f 	nop
+ 16534a8:	10fd7c29 	adr	x9, 164e42c <android_main@@Base-0x3fe0>
+ 16534ac:	a90227e8 	stp	x8, x9, [sp, #32]
+ 16534b0:	90ff7488 	adrp	x8, 4e3000 <android_main@@Base-0x116f40c>
+ 16534b4:	912ffd08 	add	x8, x8, #0xbff
+ 16534b8:	910083e9 	add	x9, sp, #0x20
+ 16534bc:	f0ff766a 	adrp	x10, 522000 <android_main@@Base-0x113040c>
+ 16534c0:	913a254a 	add	x10, x10, #0xe89
+ 16534c4:	a93e27a8 	stp	x8, x9, [x29, #-32]
+ 16534c8:	f0ff7208 	adrp	x8, 496000 <android_main@@Base-0x11bc40c>
+ 16534cc:	b0ff7229 	adrp	x9, 498000 <android_main@@Base-0x11ba40c>
+ 16534d0:	3dc03900 	ldr	q0, [x8, #224]
+ 16534d4:	d101c3a8 	sub	x8, x29, #0x70
+ 16534d8:	a9392bbf 	stp	xzr, x10, [x29, #-112]
+ 16534dc:	3d800500 	str	q0, [x8, #16]
+ 16534e0:	3dc1cd20 	ldr	q0, [x9, #1840]
+ 16534e4:	d0ff7569 	adrp	x9, 501000 <android_main@@Base-0x115140c>
+ 16534e8:	91024529 	add	x9, x9, #0x91
+ 16534ec:	3c828100 	stur	q0, [x8, #40]
+ 16534f0:	d2800028 	mov	x8, #0x1                   	// #1
+ 16534f4:	f81b03a9 	stur	x9, [x29, #-80]
+ 16534f8:	528001e9 	mov	w9, #0xf                   	// #15
+ 16534fc:	f2c011e8 	movk	x8, #0x8f, lsl #32
+ 1653500:	a93ca7aa 	stp	x10, x9, [x29, #-56]
+ 1653504:	f81d83a8 	stur	x8, [x29, #-40]
+ 1653508:	d10007a0 	sub	x0, x29, #0x1
+ 165350c:	d101c3a1 	sub	x1, x29, #0x70
+ 1653510:	94c492f2 	bl	47780d8 <ANativeActivity_onCreate@@Base+0x4dd978>
+ 1653514:	f9401be1 	ldr	x1, [sp, #48]
+ 1653518:	b4000081 	cbz	x1, 1653528 <android_on_create@@Base+0x150>
+ 165351c:	f9401fe0 	ldr	x0, [sp, #56]
+ 1653520:	52800022 	mov	w2, #0x1                   	// #1
+ 1653524:	943d5f3e 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1653528:	a9534ff4 	ldp	x20, x19, [sp, #304]
+ 165352c:	f94093fc 	ldr	x28, [sp, #288]
+ 1653530:	a9517bfd 	ldp	x29, x30, [sp, #272]
+ 1653534:	910503ff 	add	sp, sp, #0x140
+ 1653538:	d65f03c0 	ret
+ 165353c:	b0019cc0 	adrp	x0, 49ec000 <fwrite@plt+0x19b840>
+ 1653540:	911f8000 	add	x0, x0, #0x7e0
+ 1653544:	d101c3a1 	sub	x1, x29, #0x70
+ 1653548:	942e1f57 	bl	21db2a4 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x6380>
+ 165354c:	17ffffbc 	b	165343c <android_on_create@@Base+0x64>
+ 1653550:	f9401be1 	ldr	x1, [sp, #48]
+ 1653554:	aa0003f3 	mov	x19, x0
+ 1653558:	b4000081 	cbz	x1, 1653568 <android_on_create@@Base+0x190>
+ 165355c:	f9401fe0 	ldr	x0, [sp, #56]
+ 1653560:	52800022 	mov	w2, #0x1                   	// #1
+ 1653564:	943d5f2e 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1653568:	aa1303e0 	mov	x0, x19
+ 165356c:	94c7e035 	bl	484b640 <ANativeActivity_onCreate@@Base+0x5b0ee0>
+=== 0x1a0e078:0x1a0e300 ===
+
+native/lib/arm64-v8a/libhorizon_android.so:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000001a0e078 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4e68>:
+ 1a0e078:	912e6800 	add	x0, x0, #0xb9a
+ 1a0e07c:	910023e8 	add	x8, sp, #0x8
+ 1a0e080:	52800281 	mov	w1, #0x14                  	// #20
+ 1a0e084:	aa0203f3 	mov	x19, x2
+ 1a0e088:	94b83ed8 	bl	481dbe8 <ANativeActivity_onCreate@@Base+0x583488>
+ 1a0e08c:	f94007f6 	ldr	x22, [sp, #8]
+ 1a0e090:	b10006df 	cmn	x22, #0x1
+ 1a0e094:	54000940 	b.eq	1a0e1bc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4fac>  // b.none
+ 1a0e098:	a94163f7 	ldp	x23, x24, [sp, #16]
+ 1a0e09c:	9100e3e8 	add	x8, sp, #0x38
+ 1a0e0a0:	aa1703e0 	mov	x0, x23
+ 1a0e0a4:	aa1803e1 	mov	x1, x24
+ 1a0e0a8:	94b83190 	bl	481a6e8 <ANativeActivity_onCreate@@Base+0x57ff88>
+ 1a0e0ac:	f9401fe8 	ldr	x8, [sp, #56]
+ 1a0e0b0:	b40001e8 	cbz	x8, 1a0e0ec <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4edc>
+ 1a0e0b4:	f94023e8 	ldr	x8, [sp, #64]
+ 1a0e0b8:	92400509 	and	x9, x8, #0x3
+ 1a0e0bc:	d100092a 	sub	x10, x9, #0x2
+ 1a0e0c0:	f100095f 	cmp	x10, #0x2
+ 1a0e0c4:	54000723 	b.cc	1a0e1a8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4f98>  // b.lo, b.ul, b.last
+ 1a0e0c8:	b4000709 	cbz	x9, 1a0e1a8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4f98>
+ 1a0e0cc:	d1000508 	sub	x8, x8, #0x1
+ 1a0e0d0:	52800069 	mov	w9, #0x3                   	// #3
+ 1a0e0d4:	f90023e8 	str	x8, [sp, #64]
+ 1a0e0d8:	9100e3e8 	add	x8, sp, #0x38
+ 1a0e0dc:	3900e3e9 	strb	w9, [sp, #56]
+ 1a0e0e0:	91002100 	add	x0, x8, #0x8
+ 1a0e0e4:	94b8e9af 	bl	48487a0 <ANativeActivity_onCreate@@Base+0x5ae040>
+ 1a0e0e8:	14000030 	b	1a0e1a8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4f98>
+ 1a0e0ec:	b94053e8 	ldr	w8, [sp, #80]
+ 1a0e0f0:	12140d08 	and	w8, w8, #0xf000
+ 1a0e0f4:	7140211f 	cmp	w8, #0x8, lsl #12
+ 1a0e0f8:	54000581 	b.ne	1a0e1a8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4f98>  // b.any
+ 1a0e0fc:	9100e3e8 	add	x8, sp, #0x38
+ 1a0e100:	aa1703e0 	mov	x0, x23
+ 1a0e104:	aa1803e1 	mov	x1, x24
+ 1a0e108:	94b8c4b7 	bl	483f3e4 <ANativeActivity_onCreate@@Base+0x5a4c84>
+ 1a0e10c:	b9403be8 	ldr	w8, [sp, #56]
+ 1a0e110:	370004c8 	tbnz	w8, #0, 1a0e1a8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4f98>
+ 1a0e114:	a9446bf9 	ldp	x25, x26, [sp, #64]
+ 1a0e118:	f0ff59c0 	adrp	x0, 549000 <android_main@@Base-0x110940c>
+ 1a0e11c:	911e8000 	add	x0, x0, #0x7a0
+ 1a0e120:	528001c1 	mov	w1, #0xe                   	// #14
+ 1a0e124:	aa1903e2 	mov	x2, x25
+ 1a0e128:	aa1a03e3 	mov	x3, x26
+ 1a0e12c:	940099d4 	bl	1a3487c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1db66c>
+ 1a0e130:	f100575f 	cmp	x26, #0x15
+ 1a0e134:	1a8093e8 	csel	w8, wzr, w0, ls	// ls = plast
+ 1a0e138:	34000388 	cbz	w8, 1a0e1a8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4f98>
+ 1a0e13c:	d28d85eb 	mov	x11, #0x6c2f                	// #27695
+ 1a0e140:	8b1a0328 	add	x8, x25, x26
+ 1a0e144:	f2ac4d2b 	movk	x11, #0x6269, lsl #16
+ 1a0e148:	f85ea109 	ldur	x9, [x8, #-22]
+ 1a0e14c:	f85f210a 	ldur	x10, [x8, #-14]
+ 1a0e150:	f2cded0b 	movk	x11, #0x6f68, lsl #32
+ 1a0e154:	f85f8108 	ldur	x8, [x8, #-8]
+ 1a0e158:	f2ed2e4b 	movk	x11, #0x6972, lsl #48
+ 1a0e15c:	eb0b013f 	cmp	x9, x11
+ 1a0e160:	d28def49 	mov	x9, #0x6f7a                	// #28538
+ 1a0e164:	f2abedc9 	movk	x9, #0x5f6e, lsl #16
+ 1a0e168:	f2cdcc29 	movk	x9, #0x6e61, lsl #32
+ 1a0e16c:	f2ee4c89 	movk	x9, #0x7264, lsl #48
+ 1a0e170:	fa490140 	ccmp	x10, x9, #0x0, eq	// eq = none
+ 1a0e174:	d28e4c89 	mov	x9, #0x7264                	// #29284
+ 1a0e178:	f2ad2de9 	movk	x9, #0x696f, lsl #16
+ 1a0e17c:	f2c5cc89 	movk	x9, #0x2e64, lsl #32
+ 1a0e180:	f2edee69 	movk	x9, #0x6f73, lsl #48
+ 1a0e184:	fa490100 	ccmp	x8, x9, #0x0, eq	// eq = none
+ 1a0e188:	54000101 	b.ne	1a0e1a8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4f98>  // b.any
+ 1a0e18c:	f0ff59c0 	adrp	x0, 549000 <android_main@@Base-0x110940c>
+ 1a0e190:	911eb800 	add	x0, x0, #0x7ae
+ 1a0e194:	52800041 	mov	w1, #0x2                   	// #2
+ 1a0e198:	aa1903e2 	mov	x2, x25
+ 1a0e19c:	aa1a03e3 	mov	x3, x26
+ 1a0e1a0:	940099b7 	bl	1a3487c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1db66c>
+ 1a0e1a4:	36000240 	tbz	w0, #0, 1a0e1ec <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4fdc>
+ 1a0e1a8:	b40000b6 	cbz	x22, 1a0e1bc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4fac>
+ 1a0e1ac:	aa1703e0 	mov	x0, x23
+ 1a0e1b0:	aa1603e1 	mov	x1, x22
+ 1a0e1b4:	52800022 	mov	w2, #0x1                   	// #1
+ 1a0e1b8:	942e7419 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a0e1bc:	aa1503e0 	mov	x0, x21
+ 1a0e1c0:	aa1403e1 	mov	x1, x20
+ 1a0e1c4:	aa1303e2 	mov	x2, x19
+ 1a0e1c8:	94b90536 	bl	484f6a0 <ANativeActivity_onCreate@plt>
+ 1a0e1cc:	a9514ff4 	ldp	x20, x19, [sp, #272]
+ 1a0e1d0:	f9406bfc 	ldr	x28, [sp, #208]
+ 1a0e1d4:	a95057f6 	ldp	x22, x21, [sp, #256]
+ 1a0e1d8:	a94f5ff8 	ldp	x24, x23, [sp, #240]
+ 1a0e1dc:	a94e67fa 	ldp	x26, x25, [sp, #224]
+ 1a0e1e0:	a94c7bfd 	ldp	x29, x30, [sp, #192]
+ 1a0e1e4:	910483ff 	add	sp, sp, #0x120
+ 1a0e1e8:	d65f03c0 	ret
+ 1a0e1ec:	9100e3e8 	add	x8, sp, #0x38
+ 1a0e1f0:	910083e0 	add	x0, sp, #0x20
+ 1a0e1f4:	a9025ff6 	stp	x22, x23, [sp, #32]
+ 1a0e1f8:	f9001bf8 	str	x24, [sp, #48]
+ 1a0e1fc:	94264dd4 	bl	23a194c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1cca28>
+ 1a0e200:	f9401fe1 	ldr	x1, [sp, #56]
+ 1a0e204:	b100043f 	cmn	x1, #0x1
+ 1a0e208:	54000080 	b.eq	1a0e218 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b5008>  // b.none
+ 1a0e20c:	b4fffd81 	cbz	x1, 1a0e1bc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4fac>
+ 1a0e210:	f94023e0 	ldr	x0, [sp, #64]
+ 1a0e214:	17ffffe8 	b	1a0e1b4 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4fa4>
+ 1a0e218:	a9445ff6 	ldp	x22, x23, [sp, #64]
+ 1a0e21c:	52800041 	mov	w1, #0x2                   	// #2
+ 1a0e220:	aa1603e0 	mov	x0, x22
+ 1a0e224:	94b905b7 	bl	484f900 <dlopen@plt>
+ 1a0e228:	b4000120 	cbz	x0, 1a0e24c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b503c>
+ 1a0e22c:	d0ff5521 	adrp	x1, 4b4000 <android_main@@Base-0x119e40c>
+ 1a0e230:	913d1821 	add	x1, x1, #0xf46
+ 1a0e234:	94b905b7 	bl	484f910 <dlsym@plt>
+ 1a0e238:	90017ec9 	adrp	x9, 49e6000 <fwrite@plt+0x195840>
+ 1a0e23c:	f9452929 	ldr	x9, [x9, #2640]
+ 1a0e240:	eb09001f 	cmp	x0, x9
+ 1a0e244:	fa401804 	ccmp	x0, #0x0, #0x4, ne	// ne = any
+ 1a0e248:	540000c1 	b.ne	1a0e260 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b5050>  // b.any
+ 1a0e24c:	390002df 	strb	wzr, [x22]
+ 1a0e250:	b4fffb77 	cbz	x23, 1a0e1bc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4fac>
+ 1a0e254:	aa1603e0 	mov	x0, x22
+ 1a0e258:	aa1703e1 	mov	x1, x23
+ 1a0e25c:	17ffffd6 	b	1a0e1b4 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4fa4>
+ 1a0e260:	aa0003e8 	mov	x8, x0
+ 1a0e264:	aa1503e0 	mov	x0, x21
+ 1a0e268:	aa1403e1 	mov	x1, x20
+ 1a0e26c:	aa1303e2 	mov	x2, x19
+ 1a0e270:	d63f0100 	blr	x8
+ 1a0e274:	390002df 	strb	wzr, [x22]
+ 1a0e278:	b4fffab7 	cbz	x23, 1a0e1cc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4fbc>
+ 1a0e27c:	aa1603e0 	mov	x0, x22
+ 1a0e280:	aa1703e1 	mov	x1, x23
+ 1a0e284:	52800022 	mov	w2, #0x1                   	// #1
+ 1a0e288:	942e73e5 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a0e28c:	17ffffd0 	b	1a0e1cc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b4fbc>
+ 1a0e290:	aa0003f3 	mov	x19, x0
+ 1a0e294:	b40000b6 	cbz	x22, 1a0e2a8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b5098>
+ 1a0e298:	aa1703e0 	mov	x0, x23
+ 1a0e29c:	aa1603e1 	mov	x1, x22
+ 1a0e2a0:	52800022 	mov	w2, #0x1                   	// #1
+ 1a0e2a4:	942e73de 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a0e2a8:	aa1303e0 	mov	x0, x19
+ 1a0e2ac:	94b8f4e5 	bl	484b640 <ANativeActivity_onCreate@@Base+0x5b0ee0>
+ 1a0e2b0:	a9ba7bfd 	stp	x29, x30, [sp, #-96]!
+ 1a0e2b4:	a9016ffc 	stp	x28, x27, [sp, #16]
+ 1a0e2b8:	a90267fa 	stp	x26, x25, [sp, #32]
+ 1a0e2bc:	a9035ff8 	stp	x24, x23, [sp, #48]
+ 1a0e2c0:	a90457f6 	stp	x22, x21, [sp, #64]
+ 1a0e2c4:	a9054ff4 	stp	x20, x19, [sp, #80]
+ 1a0e2c8:	910003fd 	mov	x29, sp
+ 1a0e2cc:	d10843ff 	sub	sp, sp, #0x210
+ 1a0e2d0:	aa0803f4 	mov	x20, x8
+ 1a0e2d4:	d10163b5 	sub	x21, x29, #0x58
+ 1a0e2d8:	9102c3f6 	add	x22, sp, #0xb0
+ 1a0e2dc:	910003fb 	mov	x27, sp
+ 1a0e2e0:	d0017ef9 	adrp	x25, 49ec000 <fwrite@plt+0x19b840>
+ 1a0e2e4:	9133e339 	add	x25, x25, #0xcf8
+ 1a0e2e8:	52800028 	mov	w8, #0x1                   	// #1
+ 1a0e2ec:	885fff29 	ldaxr	w9, [x25]
+ 1a0e2f0:	35001fc9 	cbnz	w9, 1a0e6e8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b54d8>
+ 1a0e2f4:	88097f28 	stxr	w9, w8, [x25]
+ 1a0e2f8:	35ffffa9 	cbnz	w9, 1a0e2ec <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b50dc>
+ 1a0e2fc:	f001841a 	adrp	x26, 4a91000 <fwrite@plt+0x240840>
+=== 0x1a10500:0x1a11538 ===
+
+native/lib/arm64-v8a/libhorizon_android.so:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000001a10500 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b72f0>:
+ 1a10500:	f9405fe0 	ldr	x0, [sp, #184]
+ 1a10504:	52800022 	mov	w2, #0x1                   	// #1
+ 1a10508:	942e6b45 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a1050c:	aa1303e0 	mov	x0, x19
+ 1a10510:	94b8ec4c 	bl	484b640 <ANativeActivity_onCreate@@Base+0x5b0ee0>
+ 1a10514:	94b8b8d1 	bl	483e858 <ANativeActivity_onCreate@@Base+0x5a40f8>
+ 1a10518:	d10543ff 	sub	sp, sp, #0x150
+ 1a1051c:	a9127bfd 	stp	x29, x30, [sp, #288]
+ 1a10520:	f9009bfc 	str	x28, [sp, #304]
+ 1a10524:	a9144ff4 	stp	x20, x19, [sp, #320]
+ 1a10528:	910483fd 	add	x29, sp, #0x120
+ 1a1052c:	b00183d3 	adrp	x19, 4a89000 <fwrite@plt+0x238840>
+ 1a10530:	912fa273 	add	x19, x19, #0xbe8
+ 1a10534:	52800028 	mov	w8, #0x1                   	// #1
+ 1a10538:	085ffe69 	ldaxrb	w9, [x19]
+ 1a1053c:	080afe68 	stlxrb	w10, w8, [x19]
+ 1a10540:	35ffffca 	cbnz	w10, 1a10538 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7328>
+ 1a10544:	340000c9 	cbz	w9, 1a1055c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b734c>
+ 1a10548:	a9544ff4 	ldp	x20, x19, [sp, #320]
+ 1a1054c:	f9409bfc 	ldr	x28, [sp, #304]
+ 1a10550:	a9527bfd 	ldp	x29, x30, [sp, #288]
+ 1a10554:	910543ff 	add	sp, sp, #0x150
+ 1a10558:	d65f03c0 	ret
+ 1a1055c:	b24107e8 	mov	x8, #0x8000000000000001    	// #-9223372036854775807
+ 1a10560:	910143e0 	add	x0, sp, #0x50
+ 1a10564:	f9002be8 	str	x8, [sp, #80]
+ 1a10568:	97fff8ab 	bl	1a0e814 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b5604>
+ 1a1056c:	92800008 	mov	x8, #0xffffffffffffffff    	// #-1
+ 1a10570:	f9002bff 	str	xzr, [sp, #80]
+ 1a10574:	f90033e8 	str	x8, [sp, #96]
+ 1a10578:	3901e3ff 	strb	wzr, [sp, #120]
+ 1a1057c:	942e6b2b 	bl	25ab228 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d6304>
+ 1a10580:	528001a0 	mov	w0, #0xd                   	// #13
+ 1a10584:	52800021 	mov	w1, #0x1                   	// #1
+ 1a10588:	942e6b24 	bl	25ab218 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f4>
+ 1a1058c:	b4000920 	cbz	x0, 1a106b0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b74a0>
+ 1a10590:	f0ff59c8 	adrp	x8, 54b000 <android_main@@Base-0x110740c>
+ 1a10594:	9131d908 	add	x8, x8, #0xc76
+ 1a10598:	d10083a1 	sub	x1, x29, #0x20
+ 1a1059c:	f9400109 	ldr	x9, [x8]
+ 1a105a0:	f8405108 	ldur	x8, [x8, #5]
+ 1a105a4:	f9000009 	str	x9, [x0]
+ 1a105a8:	528001a9 	mov	w9, #0xd                   	// #13
+ 1a105ac:	f8005008 	stur	x8, [x0, #5]
+ 1a105b0:	910083e8 	add	x8, sp, #0x20
+ 1a105b4:	a93e03a9 	stp	x9, x0, [x29, #-32]
+ 1a105b8:	910143e0 	add	x0, sp, #0x50
+ 1a105bc:	f81f03a9 	stur	x9, [x29, #-16]
+ 1a105c0:	94b7cb68 	bl	4803360 <ANativeActivity_onCreate@@Base+0x568c00>
+ 1a105c4:	f94023e8 	ldr	x8, [sp, #64]
+ 1a105c8:	a9420be1 	ldp	x1, x2, [sp, #32]
+ 1a105cc:	3dc00fe0 	ldr	q0, [sp, #48]
+ 1a105d0:	d10083a0 	sub	x0, x29, #0x20
+ 1a105d4:	aa1f03e4 	mov	x4, xzr
+ 1a105d8:	394123e3 	ldrb	w3, [sp, #72]
+ 1a105dc:	f81f03a8 	stur	x8, [x29, #-16]
+ 1a105e0:	910143e8 	add	x8, sp, #0x50
+ 1a105e4:	3c9e03a0 	stur	q0, [x29, #-32]
+ 1a105e8:	d10083b4 	sub	x20, x29, #0x20
+ 1a105ec:	942966ab 	bl	246a098 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x295174>
+ 1a105f0:	a94523e9 	ldp	x9, x8, [sp, #80]
+ 1a105f4:	b40000a9 	cbz	x9, 1a10608 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b73f8>
+ 1a105f8:	f94033ea 	ldr	x10, [sp, #96]
+ 1a105fc:	f90007e9 	str	x9, [sp, #8]
+ 1a10600:	a9012be8 	stp	x8, x10, [sp, #16]
+ 1a10604:	14000024 	b	1a10694 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7484>
+ 1a10608:	a900a3ff 	stp	xzr, x8, [sp, #8]
+ 1a1060c:	f81e03a8 	stur	x8, [x29, #-32]
+ 1a10610:	d0017ea8 	adrp	x8, 49e6000 <fwrite@plt+0x195840>
+ 1a10614:	089ffe7f 	stlrb	wzr, [x19]
+ 1a10618:	f9453108 	ldr	x8, [x8, #2656]
+ 1a1061c:	a90523f4 	stp	x20, x8, [sp, #80]
+ 1a10620:	d0ff56c0 	adrp	x0, 4ea000 <android_main@@Base-0x116840c>
+ 1a10624:	910c2c00 	add	x0, x0, #0x30b
+ 1a10628:	910083e8 	add	x8, sp, #0x20
+ 1a1062c:	910143e1 	add	x1, sp, #0x50
+ 1a10630:	94b89820 	bl	48366b0 <ANativeActivity_onCreate@@Base+0x59bf50>
+ 1a10634:	3dc00be0 	ldr	q0, [sp, #32]
+ 1a10638:	f9401be8 	ldr	x8, [sp, #48]
+ 1a1063c:	d28000a9 	mov	x9, #0x5                   	// #5
+ 1a10640:	f2f00009 	movk	x9, #0x8000, lsl #48
+ 1a10644:	3c8583e0 	stur	q0, [sp, #88]
+ 1a10648:	f90037e8 	str	x8, [sp, #104]
+ 1a1064c:	f9002be9 	str	x9, [sp, #80]
+ 1a10650:	910143e0 	add	x0, sp, #0x50
+ 1a10654:	97fff870 	bl	1a0e814 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b5604>
+ 1a10658:	f85e03a8 	ldur	x8, [x29, #-32]
+ 1a1065c:	92400509 	and	x9, x8, #0x3
+ 1a10660:	d100092a 	sub	x10, x9, #0x2
+ 1a10664:	f100095f 	cmp	x10, #0x2
+ 1a10668:	54000123 	b.cc	1a1068c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b747c>  // b.lo, b.ul, b.last
+ 1a1066c:	b4000109 	cbz	x9, 1a1068c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b747c>
+ 1a10670:	d1000508 	sub	x8, x8, #0x1
+ 1a10674:	52800069 	mov	w9, #0x3                   	// #3
+ 1a10678:	f9002fe8 	str	x8, [sp, #88]
+ 1a1067c:	910143e8 	add	x8, sp, #0x50
+ 1a10680:	390143e9 	strb	w9, [sp, #80]
+ 1a10684:	91002100 	add	x0, x8, #0x8
+ 1a10688:	94b8e046 	bl	48487a0 <ANativeActivity_onCreate@@Base+0x5ae040>
+ 1a1068c:	f94007e8 	ldr	x8, [sp, #8]
+ 1a10690:	b4fff5c8 	cbz	x8, 1a10548 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7338>
+ 1a10694:	910023e0 	add	x0, sp, #0x8
+ 1a10698:	94230479 	bl	22d187c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0xfc958>
+ 1a1069c:	a9544ff4 	ldp	x20, x19, [sp, #320]
+ 1a106a0:	f9409bfc 	ldr	x28, [sp, #304]
+ 1a106a4:	a9527bfd 	ldp	x29, x30, [sp, #288]
+ 1a106a8:	910543ff 	add	sp, sp, #0x150
+ 1a106ac:	d65f03c0 	ret
+ 1a106b0:	52800020 	mov	w0, #0x1                   	// #1
+ 1a106b4:	528001a1 	mov	w1, #0xd                   	// #13
+ 1a106b8:	94b897a4 	bl	4836548 <ANativeActivity_onCreate@@Base+0x59bde8>
+ 1a106bc:	aa0003f3 	mov	x19, x0
+ 1a106c0:	14000004 	b	1a106d0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b74c0>
+ 1a106c4:	aa0003f3 	mov	x19, x0
+ 1a106c8:	d10083a0 	sub	x0, x29, #0x20
+ 1a106cc:	94243e49 	bl	231fff0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x14b0cc>
+ 1a106d0:	f94007e8 	ldr	x8, [sp, #8]
+ 1a106d4:	b4000068 	cbz	x8, 1a106e0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b74d0>
+ 1a106d8:	910023e0 	add	x0, sp, #0x8
+ 1a106dc:	97fd4f58 	bl	196443c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x10b22c>
+ 1a106e0:	aa1303e0 	mov	x0, x19
+ 1a106e4:	94b8ebd7 	bl	484b640 <ANativeActivity_onCreate@@Base+0x5b0ee0>
+ 1a106e8:	94b8b85c 	bl	483e858 <ANativeActivity_onCreate@@Base+0x5a40f8>
+ 1a106ec:	d10183ff 	sub	sp, sp, #0x60
+ 1a106f0:	a9027bfd 	stp	x29, x30, [sp, #32]
+ 1a106f4:	f9001bf7 	str	x23, [sp, #48]
+ 1a106f8:	a90457f6 	stp	x22, x21, [sp, #64]
+ 1a106fc:	a9054ff4 	stp	x20, x19, [sp, #80]
+ 1a10700:	910083fd 	add	x29, sp, #0x20
+ 1a10704:	aa0803f3 	mov	x19, x8
+ 1a10708:	94b7dc02 	bl	4807710 <ANativeActivity_onCreate@@Base+0x56cfb0>
+ 1a1070c:	b40000a0 	cbz	x0, 1a10720 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7510>
+ 1a10710:	910023e8 	add	x8, sp, #0x8
+ 1a10714:	94b8bb34 	bl	483f3e4 <ANativeActivity_onCreate@@Base+0x5a4c84>
+ 1a10718:	b9400be8 	ldr	w8, [sp, #8]
+ 1a1071c:	360002c8 	tbz	w8, #0, 1a10774 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7564>
+ 1a10720:	f0ff59d5 	adrp	x21, 54b000 <android_main@@Base-0x110740c>
+ 1a10724:	913242b5 	add	x21, x21, #0xc90
+ 1a10728:	52800254 	mov	w20, #0x12                  	// #18
+ 1a1072c:	942e6abf 	bl	25ab228 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d6304>
+ 1a10730:	aa1403e0 	mov	x0, x20
+ 1a10734:	52800021 	mov	w1, #0x1                   	// #1
+ 1a10738:	52800036 	mov	w22, #0x1                   	// #1
+ 1a1073c:	942e6ab7 	bl	25ab218 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f4>
+ 1a10740:	b4000500 	cbz	x0, 1a107e0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b75d0>
+ 1a10744:	aa1503e1 	mov	x1, x21
+ 1a10748:	aa1403e2 	mov	x2, x20
+ 1a1074c:	aa0003f7 	mov	x23, x0
+ 1a10750:	94b8fbdc 	bl	484f6c0 <memcpy@plt>
+ 1a10754:	a9005e74 	stp	x20, x23, [x19]
+ 1a10758:	f9000a74 	str	x20, [x19, #16]
+ 1a1075c:	a9454ff4 	ldp	x20, x19, [sp, #80]
+ 1a10760:	f9401bf7 	ldr	x23, [sp, #48]
+ 1a10764:	a94457f6 	ldp	x22, x21, [sp, #64]
+ 1a10768:	a9427bfd 	ldp	x29, x30, [sp, #32]
+ 1a1076c:	910183ff 	add	sp, sp, #0x60
+ 1a10770:	d65f03c0 	ret
+ 1a10774:	a94107e0 	ldp	x0, x1, [sp, #16]
+ 1a10778:	9425628d 	bl	23691ac <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x194288>
+ 1a1077c:	52800254 	mov	w20, #0x12                  	// #18
+ 1a10780:	f0ff59d5 	adrp	x21, 54b000 <android_main@@Base-0x110740c>
+ 1a10784:	913242b5 	add	x21, x21, #0xc90
+ 1a10788:	b4fffd20 	cbz	x0, 1a1072c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b751c>
+ 1a1078c:	b4fffd01 	cbz	x1, 1a1072c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b751c>
+ 1a10790:	f100043f 	cmp	x1, #0x1
+ 1a10794:	54000120 	b.eq	1a107b8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b75a8>  // b.none
+ 1a10798:	f100083f 	cmp	x1, #0x2
+ 1a1079c:	540001a1 	b.ne	1a107d0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b75c0>  // b.any
+ 1a107a0:	79400008 	ldrh	w8, [x0]
+ 1a107a4:	5285c5c9 	mov	w9, #0x2e2e                	// #11822
+ 1a107a8:	5ac00908 	rev	w8, w8
+ 1a107ac:	6b48413f 	cmp	w9, w8, lsr #16
+ 1a107b0:	540000a1 	b.ne	1a107c4 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b75b4>  // b.any
+ 1a107b4:	17ffffdd 	b	1a10728 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7518>
+ 1a107b8:	39400008 	ldrb	w8, [x0]
+ 1a107bc:	7100b91f 	cmp	w8, #0x2e
+ 1a107c0:	54fffb40 	b.eq	1a10728 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7518>  // b.none
+ 1a107c4:	aa0103f4 	mov	x20, x1
+ 1a107c8:	aa0003f5 	mov	x21, x0
+ 1a107cc:	17ffffd8 	b	1a1072c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b751c>
+ 1a107d0:	aa0103f4 	mov	x20, x1
+ 1a107d4:	aa0003f5 	mov	x21, x0
+ 1a107d8:	b6fffaa1 	tbz	x1, #63, 1a1072c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b751c>
+ 1a107dc:	aa1f03f6 	mov	x22, xzr
+ 1a107e0:	aa1603e0 	mov	x0, x22
+ 1a107e4:	aa1403e1 	mov	x1, x20
+ 1a107e8:	94b89758 	bl	4836548 <ANativeActivity_onCreate@@Base+0x59bde8>
+ 1a107ec:	d10103ff 	sub	sp, sp, #0x40
+ 1a107f0:	a9027bfd 	stp	x29, x30, [sp, #32]
+ 1a107f4:	f9001bf3 	str	x19, [sp, #48]
+ 1a107f8:	910083fd 	add	x29, sp, #0x20
+ 1a107fc:	12003c28 	and	w8, w1, #0xffff
+ 1a10800:	aa0003f3 	mov	x19, x0
+ 1a10804:	79003ba1 	strh	w1, [x29, #28]
+ 1a10808:	71065d1f 	cmp	w8, #0x197
+ 1a1080c:	540002ec 	b.gt	1a10868 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7658>
+ 1a10810:	71064d1f 	cmp	w8, #0x193
+ 1a10814:	54000320 	b.eq	1a10878 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7668>  // b.none
+ 1a10818:	7106511f 	cmp	w8, #0x194
+ 1a1081c:	54000701 	b.ne	1a108fc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b76ec>  // b.any
+ 1a10820:	942e6a82 	bl	25ab228 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d6304>
+ 1a10824:	528003e0 	mov	w0, #0x1f                  	// #31
+ 1a10828:	52800021 	mov	w1, #0x1                   	// #1
+ 1a1082c:	942e6a7b 	bl	25ab218 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f4>
+ 1a10830:	b4000ba0 	cbz	x0, 1a109a4 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7794>
+ 1a10834:	f0ff59c8 	adrp	x8, 54b000 <android_main@@Base-0x110740c>
+ 1a10838:	91337108 	add	x8, x8, #0xcdc
+ 1a1083c:	3dc00100 	ldr	q0, [x8]
+ 1a10840:	3cc0f101 	ldur	q1, [x8, #15]
+ 1a10844:	528003e8 	mov	w8, #0x1f                  	// #31
+ 1a10848:	3d800000 	str	q0, [x0]
+ 1a1084c:	3c80f001 	stur	q1, [x0, #15]
+ 1a10850:	a9000268 	stp	x8, x0, [x19]
+ 1a10854:	f9000a68 	str	x8, [x19, #16]
+ 1a10858:	a9427bfd 	ldp	x29, x30, [sp, #32]
+ 1a1085c:	f9401bf3 	ldr	x19, [sp, #48]
+ 1a10860:	910103ff 	add	sp, sp, #0x40
+ 1a10864:	d65f03c0 	ret
+ 1a10868:	7106611f 	cmp	w8, #0x198
+ 1a1086c:	54000580 	b.eq	1a1091c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b770c>  // b.none
+ 1a10870:	7106b51f 	cmp	w8, #0x1ad
+ 1a10874:	54000441 	b.ne	1a108fc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b76ec>  // b.any
+ 1a10878:	b40001a2 	cbz	x2, 1a108ac <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b769c>
+ 1a1087c:	aa0203e0 	mov	x0, x2
+ 1a10880:	aa0303e1 	mov	x1, x3
+ 1a10884:	9425624a 	bl	23691ac <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x194288>
+ 1a10888:	b4000120 	cbz	x0, 1a108ac <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b769c>
+ 1a1088c:	b4000101 	cbz	x1, 1a108ac <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b769c>
+ 1a10890:	910003e8 	mov	x8, sp
+ 1a10894:	d0ffdc49 	adrp	x9, 159a000 <android_main@@Base-0xb840c>
+ 1a10898:	91237129 	add	x9, x9, #0x8dc
+ 1a1089c:	a90007e0 	stp	x0, x1, [sp]
+ 1a108a0:	b0ff5680 	adrp	x0, 4e1000 <android_main@@Base-0x117140c>
+ 1a108a4:	91149c00 	add	x0, x0, #0x527
+ 1a108a8:	14000034 	b	1a10978 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7768>
+ 1a108ac:	942e6a5f 	bl	25ab228 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d6304>
+ 1a108b0:	52800740 	mov	w0, #0x3a                  	// #58
+ 1a108b4:	52800021 	mov	w1, #0x1                   	// #1
+ 1a108b8:	942e6a58 	bl	25ab218 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f4>
+ 1a108bc:	b40006e0 	cbz	x0, 1a10998 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7788>
+ 1a108c0:	f0ff59c8 	adrp	x8, 54b000 <android_main@@Base-0x110740c>
+ 1a108c4:	91328908 	add	x8, x8, #0xca2
+ 1a108c8:	ad400500 	ldp	q0, q1, [x8]
+ 1a108cc:	3dc00902 	ldr	q2, [x8, #32]
+ 1a108d0:	3d800802 	str	q2, [x0, #32]
+ 1a108d4:	ad000400 	stp	q0, q1, [x0]
+ 1a108d8:	3cc2a100 	ldur	q0, [x8, #42]
+ 1a108dc:	52800748 	mov	w8, #0x3a                  	// #58
+ 1a108e0:	3c82a000 	stur	q0, [x0, #42]
+ 1a108e4:	a9000268 	stp	x8, x0, [x19]
+ 1a108e8:	f9000a68 	str	x8, [x19, #16]
+ 1a108ec:	a9427bfd 	ldp	x29, x30, [sp, #32]
+ 1a108f0:	f9401bf3 	ldr	x19, [sp, #48]
+ 1a108f4:	910103ff 	add	sp, sp, #0x40
+ 1a108f8:	d65f03c0 	ret
+ 1a108fc:	5107d108 	sub	w8, w8, #0x1f4
+ 1a10900:	7101911f 	cmp	w8, #0x64
+ 1a10904:	54000302 	b.cs	1a10964 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7754>  // b.hs, b.nlast
+ 1a10908:	d0017ea9 	adrp	x9, 49e6000 <fwrite@plt+0x195840>
+ 1a1090c:	910073a8 	add	x8, x29, #0x1c
+ 1a10910:	f0ff54c0 	adrp	x0, 4ab000 <android_main@@Base-0x11a740c>
+ 1a10914:	911c7000 	add	x0, x0, #0x71c
+ 1a10918:	14000017 	b	1a10974 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7764>
+ 1a1091c:	942e6a43 	bl	25ab228 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d6304>
+ 1a10920:	528005a0 	mov	w0, #0x2d                  	// #45
+ 1a10924:	52800021 	mov	w1, #0x1                   	// #1
+ 1a10928:	942e6a3c 	bl	25ab218 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f4>
+ 1a1092c:	b4000420 	cbz	x0, 1a109b0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b77a0>
+ 1a10930:	f0ff59c8 	adrp	x8, 54b000 <android_main@@Base-0x110740c>
+ 1a10934:	9133ed08 	add	x8, x8, #0xcfb
+ 1a10938:	ad400500 	ldp	q0, q1, [x8]
+ 1a1093c:	3cc1d102 	ldur	q2, [x8, #29]
+ 1a10940:	528005a8 	mov	w8, #0x2d                  	// #45
+ 1a10944:	ad000400 	stp	q0, q1, [x0]
+ 1a10948:	3c81d002 	stur	q2, [x0, #29]
+ 1a1094c:	a9000268 	stp	x8, x0, [x19]
+ 1a10950:	f9000a68 	str	x8, [x19, #16]
+ 1a10954:	a9427bfd 	ldp	x29, x30, [sp, #32]
+ 1a10958:	f9401bf3 	ldr	x19, [sp, #48]
+ 1a1095c:	910103ff 	add	sp, sp, #0x40
+ 1a10960:	d65f03c0 	ret
+ 1a10964:	d0017ea9 	adrp	x9, 49e6000 <fwrite@plt+0x195840>
+ 1a10968:	910073a8 	add	x8, x29, #0x1c
+ 1a1096c:	b0ff5500 	adrp	x0, 4b1000 <android_main@@Base-0x11a140c>
+ 1a10970:	91113000 	add	x0, x0, #0x44c
+ 1a10974:	f9457529 	ldr	x9, [x9, #2792]
+ 1a10978:	a90127e8 	stp	x8, x9, [sp, #16]
+ 1a1097c:	910043e1 	add	x1, sp, #0x10
+ 1a10980:	aa1303e8 	mov	x8, x19
+ 1a10984:	94b8974b 	bl	48366b0 <ANativeActivity_onCreate@@Base+0x59bf50>
+ 1a10988:	a9427bfd 	ldp	x29, x30, [sp, #32]
+ 1a1098c:	f9401bf3 	ldr	x19, [sp, #48]
+ 1a10990:	910103ff 	add	sp, sp, #0x40
+ 1a10994:	d65f03c0 	ret
+ 1a10998:	52800020 	mov	w0, #0x1                   	// #1
+ 1a1099c:	52800741 	mov	w1, #0x3a                  	// #58
+ 1a109a0:	94b896ea 	bl	4836548 <ANativeActivity_onCreate@@Base+0x59bde8>
+ 1a109a4:	52800020 	mov	w0, #0x1                   	// #1
+ 1a109a8:	528003e1 	mov	w1, #0x1f                  	// #31
+ 1a109ac:	94b896e7 	bl	4836548 <ANativeActivity_onCreate@@Base+0x59bde8>
+ 1a109b0:	52800020 	mov	w0, #0x1                   	// #1
+ 1a109b4:	528005a1 	mov	w1, #0x2d                  	// #45
+ 1a109b8:	94b896e4 	bl	4836548 <ANativeActivity_onCreate@@Base+0x59bde8>
+ 1a109bc:	d101c3ff 	sub	sp, sp, #0x70
+ 1a109c0:	a9037bfd 	stp	x29, x30, [sp, #48]
+ 1a109c4:	f90023f7 	str	x23, [sp, #64]
+ 1a109c8:	a90557f6 	stp	x22, x21, [sp, #80]
+ 1a109cc:	a9064ff4 	stp	x20, x19, [sp, #96]
+ 1a109d0:	9100c3fd 	add	x29, sp, #0x30
+ 1a109d4:	aa0103f4 	mov	x20, x1
+ 1a109d8:	aa0003f3 	mov	x19, x0
+ 1a109dc:	f0ff59c1 	adrp	x1, 54b000 <android_main@@Base-0x110740c>
+ 1a109e0:	9134a021 	add	x1, x1, #0xd28
+ 1a109e4:	aa1403e0 	mov	x0, x20
+ 1a109e8:	52800162 	mov	w2, #0xb                   	// #11
+ 1a109ec:	948ff7c4 	bl	3e0e8fc <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1c399d8>
+ 1a109f0:	aa0003f7 	mov	x23, x0
+ 1a109f4:	aa0103f6 	mov	x22, x1
+ 1a109f8:	f0ff59c1 	adrp	x1, 54b000 <android_main@@Base-0x110740c>
+ 1a109fc:	9134cc21 	add	x1, x1, #0xd33
+ 1a10a00:	aa1403e0 	mov	x0, x20
+ 1a10a04:	52800222 	mov	w2, #0x11                  	// #17
+ 1a10a08:	948ff7bd 	bl	3e0e8fc <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1c399d8>
+ 1a10a0c:	aa0003f4 	mov	x20, x0
+ 1a10a10:	aa0103f5 	mov	x21, x1
+ 1a10a14:	94b7e53b 	bl	4809f00 <ANativeActivity_onCreate@@Base+0x56f7a0>
+ 1a10a18:	f81f03a0 	stur	x0, [x29, #-16]
+ 1a10a1c:	910023e8 	add	x8, sp, #0x8
+ 1a10a20:	d10043a0 	sub	x0, x29, #0x10
+ 1a10a24:	b81f83a1 	stur	w1, [x29, #-8]
+ 1a10a28:	aa1f03e1 	mov	x1, xzr
+ 1a10a2c:	2a1f03e2 	mov	w2, wzr
+ 1a10a30:	94b7e520 	bl	4809eb0 <ANativeActivity_onCreate@@Base+0x56f750>
+ 1a10a34:	b9400be8 	ldr	w8, [sp, #8]
+ 1a10a38:	f9400be9 	ldr	x9, [sp, #16]
+ 1a10a3c:	aa1703e0 	mov	x0, x23
+ 1a10a40:	7100011f 	cmp	w8, #0x0
+ 1a10a44:	9a8913f7 	csel	x23, xzr, x9, ne	// ne = any
+ 1a10a48:	b40003a0 	cbz	x0, 1a10abc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b78ac>
+ 1a10a4c:	aa1603e1 	mov	x1, x22
+ 1a10a50:	942561d7 	bl	23691ac <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x194288>
+ 1a10a54:	b4000341 	cbz	x1, 1a10abc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b78ac>
+ 1a10a58:	f100043f 	cmp	x1, #0x1
+ 1a10a5c:	54000801 	b.ne	1a10b5c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b794c>  // b.any
+ 1a10a60:	39400008 	ldrb	w8, [x0]
+ 1a10a64:	7100ad1f 	cmp	w8, #0x2b
+ 1a10a68:	540002a0 	b.eq	1a10abc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b78ac>  // b.none
+ 1a10a6c:	7100b51f 	cmp	w8, #0x2d
+ 1a10a70:	54000260 	b.eq	1a10abc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b78ac>  // b.none
+ 1a10a74:	7100ad1f 	cmp	w8, #0x2b
+ 1a10a78:	1a9f17e8 	cset	w8, eq	// eq = none
+ 1a10a7c:	9a801409 	cinc	x9, x0, eq	// eq = none
+ 1a10a80:	cb080028 	sub	x8, x1, x8
+ 1a10a84:	f100451f 	cmp	x8, #0x11
+ 1a10a88:	54000782 	b.cs	1a10b78 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7968>  // b.hs, b.nlast
+ 1a10a8c:	b4000188 	cbz	x8, 1a10abc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b78ac>
+ 1a10a90:	aa1f03e0 	mov	x0, xzr
+ 1a10a94:	5280014a 	mov	w10, #0xa                   	// #10
+ 1a10a98:	3840152b 	ldrb	w11, [x9], #1
+ 1a10a9c:	5100c16b 	sub	w11, w11, #0x30
+ 1a10aa0:	7100257f 	cmp	w11, #0x9
+ 1a10aa4:	540000c8 	b.hi	1a10abc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b78ac>  // b.pmore
+ 1a10aa8:	9b0a7c0c 	mul	x12, x0, x10
+ 1a10aac:	f1000508 	subs	x8, x8, #0x1
+ 1a10ab0:	8b2b4180 	add	x0, x12, w11, uxtw
+ 1a10ab4:	54ffff21 	b.ne	1a10a98 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7888>  // b.any
+ 1a10ab8:	b5000400 	cbnz	x0, 1a10b38 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7928>
+ 1a10abc:	b4000b14 	cbz	x20, 1a10c1c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7a0c>
+ 1a10ac0:	aa1403e0 	mov	x0, x20
+ 1a10ac4:	aa1503e1 	mov	x1, x21
+ 1a10ac8:	942561b9 	bl	23691ac <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x194288>
+ 1a10acc:	b4000a81 	cbz	x1, 1a10c1c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7a0c>
+ 1a10ad0:	f100043f 	cmp	x1, #0x1
+ 1a10ad4:	54000741 	b.ne	1a10bbc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b79ac>  // b.any
+ 1a10ad8:	39400008 	ldrb	w8, [x0]
+ 1a10adc:	7100ad1f 	cmp	w8, #0x2b
+ 1a10ae0:	540009e0 	b.eq	1a10c1c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7a0c>  // b.none
+ 1a10ae4:	7100b51f 	cmp	w8, #0x2d
+ 1a10ae8:	540009a0 	b.eq	1a10c1c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7a0c>  // b.none
+ 1a10aec:	7100ad1f 	cmp	w8, #0x2b
+ 1a10af0:	1a9f17e8 	cset	w8, eq	// eq = none
+ 1a10af4:	9a801409 	cinc	x9, x0, eq	// eq = none
+ 1a10af8:	cb080028 	sub	x8, x1, x8
+ 1a10afc:	f100451f 	cmp	x8, #0x11
+ 1a10b00:	540006c2 	b.cs	1a10bd8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b79c8>  // b.hs, b.nlast
+ 1a10b04:	b40008c8 	cbz	x8, 1a10c1c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7a0c>
+ 1a10b08:	aa1f03ea 	mov	x10, xzr
+ 1a10b0c:	5280014b 	mov	w11, #0xa                   	// #10
+ 1a10b10:	3840152c 	ldrb	w12, [x9], #1
+ 1a10b14:	5100c18c 	sub	w12, w12, #0x30
+ 1a10b18:	7100259f 	cmp	w12, #0x9
+ 1a10b1c:	54000808 	b.hi	1a10c1c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7a0c>  // b.pmore
+ 1a10b20:	9b0b7d4a 	mul	x10, x10, x11
+ 1a10b24:	f1000508 	subs	x8, x8, #0x1
+ 1a10b28:	8b2c414a 	add	x10, x10, w12, uxtw
+ 1a10b2c:	54ffff21 	b.ne	1a10b10 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7900>  // b.any
+ 1a10b30:	eb170140 	subs	x0, x10, x23
+ 1a10b34:	54000749 	b.ls	1a10c1c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7a0c>  // b.plast
+ 1a10b38:	910023e1 	add	x1, sp, #0x8
+ 1a10b3c:	52800282 	mov	w2, #0x14                  	// #20
+ 1a10b40:	94b8b2e2 	bl	483d6c8 <ANativeActivity_onCreate@@Base+0x5a2f68>
+ 1a10b44:	aa0103f4 	mov	x20, x1
+ 1a10b48:	b6f807a1 	tbz	x1, #63, 1a10c3c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7a2c>
+ 1a10b4c:	aa1f03f7 	mov	x23, xzr
+ 1a10b50:	aa1703e0 	mov	x0, x23
+ 1a10b54:	aa1403e1 	mov	x1, x20
+ 1a10b58:	94b8967c 	bl	4836548 <ANativeActivity_onCreate@@Base+0x59bde8>
+ 1a10b5c:	39400008 	ldrb	w8, [x0]
+ 1a10b60:	7100ad1f 	cmp	w8, #0x2b
+ 1a10b64:	1a9f17e8 	cset	w8, eq	// eq = none
+ 1a10b68:	9a801409 	cinc	x9, x0, eq	// eq = none
+ 1a10b6c:	cb080028 	sub	x8, x1, x8
+ 1a10b70:	f100451f 	cmp	x8, #0x11
+ 1a10b74:	54fff8c3 	b.cc	1a10a8c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b787c>  // b.lo, b.ul, b.last
+ 1a10b78:	aa1f03e0 	mov	x0, xzr
+ 1a10b7c:	5280014a 	mov	w10, #0xa                   	// #10
+ 1a10b80:	9bca7c0b 	umulh	x11, x0, x10
+ 1a10b84:	eb0b03ff 	cmp	xzr, x11
+ 1a10b88:	54fff9a1 	b.ne	1a10abc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b78ac>  // b.any
+ 1a10b8c:	8b00080b 	add	x11, x0, x0, lsl #2
+ 1a10b90:	3840152c 	ldrb	w12, [x9], #1
+ 1a10b94:	d37ff96b 	lsl	x11, x11, #1
+ 1a10b98:	5100c18c 	sub	w12, w12, #0x30
+ 1a10b9c:	ab0c0160 	adds	x0, x11, x12
+ 1a10ba0:	1a9f37eb 	cset	w11, cs	// cs = hs, nlast
+ 1a10ba4:	7100259f 	cmp	w12, #0x9
+ 1a10ba8:	54fff8a8 	b.hi	1a10abc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b78ac>  // b.pmore
+ 1a10bac:	3707f88b 	tbnz	w11, #0, 1a10abc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b78ac>
+ 1a10bb0:	f1000508 	subs	x8, x8, #0x1
+ 1a10bb4:	54fffe61 	b.ne	1a10b80 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7970>  // b.any
+ 1a10bb8:	17ffffc0 	b	1a10ab8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b78a8>
+ 1a10bbc:	39400008 	ldrb	w8, [x0]
+ 1a10bc0:	7100ad1f 	cmp	w8, #0x2b
+ 1a10bc4:	1a9f17e8 	cset	w8, eq	// eq = none
+ 1a10bc8:	9a801409 	cinc	x9, x0, eq	// eq = none
+ 1a10bcc:	cb080028 	sub	x8, x1, x8
+ 1a10bd0:	f100451f 	cmp	x8, #0x11
+ 1a10bd4:	54fff983 	b.cc	1a10b04 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b78f4>  // b.lo, b.ul, b.last
+ 1a10bd8:	aa1f03ea 	mov	x10, xzr
+ 1a10bdc:	5280014b 	mov	w11, #0xa                   	// #10
+ 1a10be0:	9bcb7d4c 	umulh	x12, x10, x11
+ 1a10be4:	eb0c03ff 	cmp	xzr, x12
+ 1a10be8:	540001a1 	b.ne	1a10c1c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7a0c>  // b.any
+ 1a10bec:	8b0a094a 	add	x10, x10, x10, lsl #2
+ 1a10bf0:	3840152c 	ldrb	w12, [x9], #1
+ 1a10bf4:	d37ff94a 	lsl	x10, x10, #1
+ 1a10bf8:	5100c18d 	sub	w13, w12, #0x30
+ 1a10bfc:	ab0d014a 	adds	x10, x10, x13
+ 1a10c00:	1a9f37ec 	cset	w12, cs	// cs = hs, nlast
+ 1a10c04:	710025bf 	cmp	w13, #0x9
+ 1a10c08:	540000a8 	b.hi	1a10c1c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7a0c>  // b.pmore
+ 1a10c0c:	3700008c 	tbnz	w12, #0, 1a10c1c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7a0c>
+ 1a10c10:	f1000508 	subs	x8, x8, #0x1
+ 1a10c14:	54fffe61 	b.ne	1a10be0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b79d0>  // b.any
+ 1a10c18:	17ffffc6 	b	1a10b30 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7920>
+ 1a10c1c:	92800008 	mov	x8, #0xffffffffffffffff    	// #-1
+ 1a10c20:	f9000268 	str	x8, [x19]
+ 1a10c24:	a9464ff4 	ldp	x20, x19, [sp, #96]
+ 1a10c28:	f94023f7 	ldr	x23, [sp, #64]
+ 1a10c2c:	a94557f6 	ldp	x22, x21, [sp, #80]
+ 1a10c30:	a9437bfd 	ldp	x29, x30, [sp, #48]
+ 1a10c34:	9101c3ff 	add	sp, sp, #0x70
+ 1a10c38:	d65f03c0 	ret
+ 1a10c3c:	b40001b4 	cbz	x20, 1a10c70 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7a60>
+ 1a10c40:	aa0003f6 	mov	x22, x0
+ 1a10c44:	942e6979 	bl	25ab228 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d6304>
+ 1a10c48:	aa1403e0 	mov	x0, x20
+ 1a10c4c:	52800021 	mov	w1, #0x1                   	// #1
+ 1a10c50:	52800037 	mov	w23, #0x1                   	// #1
+ 1a10c54:	942e6971 	bl	25ab218 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f4>
+ 1a10c58:	b4fff7c0 	cbz	x0, 1a10b50 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7940>
+ 1a10c5c:	aa1603e1 	mov	x1, x22
+ 1a10c60:	aa1403e2 	mov	x2, x20
+ 1a10c64:	aa0003f5 	mov	x21, x0
+ 1a10c68:	94b8fa96 	bl	484f6c0 <memcpy@plt>
+ 1a10c6c:	14000002 	b	1a10c74 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7a64>
+ 1a10c70:	52800035 	mov	w21, #0x1                   	// #1
+ 1a10c74:	a9005674 	stp	x20, x21, [x19]
+ 1a10c78:	f9000a74 	str	x20, [x19, #16]
+ 1a10c7c:	a9464ff4 	ldp	x20, x19, [sp, #96]
+ 1a10c80:	f94023f7 	ldr	x23, [sp, #64]
+ 1a10c84:	a94557f6 	ldp	x22, x21, [sp, #80]
+ 1a10c88:	a9437bfd 	ldp	x29, x30, [sp, #48]
+ 1a10c8c:	9101c3ff 	add	sp, sp, #0x70
+ 1a10c90:	d65f03c0 	ret
+ 1a10c94:	a9ba7bfd 	stp	x29, x30, [sp, #-96]!
+ 1a10c98:	a9016ffc 	stp	x28, x27, [sp, #16]
+ 1a10c9c:	a90267fa 	stp	x26, x25, [sp, #32]
+ 1a10ca0:	a9035ff8 	stp	x24, x23, [sp, #48]
+ 1a10ca4:	a90457f6 	stp	x22, x21, [sp, #64]
+ 1a10ca8:	a9054ff4 	stp	x20, x19, [sp, #80]
+ 1a10cac:	910003fd 	mov	x29, sp
+ 1a10cb0:	d10cc3ff 	sub	sp, sp, #0x330
+ 1a10cb4:	f90007e8 	str	x8, [sp, #8]
+ 1a10cb8:	910863e8 	add	x8, sp, #0x218
+ 1a10cbc:	aa0103f8 	mov	x24, x1
+ 1a10cc0:	aa0003f9 	mov	x25, x0
+ 1a10cc4:	9490582d 	bl	3e26d78 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1c51e54>
+ 1a10cc8:	d00172b7 	adrp	x23, 4866000 <fwrite@plt+0x15840>
+ 1a10ccc:	911e62f7 	add	x23, x23, #0x798
+ 1a10cd0:	d0ffdc48 	adrp	x8, 159a000 <android_main@@Base-0xb840c>
+ 1a10cd4:	91237108 	add	x8, x8, #0x8dc
+ 1a10cd8:	f90107f7 	str	x23, [sp, #520]
+ 1a10cdc:	f9010be8 	str	x8, [sp, #528]
+ 1a10ce0:	b0ff5600 	adrp	x0, 4d1000 <android_main@@Base-0x118140c>
+ 1a10ce4:	9101f800 	add	x0, x0, #0x7e
+ 1a10ce8:	9107c3e8 	add	x8, sp, #0x1f0
+ 1a10cec:	910823e1 	add	x1, sp, #0x208
+ 1a10cf0:	94b89670 	bl	48366b0 <ANativeActivity_onCreate@@Base+0x59bf50>
+ 1a10cf4:	a95f53f3 	ldp	x19, x20, [sp, #496]
+ 1a10cf8:	f94103e4 	ldr	x4, [sp, #512]
+ 1a10cfc:	f0ff59c1 	adrp	x1, 54b000 <android_main@@Base-0x110740c>
+ 1a10d00:	912f1c21 	add	x1, x1, #0xbc7
+ 1a10d04:	910623e8 	add	x8, sp, #0x188
+ 1a10d08:	910863e0 	add	x0, sp, #0x218
+ 1a10d0c:	52800142 	mov	w2, #0xa                   	// #10
+ 1a10d10:	aa1403e3 	mov	x3, x20
+ 1a10d14:	9490590d 	bl	3e27148 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1c52224>
+ 1a10d18:	910227e9 	add	x9, sp, #0x89
+ 1a10d1c:	52800788 	mov	w8, #0x3c                  	// #60
+ 1a10d20:	b901dbff 	str	wzr, [sp, #472]
+ 1a10d24:	3ccff120 	ldur	q0, [x9, #255]
+ 1a10d28:	910267e9 	add	x9, sp, #0x99
+ 1a10d2c:	f900ebe8 	str	x8, [sp, #464]
+ 1a10d30:	3ccff121 	ldur	q1, [x9, #255]
+ 1a10d34:	9102a7e8 	add	x8, sp, #0xa9
+ 1a10d38:	910327e9 	add	x9, sp, #0xc9
+ 1a10d3c:	3ccff102 	ldur	q2, [x8, #255]
+ 1a10d40:	9102e7e8 	add	x8, sp, #0xb9
+ 1a10d44:	52800036 	mov	w22, #0x1                   	// #1
+ 1a10d48:	ad0907e0 	stp	q0, q1, [sp, #288]
+ 1a10d4c:	3ccff100 	ldur	q0, [x8, #255]
+ 1a10d50:	910367e8 	add	x8, sp, #0xd9
+ 1a10d54:	3ccff101 	ldur	q1, [x8, #255]
+ 1a10d58:	f940f7e8 	ldr	x8, [sp, #488]
+ 1a10d5c:	ad0a03e2 	stp	q2, q0, [sp, #320]
+ 1a10d60:	3ccff120 	ldur	q0, [x9, #255]
+ 1a10d64:	f900c3e8 	str	x8, [sp, #384]
+ 1a10d68:	ad0b07e0 	stp	q0, q1, [sp, #352]
+ 1a10d6c:	910043e8 	add	x8, sp, #0x10
+ 1a10d70:	910483e0 	add	x0, sp, #0x120
+ 1a10d74:	aa1f03f5 	mov	x21, xzr
+ 1a10d78:	9490591e 	bl	3e271f0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1c522cc>
+ 1a10d7c:	f9400be8 	ldr	x8, [sp, #16]
+ 1a10d80:	910043fb 	add	x27, sp, #0x10
+ 1a10d84:	b100091f 	cmn	x8, #0x2
+ 1a10d88:	54000300 	b.eq	1a10de8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7bd8>  // b.none
+ 1a10d8c:	b100051f 	cmn	x8, #0x1
+ 1a10d90:	54000321 	b.ne	1a10df4 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7be4>  // b.any
+ 1a10d94:	910863e0 	add	x0, sp, #0x218
+ 1a10d98:	910043e1 	add	x1, sp, #0x10
+ 1a10d9c:	52802202 	mov	w2, #0x110                 	// #272
+ 1a10da0:	910863f5 	add	x21, sp, #0x218
+ 1a10da4:	94b8fa47 	bl	484f6c0 <memcpy@plt>
+ 1a10da8:	b0012088 	adrp	x8, 3e21000 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1c4c0dc>
+ 1a10dac:	9125f108 	add	x8, x8, #0x97c
+ 1a10db0:	a91223f5 	stp	x21, x8, [sp, #288]
+ 1a10db4:	f0ff5520 	adrp	x0, 4b7000 <android_main@@Base-0x119b40c>
+ 1a10db8:	91373400 	add	x0, x0, #0xdcd
+ 1a10dbc:	910623e8 	add	x8, sp, #0x188
+ 1a10dc0:	910483e1 	add	x1, sp, #0x120
+ 1a10dc4:	94b8963b 	bl	48366b0 <ANativeActivity_onCreate@@Base+0x59bf50>
+ 1a10dc8:	f9410fe8 	ldr	x8, [sp, #536]
+ 1a10dcc:	a958dbf5 	ldp	x21, x22, [sp, #392]
+ 1a10dd0:	b100051f 	cmn	x8, #0x1
+ 1a10dd4:	540005c0 	b.eq	1a10e8c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7c7c>  // b.none
+ 1a10dd8:	910863e0 	add	x0, sp, #0x218
+ 1a10ddc:	2a1f03fa 	mov	w26, wzr
+ 1a10de0:	94237584 	bl	22ee3f0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1194cc>
+ 1a10de4:	1400002e 	b	1a10e9c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7c8c>
+ 1a10de8:	aa1f03f5 	mov	x21, xzr
+ 1a10dec:	52800036 	mov	w22, #0x1                   	// #1
+ 1a10df0:	14000126 	b	1a11288 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8078>
+ 1a10df4:	794233fc 	ldrh	w28, [sp, #280]
+ 1a10df8:	910863e0 	add	x0, sp, #0x218
+ 1a10dfc:	910043e1 	add	x1, sp, #0x10
+ 1a10e00:	52802102 	mov	w2, #0x108                 	// #264
+ 1a10e04:	94b8fa2f 	bl	484f6c0 <memcpy@plt>
+ 1a10e08:	910483e0 	add	x0, sp, #0x120
+ 1a10e0c:	910863e1 	add	x1, sp, #0x218
+ 1a10e10:	97fffeeb 	bl	1a109bc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b77ac>
+ 1a10e14:	a9526ffa 	ldp	x26, x27, [sp, #288]
+ 1a10e18:	f9409be3 	ldr	x3, [sp, #304]
+ 1a10e1c:	b100075f 	cmn	x26, #0x1
+ 1a10e20:	9a9b03e2 	csel	x2, xzr, x27, eq	// eq = none
+ 1a10e24:	910623e0 	add	x0, sp, #0x188
+ 1a10e28:	2a1c03e1 	mov	w1, w28
+ 1a10e2c:	97fffe70 	bl	1a107ec <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b75dc>
+ 1a10e30:	5107d388 	sub	w8, w28, #0x1f4
+ 1a10e34:	a958dbf5 	ldp	x21, x22, [sp, #392]
+ 1a10e38:	12003d08 	and	w8, w8, #0xffff
+ 1a10e3c:	71018d1f 	cmp	w8, #0x63
+ 1a10e40:	52803308 	mov	w8, #0x198                 	// #408
+ 1a10e44:	7a488384 	ccmp	w28, w8, #0x4, hi	// hi = pmore
+ 1a10e48:	54000f81 	b.ne	1a11038 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7e28>  // b.any
+ 1a10e4c:	f100075f 	cmp	x26, #0x1
+ 1a10e50:	540000ab 	b.lt	1a10e64 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7c54>  // b.tstop
+ 1a10e54:	aa1b03e0 	mov	x0, x27
+ 1a10e58:	aa1a03e1 	mov	x1, x26
+ 1a10e5c:	52800022 	mov	w2, #0x1                   	// #1
+ 1a10e60:	942e68ef 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a10e64:	5280003a 	mov	w26, #0x1                   	// #1
+ 1a10e68:	910863e0 	add	x0, sp, #0x218
+ 1a10e6c:	94237561 	bl	22ee3f0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1194cc>
+ 1a10e70:	910043fb 	add	x27, sp, #0x10
+ 1a10e74:	f9400be8 	ldr	x8, [sp, #16]
+ 1a10e78:	b100051f 	cmn	x8, #0x1
+ 1a10e7c:	54000101 	b.ne	1a10e9c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7c8c>  // b.any
+ 1a10e80:	91002360 	add	x0, x27, #0x8
+ 1a10e84:	942374b7 	bl	22ee160 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x11923c>
+ 1a10e88:	14000005 	b	1a10e9c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7c8c>
+ 1a10e8c:	910863e8 	add	x8, sp, #0x218
+ 1a10e90:	2a1f03fa 	mov	w26, wzr
+ 1a10e94:	91002100 	add	x0, x8, #0x8
+ 1a10e98:	942374b2 	bl	22ee160 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x11923c>
+ 1a10e9c:	b40000b3 	cbz	x19, 1a10eb0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7ca0>
+ 1a10ea0:	aa1403e0 	mov	x0, x20
+ 1a10ea4:	aa1303e1 	mov	x1, x19
+ 1a10ea8:	52800022 	mov	w2, #0x1                   	// #1
+ 1a10eac:	942e68dc 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a10eb0:	52810001 	mov	w1, #0x800                 	// #2048
+ 1a10eb4:	aa1f03e0 	mov	x0, xzr
+ 1a10eb8:	72a5f5e1 	movk	w1, #0x2faf, lsl #16
+ 1a10ebc:	94b83092 	bl	481d104 <ANativeActivity_onCreate@@Base+0x5829a4>
+ 1a10ec0:	910863e8 	add	x8, sp, #0x218
+ 1a10ec4:	aa1903e0 	mov	x0, x25
+ 1a10ec8:	aa1803e1 	mov	x1, x24
+ 1a10ecc:	949057ab 	bl	3e26d78 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1c51e54>
+ 1a10ed0:	d0ffdc48 	adrp	x8, 159a000 <android_main@@Base-0xb840c>
+ 1a10ed4:	91237108 	add	x8, x8, #0x8dc
+ 1a10ed8:	f90107f7 	str	x23, [sp, #520]
+ 1a10edc:	f9010be8 	str	x8, [sp, #528]
+ 1a10ee0:	b0ff5600 	adrp	x0, 4d1000 <android_main@@Base-0x118140c>
+ 1a10ee4:	9101f800 	add	x0, x0, #0x7e
+ 1a10ee8:	9107c3e8 	add	x8, sp, #0x1f0
+ 1a10eec:	910823e1 	add	x1, sp, #0x208
+ 1a10ef0:	94b895f0 	bl	48366b0 <ANativeActivity_onCreate@@Base+0x59bf50>
+ 1a10ef4:	a95f53f3 	ldp	x19, x20, [sp, #496]
+ 1a10ef8:	f94103e4 	ldr	x4, [sp, #512]
+ 1a10efc:	f0ff59c1 	adrp	x1, 54b000 <android_main@@Base-0x110740c>
+ 1a10f00:	912f1c21 	add	x1, x1, #0xbc7
+ 1a10f04:	910623e8 	add	x8, sp, #0x188
+ 1a10f08:	910863e0 	add	x0, sp, #0x218
+ 1a10f0c:	52800142 	mov	w2, #0xa                   	// #10
+ 1a10f10:	aa1403e3 	mov	x3, x20
+ 1a10f14:	9490588d 	bl	3e27148 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1c52224>
+ 1a10f18:	52800788 	mov	w8, #0x3c                  	// #60
+ 1a10f1c:	910227e9 	add	x9, sp, #0x89
+ 1a10f20:	b901dbff 	str	wzr, [sp, #472]
+ 1a10f24:	f900ebe8 	str	x8, [sp, #464]
+ 1a10f28:	f940f7e8 	ldr	x8, [sp, #488]
+ 1a10f2c:	3ccff120 	ldur	q0, [x9, #255]
+ 1a10f30:	910267e9 	add	x9, sp, #0x99
+ 1a10f34:	3ccff121 	ldur	q1, [x9, #255]
+ 1a10f38:	f900c3e8 	str	x8, [sp, #384]
+ 1a10f3c:	9102a7e8 	add	x8, sp, #0xa9
+ 1a10f40:	3ccff102 	ldur	q2, [x8, #255]
+ 1a10f44:	9102e7e8 	add	x8, sp, #0xb9
+ 1a10f48:	ad0907e0 	stp	q0, q1, [sp, #288]
+ 1a10f4c:	3ccff100 	ldur	q0, [x8, #255]
+ 1a10f50:	910367e8 	add	x8, sp, #0xd9
+ 1a10f54:	3ccff101 	ldur	q1, [x8, #255]
+ 1a10f58:	910327e8 	add	x8, sp, #0xc9
+ 1a10f5c:	ad0a03e2 	stp	q2, q0, [sp, #320]
+ 1a10f60:	3ccff100 	ldur	q0, [x8, #255]
+ 1a10f64:	ad0b07e0 	stp	q0, q1, [sp, #352]
+ 1a10f68:	910043e8 	add	x8, sp, #0x10
+ 1a10f6c:	910483e0 	add	x0, sp, #0x120
+ 1a10f70:	949058a0 	bl	3e271f0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1c522cc>
+ 1a10f74:	f9400be8 	ldr	x8, [sp, #16]
+ 1a10f78:	b100051f 	cmn	x8, #0x1
+ 1a10f7c:	540008c0 	b.eq	1a11094 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7e84>  // b.none
+ 1a10f80:	b100091f 	cmn	x8, #0x2
+ 1a10f84:	54001820 	b.eq	1a11288 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8078>  // b.none
+ 1a10f88:	794233fc 	ldrh	w28, [sp, #280]
+ 1a10f8c:	910863e0 	add	x0, sp, #0x218
+ 1a10f90:	910043e1 	add	x1, sp, #0x10
+ 1a10f94:	52802102 	mov	w2, #0x108                 	// #264
+ 1a10f98:	94b8f9ca 	bl	484f6c0 <memcpy@plt>
+ 1a10f9c:	910483e0 	add	x0, sp, #0x120
+ 1a10fa0:	910863e1 	add	x1, sp, #0x218
+ 1a10fa4:	97fffe86 	bl	1a109bc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b77ac>
+ 1a10fa8:	a9526ffa 	ldp	x26, x27, [sp, #288]
+ 1a10fac:	f9409be3 	ldr	x3, [sp, #304]
+ 1a10fb0:	b100075f 	cmn	x26, #0x1
+ 1a10fb4:	9a9b03e2 	csel	x2, xzr, x27, eq	// eq = none
+ 1a10fb8:	910623e0 	add	x0, sp, #0x188
+ 1a10fbc:	2a1c03e1 	mov	w1, w28
+ 1a10fc0:	97fffe0b 	bl	1a107ec <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b75dc>
+ 1a10fc4:	b40000b5 	cbz	x21, 1a10fd8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7dc8>
+ 1a10fc8:	aa1603e0 	mov	x0, x22
+ 1a10fcc:	aa1503e1 	mov	x1, x21
+ 1a10fd0:	52800022 	mov	w2, #0x1                   	// #1
+ 1a10fd4:	942e6892 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a10fd8:	5107d388 	sub	w8, w28, #0x1f4
+ 1a10fdc:	a958dbf5 	ldp	x21, x22, [sp, #392]
+ 1a10fe0:	12003d08 	and	w8, w8, #0xffff
+ 1a10fe4:	7101911f 	cmp	w8, #0x64
+ 1a10fe8:	52803308 	mov	w8, #0x198                 	// #408
+ 1a10fec:	7a482384 	ccmp	w28, w8, #0x4, cs	// cs = hs, nlast
+ 1a10ff0:	54000241 	b.ne	1a11038 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7e28>  // b.any
+ 1a10ff4:	d1000748 	sub	x8, x26, #0x1
+ 1a10ff8:	b1000d1f 	cmn	x8, #0x3
+ 1a10ffc:	540000a8 	b.hi	1a11010 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7e00>  // b.pmore
+ 1a11000:	aa1b03e0 	mov	x0, x27
+ 1a11004:	aa1a03e1 	mov	x1, x26
+ 1a11008:	52800022 	mov	w2, #0x1                   	// #1
+ 1a1100c:	942e6884 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a11010:	5280003a 	mov	w26, #0x1                   	// #1
+ 1a11014:	910863e0 	add	x0, sp, #0x218
+ 1a11018:	942374f6 	bl	22ee3f0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1194cc>
+ 1a1101c:	f9400be8 	ldr	x8, [sp, #16]
+ 1a11020:	b100051f 	cmn	x8, #0x1
+ 1a11024:	54000801 	b.ne	1a11124 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7f14>  // b.any
+ 1a11028:	910043fb 	add	x27, sp, #0x10
+ 1a1102c:	91002360 	add	x0, x27, #0x8
+ 1a11030:	9423744c 	bl	22ee160 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x11923c>
+ 1a11034:	1400003d 	b	1a11128 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7f18>
+ 1a11038:	f940cff9 	ldr	x25, [sp, #408]
+ 1a1103c:	f94007ea 	ldr	x10, [sp, #8]
+ 1a11040:	d1000748 	sub	x8, x26, #0x1
+ 1a11044:	92800009 	mov	x9, #0xffffffffffffffff    	// #-1
+ 1a11048:	b1000d1f 	cmn	x8, #0x3
+ 1a1104c:	a9016556 	stp	x22, x25, [x10, #16]
+ 1a11050:	a9005549 	stp	x9, x21, [x10]
+ 1a11054:	540000a8 	b.hi	1a11068 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7e58>  // b.pmore
+ 1a11058:	aa1b03e0 	mov	x0, x27
+ 1a1105c:	aa1a03e1 	mov	x1, x26
+ 1a11060:	52800022 	mov	w2, #0x1                   	// #1
+ 1a11064:	942e686e 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a11068:	910863e0 	add	x0, sp, #0x218
+ 1a1106c:	942374e1 	bl	22ee3f0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1194cc>
+ 1a11070:	f9400be8 	ldr	x8, [sp, #16]
+ 1a11074:	b100051f 	cmn	x8, #0x1
+ 1a11078:	910043e8 	add	x8, sp, #0x10
+ 1a1107c:	54000061 	b.ne	1a11088 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7e78>  // b.any
+ 1a11080:	91002100 	add	x0, x8, #0x8
+ 1a11084:	94237437 	bl	22ee160 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x11923c>
+ 1a11088:	52800037 	mov	w23, #0x1                   	// #1
+ 1a1108c:	b50010b3 	cbnz	x19, 1a112a0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8090>
+ 1a11090:	14000088 	b	1a112b0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b80a0>
+ 1a11094:	910863e0 	add	x0, sp, #0x218
+ 1a11098:	910043e1 	add	x1, sp, #0x10
+ 1a1109c:	52802202 	mov	w2, #0x110                 	// #272
+ 1a110a0:	910863fa 	add	x26, sp, #0x218
+ 1a110a4:	94b8f987 	bl	484f6c0 <memcpy@plt>
+ 1a110a8:	90012088 	adrp	x8, 3e21000 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1c4c0dc>
+ 1a110ac:	9125f108 	add	x8, x8, #0x97c
+ 1a110b0:	a91223fa 	stp	x26, x8, [sp, #288]
+ 1a110b4:	d0ff5520 	adrp	x0, 4b7000 <android_main@@Base-0x119b40c>
+ 1a110b8:	91373400 	add	x0, x0, #0xdcd
+ 1a110bc:	910623e8 	add	x8, sp, #0x188
+ 1a110c0:	910483e1 	add	x1, sp, #0x120
+ 1a110c4:	94b8957b 	bl	48366b0 <ANativeActivity_onCreate@@Base+0x59bf50>
+ 1a110c8:	a958f3fb 	ldp	x27, x28, [sp, #392]
+ 1a110cc:	b40000b5 	cbz	x21, 1a110e0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7ed0>
+ 1a110d0:	aa1603e0 	mov	x0, x22
+ 1a110d4:	aa1503e1 	mov	x1, x21
+ 1a110d8:	52800022 	mov	w2, #0x1                   	// #1
+ 1a110dc:	942e6850 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a110e0:	f9410fe8 	ldr	x8, [sp, #536]
+ 1a110e4:	b100051f 	cmn	x8, #0x1
+ 1a110e8:	540000e0 	b.eq	1a11104 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7ef4>  // b.none
+ 1a110ec:	910863e0 	add	x0, sp, #0x218
+ 1a110f0:	2a1f03fa 	mov	w26, wzr
+ 1a110f4:	aa1c03f6 	mov	x22, x28
+ 1a110f8:	aa1b03f5 	mov	x21, x27
+ 1a110fc:	942374bd 	bl	22ee3f0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1194cc>
+ 1a11100:	14000007 	b	1a1111c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7f0c>
+ 1a11104:	910863e8 	add	x8, sp, #0x218
+ 1a11108:	2a1f03fa 	mov	w26, wzr
+ 1a1110c:	aa1c03f6 	mov	x22, x28
+ 1a11110:	91002100 	add	x0, x8, #0x8
+ 1a11114:	aa1b03f5 	mov	x21, x27
+ 1a11118:	94237412 	bl	22ee160 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x11923c>
+ 1a1111c:	aa1c03f6 	mov	x22, x28
+ 1a11120:	aa1b03f5 	mov	x21, x27
+ 1a11124:	910043fb 	add	x27, sp, #0x10
+ 1a11128:	b40000b3 	cbz	x19, 1a1113c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7f2c>
+ 1a1112c:	aa1403e0 	mov	x0, x20
+ 1a11130:	aa1303e1 	mov	x1, x19
+ 1a11134:	52800022 	mov	w2, #0x1                   	// #1
+ 1a11138:	942e6839 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a1113c:	5288c001 	mov	w1, #0x4600                	// #17920
+ 1a11140:	52800020 	mov	w0, #0x1                   	// #1
+ 1a11144:	72a47861 	movk	w1, #0x23c3, lsl #16
+ 1a11148:	94b82fef 	bl	481d104 <ANativeActivity_onCreate@@Base+0x5829a4>
+ 1a1114c:	910863e8 	add	x8, sp, #0x218
+ 1a11150:	aa1903e0 	mov	x0, x25
+ 1a11154:	aa1803e1 	mov	x1, x24
+ 1a11158:	94905708 	bl	3e26d78 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1c51e54>
+ 1a1115c:	b0ffdc48 	adrp	x8, 159a000 <android_main@@Base-0xb840c>
+ 1a11160:	91237108 	add	x8, x8, #0x8dc
+ 1a11164:	f90107f7 	str	x23, [sp, #520]
+ 1a11168:	f9010be8 	str	x8, [sp, #528]
+ 1a1116c:	90ff5600 	adrp	x0, 4d1000 <android_main@@Base-0x118140c>
+ 1a11170:	9101f800 	add	x0, x0, #0x7e
+ 1a11174:	9107c3e8 	add	x8, sp, #0x1f0
+ 1a11178:	910823e1 	add	x1, sp, #0x208
+ 1a1117c:	94b8954d 	bl	48366b0 <ANativeActivity_onCreate@@Base+0x59bf50>
+ 1a11180:	a95f53f3 	ldp	x19, x20, [sp, #496]
+ 1a11184:	f94103e4 	ldr	x4, [sp, #512]
+ 1a11188:	d0ff59c1 	adrp	x1, 54b000 <android_main@@Base-0x110740c>
+ 1a1118c:	912f1c21 	add	x1, x1, #0xbc7
+ 1a11190:	910623e8 	add	x8, sp, #0x188
+ 1a11194:	910863e0 	add	x0, sp, #0x218
+ 1a11198:	52800142 	mov	w2, #0xa                   	// #10
+ 1a1119c:	aa1403e3 	mov	x3, x20
+ 1a111a0:	949057ea 	bl	3e27148 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1c52224>
+ 1a111a4:	52800788 	mov	w8, #0x3c                  	// #60
+ 1a111a8:	910227e9 	add	x9, sp, #0x89
+ 1a111ac:	b901dbff 	str	wzr, [sp, #472]
+ 1a111b0:	f900ebe8 	str	x8, [sp, #464]
+ 1a111b4:	f940f7e8 	ldr	x8, [sp, #488]
+ 1a111b8:	3ccff120 	ldur	q0, [x9, #255]
+ 1a111bc:	910267e9 	add	x9, sp, #0x99
+ 1a111c0:	3ccff121 	ldur	q1, [x9, #255]
+ 1a111c4:	f900c3e8 	str	x8, [sp, #384]
+ 1a111c8:	9102a7e8 	add	x8, sp, #0xa9
+ 1a111cc:	3ccff102 	ldur	q2, [x8, #255]
+ 1a111d0:	9102e7e8 	add	x8, sp, #0xb9
+ 1a111d4:	ad0907e0 	stp	q0, q1, [sp, #288]
+ 1a111d8:	3ccff100 	ldur	q0, [x8, #255]
+ 1a111dc:	910367e8 	add	x8, sp, #0xd9
+ 1a111e0:	3ccff101 	ldur	q1, [x8, #255]
+ 1a111e4:	910327e8 	add	x8, sp, #0xc9
+ 1a111e8:	ad0a03e2 	stp	q2, q0, [sp, #320]
+ 1a111ec:	3ccff100 	ldur	q0, [x8, #255]
+ 1a111f0:	ad0b07e0 	stp	q0, q1, [sp, #352]
+ 1a111f4:	910043e8 	add	x8, sp, #0x10
+ 1a111f8:	910483e0 	add	x0, sp, #0x120
+ 1a111fc:	949057fd 	bl	3e271f0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1c522cc>
+ 1a11200:	f9400be8 	ldr	x8, [sp, #16]
+ 1a11204:	b100091f 	cmn	x8, #0x2
+ 1a11208:	54000400 	b.eq	1a11288 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8078>  // b.none
+ 1a1120c:	b100051f 	cmn	x8, #0x1
+ 1a11210:	54000601 	b.ne	1a112d0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b80c0>  // b.any
+ 1a11214:	910863e0 	add	x0, sp, #0x218
+ 1a11218:	910043e1 	add	x1, sp, #0x10
+ 1a1121c:	52802202 	mov	w2, #0x110                 	// #272
+ 1a11220:	910863f8 	add	x24, sp, #0x218
+ 1a11224:	94b8f927 	bl	484f6c0 <memcpy@plt>
+ 1a11228:	90012088 	adrp	x8, 3e21000 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1c4c0dc>
+ 1a1122c:	9125f108 	add	x8, x8, #0x97c
+ 1a11230:	a91223f8 	stp	x24, x8, [sp, #288]
+ 1a11234:	d0ff5520 	adrp	x0, 4b7000 <android_main@@Base-0x119b40c>
+ 1a11238:	91373400 	add	x0, x0, #0xdcd
+ 1a1123c:	910623e8 	add	x8, sp, #0x188
+ 1a11240:	910483e1 	add	x1, sp, #0x120
+ 1a11244:	94b8951b 	bl	48366b0 <ANativeActivity_onCreate@@Base+0x59bf50>
+ 1a11248:	a958eff8 	ldp	x24, x27, [sp, #392]
+ 1a1124c:	f940cff9 	ldr	x25, [sp, #408]
+ 1a11250:	b40000b5 	cbz	x21, 1a11264 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8054>
+ 1a11254:	aa1603e0 	mov	x0, x22
+ 1a11258:	aa1503e1 	mov	x1, x21
+ 1a1125c:	52800022 	mov	w2, #0x1                   	// #1
+ 1a11260:	942e67ef 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a11264:	f9410fe8 	ldr	x8, [sp, #536]
+ 1a11268:	b100051f 	cmn	x8, #0x1
+ 1a1126c:	540008c0 	b.eq	1a11384 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8174>  // b.none
+ 1a11270:	910863e0 	add	x0, sp, #0x218
+ 1a11274:	2a1f03fa 	mov	w26, wzr
+ 1a11278:	aa1b03f6 	mov	x22, x27
+ 1a1127c:	aa1803f5 	mov	x21, x24
+ 1a11280:	9423745c 	bl	22ee3f0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1194cc>
+ 1a11284:	1400004b 	b	1a113b0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b81a0>
+ 1a11288:	f94007e0 	ldr	x0, [sp, #8]
+ 1a1128c:	91002361 	add	x1, x27, #0x8
+ 1a11290:	52802102 	mov	w2, #0x108                 	// #264
+ 1a11294:	94b8f90b 	bl	484f6c0 <memcpy@plt>
+ 1a11298:	2a1f03f7 	mov	w23, wzr
+ 1a1129c:	b40000b3 	cbz	x19, 1a112b0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b80a0>
+ 1a112a0:	aa1403e0 	mov	x0, x20
+ 1a112a4:	aa1303e1 	mov	x1, x19
+ 1a112a8:	52800022 	mov	w2, #0x1                   	// #1
+ 1a112ac:	942e67dc 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a112b0:	f10002bf 	cmp	x21, #0x0
+ 1a112b4:	1a9f16e8 	csinc	w8, w23, wzr, ne	// ne = any
+ 1a112b8:	370008e8 	tbnz	w8, #0, 1a113d4 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b81c4>
+ 1a112bc:	aa1603e0 	mov	x0, x22
+ 1a112c0:	aa1503e1 	mov	x1, x21
+ 1a112c4:	52800022 	mov	w2, #0x1                   	// #1
+ 1a112c8:	942e67d5 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a112cc:	14000042 	b	1a113d4 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b81c4>
+ 1a112d0:	794233f8 	ldrh	w24, [sp, #280]
+ 1a112d4:	910863e0 	add	x0, sp, #0x218
+ 1a112d8:	910043e1 	add	x1, sp, #0x10
+ 1a112dc:	52802102 	mov	w2, #0x108                 	// #264
+ 1a112e0:	910043fc 	add	x28, sp, #0x10
+ 1a112e4:	94b8f8f7 	bl	484f6c0 <memcpy@plt>
+ 1a112e8:	910483e0 	add	x0, sp, #0x120
+ 1a112ec:	910863e1 	add	x1, sp, #0x218
+ 1a112f0:	97fffdb3 	bl	1a109bc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b77ac>
+ 1a112f4:	a9526ffa 	ldp	x26, x27, [sp, #288]
+ 1a112f8:	f9409be3 	ldr	x3, [sp, #304]
+ 1a112fc:	b100075f 	cmn	x26, #0x1
+ 1a11300:	9a9b03e2 	csel	x2, xzr, x27, eq	// eq = none
+ 1a11304:	910623e0 	add	x0, sp, #0x188
+ 1a11308:	2a1803e1 	mov	w1, w24
+ 1a1130c:	97fffd38 	bl	1a107ec <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b75dc>
+ 1a11310:	b40000b5 	cbz	x21, 1a11324 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8114>
+ 1a11314:	aa1603e0 	mov	x0, x22
+ 1a11318:	aa1503e1 	mov	x1, x21
+ 1a1131c:	52800022 	mov	w2, #0x1                   	// #1
+ 1a11320:	942e67bf 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a11324:	5107d308 	sub	w8, w24, #0x1f4
+ 1a11328:	a958dbf5 	ldp	x21, x22, [sp, #392]
+ 1a1132c:	12003d08 	and	w8, w8, #0xffff
+ 1a11330:	f940cff9 	ldr	x25, [sp, #408]
+ 1a11334:	71018d1f 	cmp	w8, #0x63
+ 1a11338:	52803308 	mov	w8, #0x198                 	// #408
+ 1a1133c:	7a488304 	ccmp	w24, w8, #0x4, hi	// hi = pmore
+ 1a11340:	54ffe7e1 	b.ne	1a1103c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7e2c>  // b.any
+ 1a11344:	d1000748 	sub	x8, x26, #0x1
+ 1a11348:	b1000d1f 	cmn	x8, #0x3
+ 1a1134c:	540000a8 	b.hi	1a11360 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8150>  // b.pmore
+ 1a11350:	aa1b03e0 	mov	x0, x27
+ 1a11354:	aa1a03e1 	mov	x1, x26
+ 1a11358:	52800022 	mov	w2, #0x1                   	// #1
+ 1a1135c:	942e67b0 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a11360:	5280003a 	mov	w26, #0x1                   	// #1
+ 1a11364:	910863e0 	add	x0, sp, #0x218
+ 1a11368:	94237422 	bl	22ee3f0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1194cc>
+ 1a1136c:	f9400be8 	ldr	x8, [sp, #16]
+ 1a11370:	b100051f 	cmn	x8, #0x1
+ 1a11374:	54000160 	b.eq	1a113a0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8190>  // b.none
+ 1a11378:	aa1603fb 	mov	x27, x22
+ 1a1137c:	aa1503f8 	mov	x24, x21
+ 1a11380:	1400000c 	b	1a113b0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b81a0>
+ 1a11384:	910863e8 	add	x8, sp, #0x218
+ 1a11388:	2a1f03fa 	mov	w26, wzr
+ 1a1138c:	aa1b03f6 	mov	x22, x27
+ 1a11390:	91002100 	add	x0, x8, #0x8
+ 1a11394:	aa1803f5 	mov	x21, x24
+ 1a11398:	94237372 	bl	22ee160 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x11923c>
+ 1a1139c:	14000005 	b	1a113b0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b81a0>
+ 1a113a0:	91002380 	add	x0, x28, #0x8
+ 1a113a4:	9423736f 	bl	22ee160 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x11923c>
+ 1a113a8:	aa1603fb 	mov	x27, x22
+ 1a113ac:	aa1503f8 	mov	x24, x21
+ 1a113b0:	b40000b3 	cbz	x19, 1a113c4 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b81b4>
+ 1a113b4:	aa1403e0 	mov	x0, x20
+ 1a113b8:	aa1303e1 	mov	x1, x19
+ 1a113bc:	52800022 	mov	w2, #0x1                   	// #1
+ 1a113c0:	942e6797 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a113c4:	f94007e9 	ldr	x9, [sp, #8]
+ 1a113c8:	92800008 	mov	x8, #0xffffffffffffffff    	// #-1
+ 1a113cc:	a901653b 	stp	x27, x25, [x9, #16]
+ 1a113d0:	a9006128 	stp	x8, x24, [x9]
+ 1a113d4:	910cc3ff 	add	sp, sp, #0x330
+ 1a113d8:	a9454ff4 	ldp	x20, x19, [sp, #80]
+ 1a113dc:	a94457f6 	ldp	x22, x21, [sp, #64]
+ 1a113e0:	a9435ff8 	ldp	x24, x23, [sp, #48]
+ 1a113e4:	a94267fa 	ldp	x26, x25, [sp, #32]
+ 1a113e8:	a9416ffc 	ldp	x28, x27, [sp, #16]
+ 1a113ec:	a8c67bfd 	ldp	x29, x30, [sp], #96
+ 1a113f0:	d65f03c0 	ret
+ 1a113f4:	aa0003f7 	mov	x23, x0
+ 1a113f8:	2a1f03f8 	mov	w24, wzr
+ 1a113fc:	1400003d 	b	1a114f0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b82e0>
+ 1a11400:	aa0003f7 	mov	x23, x0
+ 1a11404:	1400000b 	b	1a11430 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8220>
+ 1a11408:	aa0003f7 	mov	x23, x0
+ 1a1140c:	14000014 	b	1a1145c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b824c>
+ 1a11410:	aa0003f7 	mov	x23, x0
+ 1a11414:	1400001a 	b	1a1147c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b826c>
+ 1a11418:	aa0003f7 	mov	x23, x0
+ 1a1141c:	2a1f03f8 	mov	w24, wzr
+ 1a11420:	14000012 	b	1a11468 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8258>
+ 1a11424:	aa0003f7 	mov	x23, x0
+ 1a11428:	aa1f03f5 	mov	x21, xzr
+ 1a1142c:	52800036 	mov	w22, #0x1                   	// #1
+ 1a11430:	d1000748 	sub	x8, x26, #0x1
+ 1a11434:	b1000d1f 	cmn	x8, #0x3
+ 1a11438:	54000128 	b.hi	1a1145c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b824c>  // b.pmore
+ 1a1143c:	aa1b03e0 	mov	x0, x27
+ 1a11440:	aa1a03e1 	mov	x1, x26
+ 1a11444:	52800022 	mov	w2, #0x1                   	// #1
+ 1a11448:	942e6775 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a1144c:	14000004 	b	1a1145c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b824c>
+ 1a11450:	aa0003f7 	mov	x23, x0
+ 1a11454:	aa1f03f5 	mov	x21, xzr
+ 1a11458:	52800036 	mov	w22, #0x1                   	// #1
+ 1a1145c:	910863e0 	add	x0, sp, #0x218
+ 1a11460:	942373e4 	bl	22ee3f0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x1194cc>
+ 1a11464:	52800038 	mov	w24, #0x1                   	// #1
+ 1a11468:	5280003a 	mov	w26, #0x1                   	// #1
+ 1a1146c:	1400000a 	b	1a11494 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8284>
+ 1a11470:	aa0003f7 	mov	x23, x0
+ 1a11474:	aa1f03f5 	mov	x21, xzr
+ 1a11478:	52800036 	mov	w22, #0x1                   	// #1
+ 1a1147c:	910863e0 	add	x0, sp, #0x218
+ 1a11480:	97fd4da2 	bl	1964b08 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x10b8f8>
+ 1a11484:	1400001a 	b	1a114ec <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b82dc>
+ 1a11488:	14000001 	b	1a1148c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b827c>
+ 1a1148c:	aa0003f7 	mov	x23, x0
+ 1a11490:	52800038 	mov	w24, #0x1                   	// #1
+ 1a11494:	f9400be8 	ldr	x8, [sp, #16]
+ 1a11498:	b100051f 	cmn	x8, #0x1
+ 1a1149c:	1a9a13e8 	csel	w8, wzr, w26, ne	// ne = any
+ 1a114a0:	36000288 	tbz	w8, #0, 1a114f0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b82e0>
+ 1a114a4:	910043e0 	add	x0, sp, #0x10
+ 1a114a8:	97fd4d98 	bl	1964b08 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x10b8f8>
+ 1a114ac:	14000011 	b	1a114f0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b82e0>
+ 1a114b0:	1400000e 	b	1a114e8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b82d8>
+ 1a114b4:	aa0003f7 	mov	x23, x0
+ 1a114b8:	14000009 	b	1a114dc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b82cc>
+ 1a114bc:	1400000b 	b	1a114e8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b82d8>
+ 1a114c0:	aa0003f7 	mov	x23, x0
+ 1a114c4:	aa1f03f5 	mov	x21, xzr
+ 1a114c8:	52800036 	mov	w22, #0x1                   	// #1
+ 1a114cc:	14000008 	b	1a114ec <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b82dc>
+ 1a114d0:	aa0003f7 	mov	x23, x0
+ 1a114d4:	aa1f03f5 	mov	x21, xzr
+ 1a114d8:	52800036 	mov	w22, #0x1                   	// #1
+ 1a114dc:	910863e0 	add	x0, sp, #0x218
+ 1a114e0:	94237368 	bl	22ee280 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x11935c>
+ 1a114e4:	1400000b 	b	1a11510 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8300>
+ 1a114e8:	aa0003f7 	mov	x23, x0
+ 1a114ec:	52800038 	mov	w24, #0x1                   	// #1
+ 1a114f0:	b40000b3 	cbz	x19, 1a11504 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b82f4>
+ 1a114f4:	aa1403e0 	mov	x0, x20
+ 1a114f8:	aa1303e1 	mov	x1, x19
+ 1a114fc:	52800022 	mov	w2, #0x1                   	// #1
+ 1a11500:	942e6747 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a11504:	37000078 	tbnz	w24, #0, 1a11510 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8300>
+ 1a11508:	14000003 	b	1a11514 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8304>
+ 1a1150c:	aa0003f7 	mov	x23, x0
+ 1a11510:	b5000075 	cbnz	x21, 1a1151c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b830c>
+ 1a11514:	aa1703e0 	mov	x0, x23
+ 1a11518:	94b8e84a 	bl	484b640 <ANativeActivity_onCreate@@Base+0x5b0ee0>
+ 1a1151c:	aa1603e0 	mov	x0, x22
+ 1a11520:	aa1503e1 	mov	x1, x21
+ 1a11524:	52800022 	mov	w2, #0x1                   	// #1
+ 1a11528:	942e673d 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a1152c:	aa1703e0 	mov	x0, x23
+ 1a11530:	94b8e844 	bl	484b640 <ANativeActivity_onCreate@@Base+0x5b0ee0>
+ 1a11534:	94b8b4c9 	bl	483e858 <ANativeActivity_onCreate@@Base+0x5a40f8>
+=== 0x1a11538:0x1a11800 ===
+
+native/lib/arm64-v8a/libhorizon_android.so:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000001a11538 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8328>:
+ 1a11538:	d10583ff 	sub	sp, sp, #0x160
+ 1a1153c:	a9117bfd 	stp	x29, x30, [sp, #272]
+ 1a11540:	a91267fc 	stp	x28, x25, [sp, #288]
+ 1a11544:	a9135ff8 	stp	x24, x23, [sp, #304]
+ 1a11548:	a91457f6 	stp	x22, x21, [sp, #320]
+ 1a1154c:	a9154ff4 	stp	x20, x19, [sp, #336]
+ 1a11550:	910443fd 	add	x29, sp, #0x110
+ 1a11554:	aa0103f5 	mov	x21, x1
+ 1a11558:	aa0003f3 	mov	x19, x0
+ 1a1155c:	52800028 	mov	w8, #0x1                   	// #1
+ 1a11560:	900183d6 	adrp	x22, 4a89000 <fwrite@plt+0x238840>
+ 1a11564:	912fb2d6 	add	x22, x22, #0xbec
+ 1a11568:	085ffec9 	ldaxrb	w9, [x22]
+ 1a1156c:	080afec8 	stlxrb	w10, w8, [x22]
+ 1a11570:	35ffffca 	cbnz	w10, 1a11568 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8358>
+ 1a11574:	340001e9 	cbz	w9, 1a115b0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b83a0>
+ 1a11578:	f94002a1 	ldr	x1, [x21]
+ 1a1157c:	b4000081 	cbz	x1, 1a1158c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b837c>
+ 1a11580:	f94006a0 	ldr	x0, [x21, #8]
+ 1a11584:	52800022 	mov	w2, #0x1                   	// #1
+ 1a11588:	942e6725 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a1158c:	aa1303e0 	mov	x0, x19
+ 1a11590:	9424363c 	bl	231ee80 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x149f5c>
+ 1a11594:	a9554ff4 	ldp	x20, x19, [sp, #336]
+ 1a11598:	a95457f6 	ldp	x22, x21, [sp, #320]
+ 1a1159c:	a9535ff8 	ldp	x24, x23, [sp, #304]
+ 1a115a0:	a95267fc 	ldp	x28, x25, [sp, #288]
+ 1a115a4:	a9517bfd 	ldp	x29, x30, [sp, #272]
+ 1a115a8:	910583ff 	add	sp, sp, #0x160
+ 1a115ac:	d65f03c0 	ret
+ 1a115b0:	aa1303f4 	mov	x20, x19
+ 1a115b4:	f8478e88 	ldr	x8, [x20, #120]!
+ 1a115b8:	b100051f 	cmn	x8, #0x1
+ 1a115bc:	540008c0 	b.eq	1a116d4 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b84c4>  // b.none
+ 1a115c0:	9100c3e8 	add	x8, sp, #0x30
+ 1a115c4:	aa1403e0 	mov	x0, x20
+ 1a115c8:	94b89548 	bl	4836ae8 <ANativeActivity_onCreate@@Base+0x59c388>
+ 1a115cc:	f9401bf7 	ldr	x23, [sp, #48]
+ 1a115d0:	b10006ff 	cmn	x23, #0x1
+ 1a115d4:	54000800 	b.eq	1a116d4 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b84c4>  // b.none
+ 1a115d8:	d0ff5469 	adrp	x9, 49f000 <android_main@@Base-0x11b340c>
+ 1a115dc:	a943e7f8 	ldp	x24, x25, [sp, #56]
+ 1a115e0:	f9405668 	ldr	x8, [x19, #168]
+ 1a115e4:	3dc33520 	ldr	q0, [x9, #3280]
+ 1a115e8:	b9004bff 	str	wzr, [sp, #72]
+ 1a115ec:	f90023e8 	str	x8, [sp, #64]
+ 1a115f0:	3d800fe0 	str	q0, [sp, #48]
+ 1a115f4:	9100c3e0 	add	x0, sp, #0x30
+ 1a115f8:	97fff487 	bl	1a0e814 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b5604>
+ 1a115fc:	92800008 	mov	x8, #0xffffffffffffffff    	// #-1
+ 1a11600:	f9001bff 	str	xzr, [sp, #48]
+ 1a11604:	f90023e8 	str	x8, [sp, #64]
+ 1a11608:	390163ff 	strb	wzr, [sp, #88]
+ 1a1160c:	942e6707 	bl	25ab228 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d6304>
+ 1a11610:	52800200 	mov	w0, #0x10                  	// #16
+ 1a11614:	52800021 	mov	w1, #0x1                   	// #1
+ 1a11618:	942e6700 	bl	25ab218 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f4>
+ 1a1161c:	b40010a0 	cbz	x0, 1a11830 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8620>
+ 1a11620:	90ff5428 	adrp	x8, 495000 <android_main@@Base-0x11bd40c>
+ 1a11624:	9122c108 	add	x8, x8, #0x8b0
+ 1a11628:	52800209 	mov	w9, #0x10                  	// #16
+ 1a1162c:	3dc00100 	ldr	q0, [x8]
+ 1a11630:	a93e83a9 	stp	x9, x0, [x29, #-24]
+ 1a11634:	f81f83a9 	stur	x9, [x29, #-8]
+ 1a11638:	3d800000 	str	q0, [x0]
+ 1a1163c:	910003e8 	mov	x8, sp
+ 1a11640:	9100c3e0 	add	x0, sp, #0x30
+ 1a11644:	d10063a1 	sub	x1, x29, #0x18
+ 1a11648:	94b7c746 	bl	4803360 <ANativeActivity_onCreate@@Base+0x568c00>
+ 1a1164c:	3dc002a0 	ldr	q0, [x21]
+ 1a11650:	f9400aa8 	ldr	x8, [x21, #16]
+ 1a11654:	f9400a69 	ldr	x9, [x19, #16]
+ 1a11658:	a9400be1 	ldp	x1, x2, [sp]
+ 1a1165c:	3940a3e3 	ldrb	w3, [sp, #40]
+ 1a11660:	3d800fe0 	str	q0, [sp, #48]
+ 1a11664:	3dc00260 	ldr	q0, [x19]
+ 1a11668:	f90023e8 	str	x8, [sp, #64]
+ 1a1166c:	f9002fe9 	str	x9, [sp, #88]
+ 1a11670:	a94a2269 	ldp	x9, x8, [x19, #160]
+ 1a11674:	3c8483e0 	stur	q0, [sp, #72]
+ 1a11678:	3dc01a60 	ldr	q0, [x19, #96]
+ 1a1167c:	a90867f8 	stp	x24, x25, [sp, #128]
+ 1a11680:	3d801be0 	str	q0, [sp, #96]
+ 1a11684:	3dc02660 	ldr	q0, [x19, #144]
+ 1a11688:	a90a23e9 	stp	x9, x8, [sp, #160]
+ 1a1168c:	f9403a68 	ldr	x8, [x19, #112]
+ 1a11690:	3d8027e0 	str	q0, [sp, #144]
+ 1a11694:	3dc007e0 	ldr	q0, [sp, #16]
+ 1a11698:	a9075fe8 	stp	x8, x23, [sp, #112]
+ 1a1169c:	f94013e8 	ldr	x8, [sp, #32]
+ 1a116a0:	3c9d03a0 	stur	q0, [x29, #-48]
+ 1a116a4:	f81e03a8 	stur	x8, [x29, #-32]
+ 1a116a8:	d10063a8 	sub	x8, x29, #0x18
+ 1a116ac:	d100c3a0 	sub	x0, x29, #0x30
+ 1a116b0:	9100c3e5 	add	x5, sp, #0x30
+ 1a116b4:	aa1f03e4 	mov	x4, xzr
+ 1a116b8:	942963a5 	bl	246a54c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x295628>
+ 1a116bc:	a97ea3a9 	ldp	x9, x8, [x29, #-24]
+ 1a116c0:	b4000369 	cbz	x9, 1a1172c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b851c>
+ 1a116c4:	f85f83aa 	ldur	x10, [x29, #-8]
+ 1a116c8:	f81e83a9 	stur	x9, [x29, #-24]
+ 1a116cc:	a93f2ba8 	stp	x8, x10, [x29, #-16]
+ 1a116d0:	1400003b 	b	1a117bc <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b85ac>
+ 1a116d4:	942e66d5 	bl	25ab228 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d6304>
+ 1a116d8:	528003c0 	mov	w0, #0x1e                  	// #30
+ 1a116dc:	52800021 	mov	w1, #0x1                   	// #1
+ 1a116e0:	942e66ce 	bl	25ab218 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f4>
+ 1a116e4:	b40009e0 	cbz	x0, 1a11820 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8610>
+ 1a116e8:	d0ff59c8 	adrp	x8, 54b000 <android_main@@Base-0x110740c>
+ 1a116ec:	91351108 	add	x8, x8, #0xd44
+ 1a116f0:	528003c9 	mov	w9, #0x1e                  	// #30
+ 1a116f4:	3dc00100 	ldr	q0, [x8]
+ 1a116f8:	3cc0e101 	ldur	q1, [x8, #14]
+ 1a116fc:	b0ff5448 	adrp	x8, 49a000 <android_main@@Base-0x11b840c>
+ 1a11700:	a90427e0 	stp	x0, x9, [sp, #64]
+ 1a11704:	3d800000 	str	q0, [x0]
+ 1a11708:	3dc08900 	ldr	q0, [x8, #544]
+ 1a1170c:	3c80e001 	stur	q1, [x0, #14]
+ 1a11710:	3d800fe0 	str	q0, [sp, #48]
+ 1a11714:	9100c3e0 	add	x0, sp, #0x30
+ 1a11718:	97fff43f 	bl	1a0e814 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b5604>
+ 1a1171c:	089ffedf 	stlrb	wzr, [x22]
+ 1a11720:	f94002a1 	ldr	x1, [x21]
+ 1a11724:	b5fff2e1 	cbnz	x1, 1a11580 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8370>
+ 1a11728:	17ffff99 	b	1a1158c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b837c>
+ 1a1172c:	a93ea3bf 	stp	xzr, x8, [x29, #-24]
+ 1a11730:	b0017ea9 	adrp	x9, 49e6000 <fwrite@plt+0x195840>
+ 1a11734:	f81d03a8 	stur	x8, [x29, #-48]
+ 1a11738:	d100c3a8 	sub	x8, x29, #0x30
+ 1a1173c:	089ffedf 	stlrb	wzr, [x22]
+ 1a11740:	f9453129 	ldr	x9, [x9, #2656]
+ 1a11744:	a90327e8 	stp	x8, x9, [sp, #48]
+ 1a11748:	90ff56e0 	adrp	x0, 4ed000 <android_main@@Base-0x116540c>
+ 1a1174c:	91022000 	add	x0, x0, #0x88
+ 1a11750:	910003e8 	mov	x8, sp
+ 1a11754:	9100c3e1 	add	x1, sp, #0x30
+ 1a11758:	94b893d6 	bl	48366b0 <ANativeActivity_onCreate@@Base+0x59bf50>
+ 1a1175c:	3dc003e0 	ldr	q0, [sp]
+ 1a11760:	f9400be8 	ldr	x8, [sp, #16]
+ 1a11764:	d28000a9 	mov	x9, #0x5                   	// #5
+ 1a11768:	f2f00009 	movk	x9, #0x8000, lsl #48
+ 1a1176c:	3c8383e0 	stur	q0, [sp, #56]
+ 1a11770:	f90027e8 	str	x8, [sp, #72]
+ 1a11774:	f9001be9 	str	x9, [sp, #48]
+ 1a11778:	9100c3e0 	add	x0, sp, #0x30
+ 1a1177c:	97fff426 	bl	1a0e814 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b5604>
+ 1a11780:	f85d03a8 	ldur	x8, [x29, #-48]
+ 1a11784:	92400509 	and	x9, x8, #0x3
+ 1a11788:	d100092a 	sub	x10, x9, #0x2
+ 1a1178c:	f100095f 	cmp	x10, #0x2
+ 1a11790:	54000123 	b.cc	1a117b4 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b85a4>  // b.lo, b.ul, b.last
+ 1a11794:	b4000109 	cbz	x9, 1a117b4 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b85a4>
+ 1a11798:	d1000508 	sub	x8, x8, #0x1
+ 1a1179c:	52800069 	mov	w9, #0x3                   	// #3
+ 1a117a0:	f9001fe8 	str	x8, [sp, #56]
+ 1a117a4:	9100c3e8 	add	x8, sp, #0x30
+ 1a117a8:	3900c3e9 	strb	w9, [sp, #48]
+ 1a117ac:	91002100 	add	x0, x8, #0x8
+ 1a117b0:	94b8dbfc 	bl	48487a0 <ANativeActivity_onCreate@@Base+0x5ae040>
+ 1a117b4:	f85e83a8 	ldur	x8, [x29, #-24]
+ 1a117b8:	b4000068 	cbz	x8, 1a117c4 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b85b4>
+ 1a117bc:	d10063a0 	sub	x0, x29, #0x18
+ 1a117c0:	9423002f 	bl	22d187c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0xfc958>
+ 1a117c4:	f9400e61 	ldr	x1, [x19, #24]
+ 1a117c8:	b4000081 	cbz	x1, 1a117d8 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b85c8>
+ 1a117cc:	f9401260 	ldr	x0, [x19, #32]
+ 1a117d0:	52800022 	mov	w2, #0x1                   	// #1
+ 1a117d4:	942e6692 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a117d8:	f9401a61 	ldr	x1, [x19, #48]
+ 1a117dc:	b4000081 	cbz	x1, 1a117ec <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b85dc>
+ 1a117e0:	f9401e60 	ldr	x0, [x19, #56]
+ 1a117e4:	52800022 	mov	w2, #0x1                   	// #1
+ 1a117e8:	942e668d 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 1a117ec:	f9402661 	ldr	x1, [x19, #72]
+ 1a117f0:	b4000081 	cbz	x1, 1a11800 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b85f0>
+ 1a117f4:	f9402a60 	ldr	x0, [x19, #80]
+ 1a117f8:	52800022 	mov	w2, #0x1                   	// #1
+ 1a117fc:	942e6688 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+=== 0x2241800:0x2241a00 ===
+
+native/lib/arm64-v8a/libhorizon_android.so:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000002241800 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x6c8dc>:
+ 2241800:	b100051f 	cmn	x8, #0x1
+ 2241804:	54fef720 	b.eq	223f6e8 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x6a7c4>  // b.none
+ 2241808:	ad4d07e0 	ldp	q0, q1, [sp, #416]
+ 224180c:	52992609 	mov	w9, #0xc930                	// #51504
+ 2241810:	f9470a61 	ldr	x1, [x19, #3600]
+ 2241814:	f9470e62 	ldr	x2, [x19, #3608]
+ 2241818:	3d8903e0 	str	q0, [sp, #9216]
+ 224181c:	ad4b0be0 	ldp	q0, q2, [sp, #352]
+ 2241820:	3d8907e1 	str	q1, [sp, #9232]
+ 2241824:	3d88f3e0 	str	q0, [sp, #9152]
+ 2241828:	ad4c03e1 	ldp	q1, q0, [sp, #384]
+ 224182c:	3d88f7e2 	str	q2, [sp, #9168]
+ 2241830:	3d88fbe1 	str	q1, [sp, #9184]
+ 2241834:	3d88ffe0 	str	q0, [sp, #9200]
+ 2241838:	914013e8 	add	x8, sp, #0x4, lsl #12
+ 224183c:	8b090280 	add	x0, x20, x9
+ 2241840:	912a8108 	add	x8, x8, #0xaa0
+ 2241844:	97d2ef33 	bl	16fd510 <Java_dev_horizon_android_HorizonActivity_nativeInputDevicesChanged@@Base+0xa9f6c>
+ 2241848:	f9470a60 	ldr	x0, [x19, #3600]
+ 224184c:	f9470e61 	ldr	x1, [x19, #3608]
+ 2241850:	f96557f3 	ldr	x19, [sp, #19112]
+ 2241854:	f9655be3 	ldr	x3, [sp, #19120]
+ 2241858:	f951f3e4 	ldr	x4, [sp, #9184]
+ 224185c:	f951f7e5 	ldr	x5, [sp, #9192]
+ 2241860:	914013e8 	add	x8, sp, #0x4, lsl #12
+ 2241864:	aa1303e2 	mov	x2, x19
+ 2241868:	91242108 	add	x8, x8, #0x908
+ 224186c:	97deef83 	bl	19fd678 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1a4468>
+ 2241870:	f96487e8 	ldr	x8, [sp, #18696]
+ 2241874:	b100051f 	cmn	x8, #0x1
+ 2241878:	5401e460 	b.eq	2245504 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x705e0>  // b.none
+ 224187c:	5299da08 	mov	w8, #0xced0                	// #52944
+ 2241880:	8b080294 	add	x20, x20, x8
+ 2241884:	aa1403e0 	mov	x0, x20
+ 2241888:	97fe7ed9 	bl	21e13ec <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0xc4c8>
+ 224188c:	914013e9 	add	x9, sp, #0x4, lsl #12
+ 2241890:	f964c7e8 	ldr	x8, [sp, #18824]
+ 2241894:	9120e129 	add	x9, x9, #0x838
+ 2241898:	ad488520 	ldp	q0, q1, [x9, #272]
+ 224189c:	f9004288 	str	x8, [x20, #128]
+ 22418a0:	ad020680 	stp	q0, q1, [x20, #64]
+ 22418a4:	ad498122 	ldp	q2, q0, [x9, #304]
+ 22418a8:	ad030282 	stp	q2, q0, [x20, #96]
+ 22418ac:	ad468121 	ldp	q1, q0, [x9, #208]
+ 22418b0:	ad000281 	stp	q1, q0, [x20]
+ 22418b4:	ad478122 	ldp	q2, q0, [x9, #240]
+ 22418b8:	ad010282 	stp	q2, q0, [x20, #32]
+ 22418bc:	14000f1f 	b	2245538 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x70614>
+ 22418c0:	914013e8 	add	x8, sp, #0x4, lsl #12
+ 22418c4:	912a8108 	add	x8, x8, #0xaa0
+ 22418c8:	97df327a 	bl	1a0e2b0 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b50a0>
+ 22418cc:	f96553e8 	ldr	x8, [sp, #19104]
+ 22418d0:	d2410109 	eor	x9, x8, #0x8000000000000000
+ 22418d4:	f100011f 	cmp	x8, #0x0
+ 22418d8:	52800048 	mov	w8, #0x2                   	// #2
+ 22418dc:	9a884128 	csel	x8, x9, x8, mi	// mi = first
+ 22418e0:	f100091f 	cmp	x8, #0x2
+ 22418e4:	5401cfe0 	b.eq	22452e0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x703bc>  // b.none
+ 22418e8:	f100111f 	cmp	x8, #0x4
+ 22418ec:	5401ce00 	b.eq	22452ac <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x70388>  // b.none
+ 22418f0:	f100151f 	cmp	x8, #0x5
+ 22418f4:	5401d321 	b.ne	2245358 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x70434>  // b.any
+ 22418f8:	f85f83a9 	ldur	x9, [x29, #-8]
+ 22418fc:	f944f128 	ldr	x8, [x9, #2528]
+ 2241900:	b100051f 	cmn	x8, #0x1
+ 2241904:	5401d2a0 	b.eq	2245358 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x70434>  // b.none
+ 2241908:	910583e0 	add	x0, sp, #0x160
+ 224190c:	91278121 	add	x1, x9, #0x9e0
+ 2241910:	9400aa05 	bl	226c124 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x97200>
+ 2241914:	f940b3e8 	ldr	x8, [sp, #352]
+ 2241918:	b100051f 	cmn	x8, #0x1
+ 224191c:	5401d1e0 	b.eq	2245358 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x70434>  // b.none
+ 2241920:	ad4f07e0 	ldp	q0, q1, [sp, #480]
+ 2241924:	3dc083e2 	ldr	q2, [sp, #512]
+ 2241928:	3d891be2 	str	q2, [sp, #9312]
+ 224192c:	3d8913e0 	str	q0, [sp, #9280]
+ 2241930:	3d8917e1 	str	q1, [sp, #9296]
+ 2241934:	ad4d07e0 	ldp	q0, q1, [sp, #416]
+ 2241938:	3d8903e0 	str	q0, [sp, #9216]
+ 224193c:	ad4e03e2 	ldp	q2, q0, [sp, #448]
+ 2241940:	3d8907e1 	str	q1, [sp, #9232]
+ 2241944:	3d890fe0 	str	q0, [sp, #9264]
+ 2241948:	ad4b03e1 	ldp	q1, q0, [sp, #352]
+ 224194c:	3d890be2 	str	q2, [sp, #9248]
+ 2241950:	3d88f7e0 	str	q0, [sp, #9168]
+ 2241954:	ad4c03e2 	ldp	q2, q0, [sp, #384]
+ 2241958:	3d88f3e1 	str	q1, [sp, #9152]
+ 224195c:	3d88fbe2 	str	q2, [sp, #9184]
+ 2241960:	3d88ffe0 	str	q0, [sp, #9200]
+ 2241964:	91404289 	add	x9, x20, #0x10, lsl #12
+ 2241968:	914013e8 	add	x8, sp, #0x4, lsl #12
+ 224196c:	91188108 	add	x8, x8, #0x620
+ 2241970:	91036120 	add	x0, x9, #0xd8
+ 2241974:	97fdebee 	bl	21bc92c <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x96371c>
+ 2241978:	91400be0 	add	x0, sp, #0x2, lsl #12
+ 224197c:	914013e1 	add	x1, sp, #0x4, lsl #12
+ 2241980:	910f0000 	add	x0, x0, #0x3c0
+ 2241984:	91188021 	add	x1, x1, #0x620
+ 2241988:	97df3eec 	bl	1a11538 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b8328>
+ 224198c:	14000e73 	b	2245358 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x70434>
+ 2241990:	91400be0 	add	x0, sp, #0x2, lsl #12
+ 2241994:	90ff2c41 	adrp	x1, 7c9000 <android_main@@Base-0xe8940c>
+ 2241998:	911ab021 	add	x1, x1, #0x6ac
+ 224199c:	910f0000 	add	x0, x0, #0x3c0
+ 22419a0:	528002e2 	mov	w2, #0x17                  	// #23
+ 22419a4:	9400caf2 	bl	227456c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x9f648>
+ 22419a8:	f85f83a8 	ldur	x8, [x29, #-8]
+ 22419ac:	f9437501 	ldr	x1, [x8, #1768]
+ 22419b0:	911ba113 	add	x19, x8, #0x6e8
+ 22419b4:	b4000081 	cbz	x1, 22419c4 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x6caa0>
+ 22419b8:	f9437900 	ldr	x0, [x8, #1776]
+ 22419bc:	52800022 	mov	w2, #0x1                   	// #1
+ 22419c0:	940da617 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 22419c4:	3dc8f3e0 	ldr	q0, [sp, #9152]
+ 22419c8:	f951ebe8 	ldr	x8, [sp, #9168]
+ 22419cc:	3d800260 	str	q0, [x19]
+ 22419d0:	f9000a68 	str	x8, [x19, #16]
+ 22419d4:	97df3ad1 	bl	1a10518 <Java_dev_horizon_android_HorizonDocumentsProvider_nativeOpen@@Base+0x1b7308>
+ 22419d8:	17fff744 	b	223f6e8 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x6a7c4>
+ 22419dc:	b9401be8 	ldr	w8, [sp, #24]
+ 22419e0:	b923c3e8 	str	w8, [sp, #9152]
+ 22419e4:	91400be1 	add	x1, sp, #0x2, lsl #12
+ 22419e8:	aa1403e0 	mov	x0, x20
+ 22419ec:	910f0021 	add	x1, x1, #0x3c0
+ 22419f0:	940b3754 	bl	250f740 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x33a81c>
+ 22419f4:	17fff73d 	b	223f6e8 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x6a7c4>
+ 22419f8:	52800061 	mov	w1, #0x3                   	// #3
+ 22419fc:	14000597 	b	2243058 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x6e134>
+=== 0x21f9834:0x21f9a80 ===
+
+native/lib/arm64-v8a/libhorizon_android.so:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+00000000021f9834 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x24910>:
+ 21f9834:	d10143ff 	sub	sp, sp, #0x50
+ 21f9838:	a9027bfd 	stp	x29, x30, [sp, #32]
+ 21f983c:	a90357f6 	stp	x22, x21, [sp, #48]
+ 21f9840:	a9044ff4 	stp	x20, x19, [sp, #64]
+ 21f9844:	910083fd 	add	x29, sp, #0x20
+ 21f9848:	f9400008 	ldr	x8, [x0]
+ 21f984c:	f9400115 	ldr	x21, [x8]
+ 21f9850:	f900011f 	str	xzr, [x8]
+ 21f9854:	b4000735 	cbz	x21, 21f9938 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x24a14>
+ 21f9858:	f0ff2e40 	adrp	x0, 7c4000 <android_main@@Base-0xe8e40c>
+ 21f985c:	91192800 	add	x0, x0, #0x64a
+ 21f9860:	910003e8 	mov	x8, sp
+ 21f9864:	52800161 	mov	w1, #0xb                   	// #11
+ 21f9868:	9498a0a5 	bl	4821afc <ANativeActivity_onCreate@@Base+0x58739c>
+ 21f986c:	a9404fe8 	ldp	x8, x19, [sp]
+ 21f9870:	b100067f 	cmn	x19, #0x1
+ 21f9874:	b4000108 	cbz	x8, 21f9894 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x24970>
+ 21f9878:	54000440 	b.eq	21f9900 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x249dc>  // b.none
+ 21f987c:	b4000433 	cbz	x19, 21f9900 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x249dc>
+ 21f9880:	f9400be0 	ldr	x0, [sp, #16]
+ 21f9884:	aa1303e1 	mov	x1, x19
+ 21f9888:	52800022 	mov	w2, #0x1                   	// #1
+ 21f988c:	940ec664 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 21f9890:	1400001c 	b	21f9900 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x249dc>
+ 21f9894:	54000360 	b.eq	21f9900 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x249dc>  // b.none
+ 21f9898:	a94107f4 	ldp	x20, x1, [sp, #16]
+ 21f989c:	aa1403e0 	mov	x0, x20
+ 21f98a0:	9405be43 	bl	23691ac <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x194288>
+ 21f98a4:	f1001c3f 	cmp	x1, #0x7
+ 21f98a8:	fa400804 	ccmp	x0, #0x0, #0x4, eq	// eq = none
+ 21f98ac:	54000120 	b.eq	21f98d0 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x249ac>  // b.none
+ 21f98b0:	5285c628 	mov	w8, #0x2e31                	// #11825
+ 21f98b4:	b940000a 	ldr	w10, [x0]
+ 21f98b8:	b840300b 	ldur	w11, [x0, #3]
+ 21f98bc:	72a62628 	movk	w8, #0x3131, lsl #16
+ 21f98c0:	11404109 	add	w9, w8, #0x10, lsl #12
+ 21f98c4:	6b0a013f 	cmp	w9, w10
+ 21f98c8:	7a480160 	ccmp	w11, w8, #0x0, eq	// eq = none
+ 21f98cc:	54000280 	b.eq	21f991c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x249f8>  // b.none
+ 21f98d0:	2a1f03f6 	mov	w22, wzr
+ 21f98d4:	b4000193 	cbz	x19, 21f9904 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x249e0>
+ 21f98d8:	aa1403e0 	mov	x0, x20
+ 21f98dc:	aa1303e1 	mov	x1, x19
+ 21f98e0:	52800022 	mov	w2, #0x1                   	// #1
+ 21f98e4:	940ec64e 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 21f98e8:	390002b6 	strb	w22, [x21]
+ 21f98ec:	a9444ff4 	ldp	x20, x19, [sp, #64]
+ 21f98f0:	a94357f6 	ldp	x22, x21, [sp, #48]
+ 21f98f4:	a9427bfd 	ldp	x29, x30, [sp, #32]
+ 21f98f8:	910143ff 	add	sp, sp, #0x50
+ 21f98fc:	d65f03c0 	ret
+ 21f9900:	2a1f03f6 	mov	w22, wzr
+ 21f9904:	390002b6 	strb	w22, [x21]
+ 21f9908:	a9444ff4 	ldp	x20, x19, [sp, #64]
+ 21f990c:	a94357f6 	ldp	x22, x21, [sp, #48]
+ 21f9910:	a9427bfd 	ldp	x29, x30, [sp, #32]
+ 21f9914:	910143ff 	add	sp, sp, #0x50
+ 21f9918:	d65f03c0 	ret
+ 21f991c:	b940000a 	ldr	w10, [x0]
+ 21f9920:	b840300b 	ldur	w11, [x0, #3]
+ 21f9924:	6b09015f 	cmp	w10, w9
+ 21f9928:	7a480160 	ccmp	w11, w8, #0x0, eq	// eq = none
+ 21f992c:	1a9f17f6 	cset	w22, eq	// eq = none
+ 21f9930:	b5fffd53 	cbnz	x19, 21f98d8 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x249b4>
+ 21f9934:	17fffff4 	b	21f9904 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x249e0>
+ 21f9938:	b0013420 	adrp	x0, 487e000 <fwrite@plt+0x2d840>
+ 21f993c:	9108a000 	add	x0, x0, #0x228
+ 21f9940:	949913a4 	bl	483e7d0 <ANativeActivity_onCreate@@Base+0x5a4070>
+ 21f9944:	aa0003f5 	mov	x21, x0
+ 21f9948:	b40000b3 	cbz	x19, 21f995c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x24a38>
+ 21f994c:	aa1403e0 	mov	x0, x20
+ 21f9950:	aa1303e1 	mov	x1, x19
+ 21f9954:	52800022 	mov	w2, #0x1                   	// #1
+ 21f9958:	940ec631 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 21f995c:	aa1503e0 	mov	x0, x21
+ 21f9960:	94994738 	bl	484b640 <ANativeActivity_onCreate@@Base+0x5b0ee0>
+ 21f9964:	d10143ff 	sub	sp, sp, #0x50
+ 21f9968:	a9027bfd 	stp	x29, x30, [sp, #32]
+ 21f996c:	a90357f6 	stp	x22, x21, [sp, #48]
+ 21f9970:	a9044ff4 	stp	x20, x19, [sp, #64]
+ 21f9974:	910083fd 	add	x29, sp, #0x20
+ 21f9978:	f9400008 	ldr	x8, [x0]
+ 21f997c:	f9400115 	ldr	x21, [x8]
+ 21f9980:	f900011f 	str	xzr, [x8]
+ 21f9984:	b4000715 	cbz	x21, 21f9a64 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x24b40>
+ 21f9988:	f0ff2e40 	adrp	x0, 7c4000 <android_main@@Base-0xe8e40c>
+ 21f998c:	91192800 	add	x0, x0, #0x64a
+ 21f9990:	910003e8 	mov	x8, sp
+ 21f9994:	52800161 	mov	w1, #0xb                   	// #11
+ 21f9998:	9498a059 	bl	4821afc <ANativeActivity_onCreate@@Base+0x58739c>
+ 21f999c:	a9404fe8 	ldp	x8, x19, [sp]
+ 21f99a0:	b100067f 	cmn	x19, #0x1
+ 21f99a4:	b4000108 	cbz	x8, 21f99c4 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x24aa0>
+ 21f99a8:	54000420 	b.eq	21f9a2c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x24b08>  // b.none
+ 21f99ac:	b4000413 	cbz	x19, 21f9a2c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x24b08>
+ 21f99b0:	f9400be0 	ldr	x0, [sp, #16]
+ 21f99b4:	aa1303e1 	mov	x1, x19
+ 21f99b8:	52800022 	mov	w2, #0x1                   	// #1
+ 21f99bc:	940ec618 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 21f99c0:	1400001b 	b	21f9a2c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x24b08>
+ 21f99c4:	54000340 	b.eq	21f9a2c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x24b08>  // b.none
+ 21f99c8:	a94107f4 	ldp	x20, x1, [sp, #16]
+ 21f99cc:	aa1403e0 	mov	x0, x20
+ 21f99d0:	9405bdf7 	bl	23691ac <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x194288>
+ 21f99d4:	f100143f 	cmp	x1, #0x5
+ 21f99d8:	fa400804 	ccmp	x0, #0x0, #0x4, eq	// eq = none
+ 21f99dc:	54000100 	b.eq	21f99fc <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x24ad8>  // b.none
+ 21f99e0:	39401009 	ldrb	w9, [x0, #4]
+ 21f99e4:	b940000a 	ldr	w10, [x0]
+ 21f99e8:	5285c628 	mov	w8, #0x2e31                	// #11825
+ 21f99ec:	72a5c708 	movk	w8, #0x2e38, lsl #16
+ 21f99f0:	7100e53f 	cmp	w9, #0x39
+ 21f99f4:	7a480140 	ccmp	w10, w8, #0x0, eq	// eq = none
+ 21f99f8:	54000280 	b.eq	21f9a48 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x24b24>  // b.none
+ 21f99fc:	2a1f03f6 	mov	w22, wzr
+ 21f9a00:	b4000193 	cbz	x19, 21f9a30 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x24b0c>
+ 21f9a04:	aa1403e0 	mov	x0, x20
+ 21f9a08:	aa1303e1 	mov	x1, x19
+ 21f9a0c:	52800022 	mov	w2, #0x1                   	// #1
+ 21f9a10:	940ec603 	bl	25ab21c <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x3d62f8>
+ 21f9a14:	390002b6 	strb	w22, [x21]
+ 21f9a18:	a9444ff4 	ldp	x20, x19, [sp, #64]
+ 21f9a1c:	a94357f6 	ldp	x22, x21, [sp, #48]
+ 21f9a20:	a9427bfd 	ldp	x29, x30, [sp, #32]
+ 21f9a24:	910143ff 	add	sp, sp, #0x50
+ 21f9a28:	d65f03c0 	ret
+ 21f9a2c:	2a1f03f6 	mov	w22, wzr
+ 21f9a30:	390002b6 	strb	w22, [x21]
+ 21f9a34:	a9444ff4 	ldp	x20, x19, [sp, #64]
+ 21f9a38:	a94357f6 	ldp	x22, x21, [sp, #48]
+ 21f9a3c:	a9427bfd 	ldp	x29, x30, [sp, #32]
+ 21f9a40:	910143ff 	add	sp, sp, #0x50
+ 21f9a44:	d65f03c0 	ret
+ 21f9a48:	39401009 	ldrb	w9, [x0, #4]
+ 21f9a4c:	b940000a 	ldr	w10, [x0]
+ 21f9a50:	7100e53f 	cmp	w9, #0x39
+ 21f9a54:	7a480140 	ccmp	w10, w8, #0x0, eq	// eq = none
+ 21f9a58:	1a9f17f6 	cset	w22, eq	// eq = none
+ 21f9a5c:	b5fffd53 	cbnz	x19, 21f9a04 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x24ae0>
+ 21f9a60:	17fffff4 	b	21f9a30 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x24b0c>
+ 21f9a64:	b0013420 	adrp	x0, 487e000 <fwrite@plt+0x2d840>
+ 21f9a68:	9108a000 	add	x0, x0, #0x228
+ 21f9a6c:	94991359 	bl	483e7d0 <ANativeActivity_onCreate@@Base+0x5a4070>
+ 21f9a70:	aa0003f5 	mov	x21, x0
+ 21f9a74:	b40000b3 	cbz	x19, 21f9a88 <Java_dev_horizon_android_HorizonActivity_nativeDocumentResult@@Base+0x24b64>
+ 21f9a78:	aa1403e0 	mov	x0, x20
+ 21f9a7c:	aa1303e1 	mov	x1, x19
