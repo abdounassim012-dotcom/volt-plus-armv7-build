@@ -27,52 +27,19 @@ jobs:
           sudo apt-get install -y -qq binutils-aarch64-linux-gnu >/dev/null
           python3 -m venv .local/inspect-venv
           .local/inspect-venv/bin/pip install -q capstone pyelftools
-          cat > inspect_native.py <<'PY'
-from pathlib import Path
-from elftools.elf.elffile import ELFFile
-import subprocess
-p = Path('lib/arm64-v8a/libhorizon_android.so')
-data = p.read_bytes()
-with p.open('rb') as f:
-    elf = ELFFile(f)
-    loads = [s for s in elf.iter_segments() if s.header.p_type == 'PT_LOAD']
-    def vaddr(offset):
-        for s in loads:
-            h=s.header
-            if h.p_offset <= offset < h.p_offset+h.p_filesz:
-                return h.p_vaddr + offset-h.p_offset
-        return None
-    print('=== exact string locations ===')
-    for needle in [b'HORIZON_HOME', b'android-launcher.json', b'getFilesDir', b'internalDataPath', b'--home', b'--game-dir', b'NOS_EDITION', b'26.3', b'1.8.9']:
-        start=0
-        found=[]
-        while True:
-            i=data.find(needle,start)
-            if i<0: break
-            found.append((i,vaddr(i)))
-            start=i+1
-        print(needle.decode(), found)
-        for off,va in found[:8]:
-            print(' ',hex(off),hex(va) if va is not None else None,repr(data[max(0,off-80):off+len(needle)+120]))
-    print('=== symbols ===')
-    sym=elf.get_section_by_name('.dynsym')
-    for s in sym.iter_symbols():
-        if s.name in ('android_main','ANativeActivity_onCreate','horizon_on_create') or 'getenv' in s.name or 'chdir' in s.name:
-            print(s.name,hex(s.entry.st_value),s.entry.st_size)
-PY
-  .local/inspect-venv/bin/python inspect_native.py > nostalgia-static-contract.txt 2>&1
-  {
-    echo '=== dependencies ==='
-    readelf -d lib/arm64-v8a/libhorizon_android.so
-    echo '=== entry points ==='
-    nm -D --defined-only lib/arm64-v8a/libhorizon_android.so | grep -E 'ANativeActivity_onCreate|android_main|horizon_on_create|Java_'
-    echo '=== android_main full disassembly ==='
-    aarch64-linux-gnu-objdump -d --start-address=0x165240c --stop-address=0x1653588 lib/arm64-v8a/libhorizon_android.so
-    echo '=== supplied on_create region ==='
-    aarch64-linux-gnu-objdump -d --start-address=0x1a0e04c --stop-address=0x1a10400 lib/arm64-v8a/libhorizon_android.so
-  } >> nostalgia-static-contract.txt 2>&1
-  git config user.name 'arena-ai-coding-agent[bot]'
-  git config user.email '298482267+arena-ai-coding-agent[bot]@users.noreply.github.com'
-  git add -f nostalgia-static-contract.txt
-  git commit -m 'ci: record detailed temporary native entry inspection'
-  git push origin HEAD:arena/c63d6d4f-volt-plus
+          .local/inspect-venv/bin/python tools/inspect_nostalgia_native.py > nostalgia-static-contract.txt 2>&1
+          {
+            echo '=== dependencies ==='
+            readelf -d lib/arm64-v8a/libhorizon_android.so
+            echo '=== entry points ==='
+            nm -D --defined-only lib/arm64-v8a/libhorizon_android.so | grep -E 'ANativeActivity_onCreate|android_main|horizon_on_create|Java_'
+            echo '=== android_main full disassembly ==='
+            aarch64-linux-gnu-objdump -d --start-address=0x165240c --stop-address=0x1653588 lib/arm64-v8a/libhorizon_android.so
+            echo '=== supplied on_create region ==='
+            aarch64-linux-gnu-objdump -d --start-address=0x1a0e04c --stop-address=0x1a10400 lib/arm64-v8a/libhorizon_android.so
+          } >> nostalgia-static-contract.txt 2>&1
+          git config user.name 'arena-ai-coding-agent[bot]'
+          git config user.email '298482267+arena-ai-coding-agent[bot]@users.noreply.github.com'
+          git add -f nostalgia-static-contract.txt
+          git commit -m 'ci: record detailed temporary native entry inspection'
+          git push origin HEAD:arena/c63d6d4f-volt-plus
