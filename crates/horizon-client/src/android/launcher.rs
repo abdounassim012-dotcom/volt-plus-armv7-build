@@ -2187,7 +2187,11 @@ impl Launcher {
             if !self.launching {
                 self.launching = true;
                 self.error = None;
-                self.catalog.status = "Starting volt...".into();
+                self.catalog.status = if use_nostalgia {
+                    "Starting Nostalgia...".into()
+                } else {
+                    "Starting volt...".into()
+                };
                 let game_home = self.catalog.config.game_home(&self.home);
                 if !self.session_ready && crate::account::Accounts::load().selected().is_some() {
                     let id = self.catalog.config.microsoft_client_id.clone();

@@ -2219,8 +2219,9 @@ impl Launcher {
         } else if page == Page::Play {
             use horizon_client::official_install::InstallStage;
             let installed = self.installed_for_display();
-            let stock_pending = installed && self.stock_runtime_pending_for_display();
-            let pending_mixins = if installed && !stock_pending {
+            let nostalgia = self.catalog.config.volt_version.is_nostalgia();
+            let stock_pending = installed && !nostalgia && self.stock_runtime_pending_for_display();
+            let pending_mixins = if installed && !nostalgia && !stock_pending {
                 self.pending_mixins_for_display()
             } else {
                 String::new()
@@ -2293,9 +2294,19 @@ impl Launcher {
                 button(&mut ui, &mut self.targets, game_button, "Play Cross the Road", Action::OpenRoadGame, true);
             } else {
                 let is_launching = self.launching || self.session_worker.is_some();
-                let label = if is_launching { "Launching rust..." } else if installed {
+                let label = if is_launching && nostalgia {
+                    "Launching Nostalgia..."
+                } else if is_launching {
+                    "Launching rust..."
+                } else if installed && nostalgia {
+                    "Play Nostalgia"
+                } else if installed {
                     "Play rust"
-                } else { "Play rust (26.3)" };
+                } else if nostalgia {
+                    "Play Nostalgia (26.3)"
+                } else {
+                    "Play rust (26.3)"
+                };
                 if stock_pending && !is_launching {
                     let pill_w = (w * 0.56).clamp(270.0, 410.0).min((w - 24.0).max(160.0));
                     let pill_rect = [(w - pill_w) * 0.5, h - 112.0, pill_w, 24.0];
