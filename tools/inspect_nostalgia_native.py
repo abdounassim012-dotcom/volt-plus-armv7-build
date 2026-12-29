@@ -72,12 +72,16 @@ with p.open("rb") as f:
     md.detail = False
     pages = {}
     history = deque(maxlen=17)
+    following = 0
 
     def immediate(text):
         return int(text.strip().lstrip("#"), 0)
 
     for instruction in md.disasm(code, base):
         history.append(instruction)
+        if following:
+            print(" ", hex(instruction.address), instruction.mnemonic, instruction.op_str)
+            following -= 1
         operands = [part.strip() for part in instruction.op_str.split(",")]
         if instruction.mnemonic == "adrp" and len(operands) >= 2:
             try:
@@ -93,5 +97,6 @@ with p.open("rb") as f:
         if address not in targets:
             continue
         print("xref", [hex(address)], targets[address], "at", hex(instruction.address))
+        following = 20
         for nearby in history:
             print(" ", hex(nearby.address), nearby.mnemonic, nearby.op_str)

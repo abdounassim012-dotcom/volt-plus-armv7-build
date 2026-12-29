@@ -42,6 +42,11 @@ jobs:
               start=${range%%:*}; stop=${range##*:}
               aarch64-linux-gnu-objdump -d --start-address=$start --stop-address=$stop lib/arm64-v8a/libhorizon_android.so
             done
+            echo '=== updater and entry cross-reference regions ==='
+            for range in 0x173600:0x173900 0x1a10f00:0x1a11538 0x2241800:0x2241a00 0x21f9800:0x21f9a80; do
+              start=${range%%:*}; stop=${range##*:}
+              aarch64-linux-gnu-objdump -d --start-address=$start --stop-address=$stop lib/arm64-v8a/libhorizon_android.so
+            done
           } >> nostalgia-static-contract.txt 2>&1
           git config user.name 'arena-ai-coding-agent[bot]'
           git config user.email '298482267+arena-ai-coding-agent[bot]@users.noreply.github.com'
