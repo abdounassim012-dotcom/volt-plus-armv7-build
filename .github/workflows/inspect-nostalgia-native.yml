@@ -1,0 +1,45 @@
+name: Inspect Nostalgia native launch contract
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          ref: arena/c63d6d4f-volt-plus
+      - name: Download and inspect the pinned APK
+        env:
+          APK_URL: https://github.com/JunXmas/nos-releases/releases/download/android-v1.0.5/nostalgia-android-1.0.5.apk
+          EXPECTED_SHA256: bd37c5d7eaa020813d029bc4c04726e074ac88940bc93a9d98b64e616c33eb76
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output nostalgia-android-1.0.5.apk "$APK_URL"
+          printf '%s  %s\n' "$EXPECTED_SHA256" nostalgia-android-1.0.5.apk | sha256sum --check -
+          rm -rf nostalgia-native-inspect
+          mkdir nostalgia-native-inspect
+          cd nostalgia-native-inspect
+          unzip -q ../nostalgia-android-1.0.5.apk lib/arm64-v8a/libhorizon_android.so classes.dex
+          {
+            echo '=== ELF ==='
+            file lib/arm64-v8a/libhorizon_android.so
+            readelf -h lib/arm64-v8a/libhorizon_android.so | head -30
+            echo '=== exported entry points ==='
+            nm -D --defined-only lib/arm64-v8a/libhorizon_android.so | grep -E 'ANativeActivity|android_main|horizon_on_create|Java_' || true
+            echo '=== focused native strings ==='
+            strings -a lib/arm64-v8a/libhorizon_android.so | grep -E 'android-launch|launcher-play|launcher-open|sunrise-args|game-dir|game_dir|resources|open_directly|1[.]8[.]9|1[.]21[.]11|26[.]3|session-file|quickPlay|--name|--world|--server|HORIZON_|Nostalgia|nostalgia' | sort -u | head -5000 || true
+            echo '=== focused dex strings ==='
+            strings -a classes.dex | grep -E 'android-launch|launcher-play|launcher-open|sunrise-args|game-dir|game_dir|resources|open_directly|1[.]8[.]9|1[.]21[.]11|26[.]3|session-file|quickPlay|--name|--world|--server|HORIZON_|Nostalgia|nostalgia' | sort -u | head -5000 || true
+          } > ../nostalgia-native-contract.txt
+          cd ..
+          git config user.name 'arena-ai-coding-agent[bot]'
+          git config user.email '298482267+arena-ai-coding-agent[bot]@users.noreply.github.com'
+          git add nostalgia-native-contract.txt
+          git commit -m 'ci: inspect Nostalgia native launch contract'
+          git push origin HEAD:arena/c63d6d4f-volt-plus
