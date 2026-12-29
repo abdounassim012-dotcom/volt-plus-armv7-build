@@ -1,12 +1,12 @@
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 71.30M 100 71.30M   0      0 179.8M      0                              0100 71.30M 100 71.30M   0      0 179.8M      0                              0100 71.30M 100 71.30M   0      0 179.8M      0                              0
+  0      0   0      0   0      0      0      0                              0100 71.30M 100 71.30M   0      0 202.9M      0                              0100 71.30M 100 71.30M   0      0 202.9M      0                              0100 71.30M 100 71.30M   0      0 202.9M      0                              0
 jadx.zip: OK
 jadx_executable=nostalgia-jadx/bin/jadx
 INFO  - loading ...
 INFO  - processing ...
-INFO  - progress: 0 of 2 (0%)                                                             INFO  - done
+INFO  - progress: 0 of 2 (0%)INFO  - progress: 1 of 2 (50%)                                                             INFO  - done
 === decompiled launch classes ===
 nostalgia-dex-classes/sources/dev/horizon/android/HorizonActivity.java
 nostalgia-dex-classes/sources/dev/horizon/android/NativeMods.java
