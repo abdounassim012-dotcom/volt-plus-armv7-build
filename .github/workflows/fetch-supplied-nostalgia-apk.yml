@@ -1,0 +1,30 @@
+name: Fetch supplied Nostalgia APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download and verify the supplied APK
+        env:
+          APK_URL: https://github.com/JunXmas/nos-releases/releases/download/android-v1.0.5/nostalgia-android-1.0.5.apk
+          EXPECTED_SHA256: bd37c5d7eaa020813d029bc4c04726e074ac88940bc93a9d98b64e616c33eb76
+        run: |
+          curl --fail --location --retry 3 --output nostalgia-android-1.0.5.apk "$APK_URL"
+          printf '%s  %s\n' "$EXPECTED_SHA256" nostalgia-android-1.0.5.apk | sha256sum --check -
+          test "$(stat -c %s nostalgia-android-1.0.5.apk)" = 42637930
+          file nostalgia-android-1.0.5.apk
+          unzip -t nostalgia-android-1.0.5.apk >/dev/null
+      - name: Upload the verified APK as a workflow artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: supplied-nostalgia-android-1-0-5
+          path: nostalgia-android-1.0.5.apk
+          if-no-files-found: error
+          retention-days: 1
