@@ -35,13 +35,29 @@ jobs:
                       h=s.header
                       if h.p_offset <= off < h.p_offset+h.p_filesz:
                           return h.p_vaddr+off-h.p_offset
-              target=vaddr(data.find(b'Update check failed: '))
+                  return None
+              needles=[
+                  b'Update check failed: ', b'Checking for updates...',
+                  b'JunXmas/nos-releases', b'horizon-update.apk',
+                  b'UpdateChecker', b'Downloaded APK failed SHA-256 integrity check',
+                  b'NOS_EDITION', b'HORIZON_HOME',
+              ]
+              targets={}
+              lines=[]
+              for needle in needles:
+                  start=0
+                  while True:
+                      off=data.find(needle,start)
+                      if off<0: break
+                      va=vaddr(off)
+                      lines.append(f'STRING {needle!r} file={off:#x} va={va and hex(va)}')
+                      if va is not None: targets.setdefault(va,[]).append(needle)
+                      start=off+1
               text=elf.get_section_by_name('.text')
               code=text.data(); base=text.header.sh_addr
               md=Cs(CS_ARCH_ARM64,CS_MODE_ARM); md.detail=False
-              history=deque(maxlen=100); following=0; pages={}
+              history=deque(maxlen=80); following=0; pages={}
               def imm(s): return int(s.strip().lstrip('#'),0)
-              lines=[]
               for ins in md.disasm(code,base):
                   history.append(ins)
                   if following:
@@ -54,10 +70,10 @@ jobs:
                   if ins.mnemonic!='add' or len(ops)<3 or ops[1] not in pages: continue
                   try: address=pages[ops[1]]+imm(ops[2])
                   except ValueError: continue
-                  if address==target:
-                      lines.append(f'XREF target={target:x} at={ins.address:x}')
-                      lines.extend(f'  {x.address:x}: {x.mnemonic} {x.op_str}' for x in history)
-                      following=100
+                  if address not in targets: continue
+                  lines.append(f'XREF target={address:#x} at={ins.address:#x} names={targets[address]!r}')
+                  lines.extend(f'  {x.address:#x}: {x.mnemonic} {x.op_str}' for x in history)
+                  following=80
               Path('nostalgia-update-xref.txt').write_text('\n'.join(lines)+'\n')
           PY
       - name: Record trace
@@ -65,5 +81,5 @@ jobs:
           git config user.name 'arena-ai-coding-agent[bot]'
           git config user.email '298482267+arena-ai-coding-agent[bot]@users.noreply.github.com'
           git add nostalgia-update-xref.txt
-          git commit -m 'ci: temporary updater xref' || true
+          git commit -m 'ci: temporary updater xref v2' || true
           git push origin HEAD:arena/c63d6d4f-volt-plus

@@ -6,6 +6,15 @@ public final class HorizonActivity extends android.app.NativeActivity {
     private static final String RELEASE_SIGNER =
             "b83e95a3ff2ff82509300f132506d61b1ca3572a61e80b8588f8be815f7b9b05";
     private boolean loaded;
+    private boolean nostalgiaLaunchRequested;
+    private boolean firstFrameShown;
+    private volatile int preferredRefreshHz = 0;
+    private volatile float targetRefreshRate = 0.0f;
+    private android.view.SurfaceHolder surfaceHolder;
+    private android.hardware.display.DisplayManager displayManager;
+    private android.hardware.display.DisplayManager.DisplayListener displayListener;
+    private android.hardware.input.InputManager inputManager;
+    private android.hardware.input.InputManager.InputDeviceListener inputDeviceListener;
     private java.io.File nativeLibrary;
     private static volatile boolean sCancelFolderCopy = false;
     private static volatile int sCopyFilesDone = 0;
@@ -16,6 +25,10 @@ public final class HorizonActivity extends android.app.NativeActivity {
     private static float sLastSurfaceFrameRate = -1.0f;
 
     private native void nativeDocumentResult(int request, int result, String uri);
+    // These callbacks are exported by the supplied Nostalgia runtime. Volt's
+    // runtime may not export them; the Java wrappers below catch that case.
+    private native void nativeDisplayRotationChanged(int rotation);
+    private native void nativeInputDevicesChanged();
     // Native methods are registered against the actual loaded game library.
     public native boolean nativeControlInput(String kind, String key, boolean pressed);
     public native void nativeControlReset();
@@ -98,6 +111,7 @@ public final class HorizonActivity extends android.app.NativeActivity {
     }
 
     @Override protected void onPause() {
+        applyPerformanceMode(false);
         WallpaperPlayer.get().stop();
         MusicPlayer.get().onAppPause();
         super.onPause();
@@ -107,8 +121,158 @@ public final class HorizonActivity extends android.app.NativeActivity {
         loadGame();
         super.onCreate(savedInstanceState);
         applyImmersiveBars();
-        applyHighRefreshRate(this, 0);
+        applyPerformanceMode(true);
+        applyGameState(true);
+        registerPlatformListeners();
+        pushDisplayRotation();
+        notifyInputDevicesChanged();
+        applyHighRefreshRate(this, preferredRefreshHz);
         hideOsPointer(this);
+    }
+
+    @Override public void onConfigurationChanged(android.content.res.Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        pushDisplayRotation();
+    }
+
+    @Override public void surfaceCreated(android.view.SurfaceHolder holder) {
+        surfaceHolder = holder;
+        super.surfaceCreated(holder);
+        applySurfaceFrameRate(holder, targetRefreshRate);
+    }
+
+    @Override public void surfaceDestroyed(android.view.SurfaceHolder holder) {
+        if (surfaceHolder == holder) surfaceHolder = null;
+        super.surfaceDestroyed(holder);
+    }
+
+    public android.view.Display resolveDisplay() {
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            try {
+                android.view.Display display = getDisplay();
+                if (display != null) return display;
+            } catch (Throwable ignored) {}
+        }
+        android.view.Window window = getWindow();
+        if (window == null || window.getWindowManager() == null) return null;
+        return window.getWindowManager().getDefaultDisplay();
+    }
+
+    public void pushDisplayRotation() {
+        try {
+            android.view.Display display = resolveDisplay();
+            if (display != null) nativeDisplayRotationChanged(display.getRotation());
+        } catch (Throwable ignored) {
+            // Volt's own runtime does not necessarily export this callback.
+        }
+    }
+
+    public void notifyInputDevicesChanged() {
+        try {
+            nativeInputDevicesChanged();
+        } catch (Throwable ignored) {
+            // See pushDisplayRotation: this is an optional native callback.
+        }
+    }
+
+    private void registerPlatformListeners() {
+        android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+        try {
+            displayManager =
+                    (android.hardware.display.DisplayManager) getSystemService("display");
+            if (displayManager != null && displayListener == null) {
+                displayListener =
+                        new android.hardware.display.DisplayManager.DisplayListener() {
+                            @Override public void onDisplayAdded(int displayId) {}
+                            @Override public void onDisplayRemoved(int displayId) {}
+                            @Override public void onDisplayChanged(int displayId) {
+                                pushDisplayRotation();
+                            }
+                        };
+                displayManager.registerDisplayListener(displayListener, handler);
+            }
+        } catch (Throwable ignored) {}
+        try {
+            inputManager = (android.hardware.input.InputManager) getSystemService("input");
+            if (inputManager == null || inputDeviceListener != null) return;
+            inputDeviceListener =
+                    new android.hardware.input.InputManager.InputDeviceListener() {
+                        @Override public void onInputDeviceAdded(int id) {
+                            notifyInputDevicesChanged();
+                        }
+                        @Override public void onInputDeviceRemoved(int id) {
+                            notifyInputDevicesChanged();
+                        }
+                        @Override public void onInputDeviceChanged(int id) {
+                            notifyInputDevicesChanged();
+                        }
+                    };
+            inputManager.registerInputDeviceListener(inputDeviceListener, handler);
+        } catch (Throwable ignored) {}
+    }
+
+    private void unregisterPlatformListeners() {
+        if (displayManager != null && displayListener != null) {
+            try {
+                displayManager.unregisterDisplayListener(displayListener);
+            } catch (Throwable ignored) {}
+            displayListener = null;
+        }
+        if (inputManager != null && inputDeviceListener != null) {
+            try {
+                inputManager.unregisterInputDeviceListener(inputDeviceListener);
+            } catch (Throwable ignored) {}
+            inputDeviceListener = null;
+        }
+    }
+
+    private void applyPerformanceMode(final boolean enabled) {
+        runOnUiThread(
+                new Runnable() {
+                    @Override public void run() {
+                        try {
+                            android.view.Window window = getWindow();
+                            android.os.PowerManager power =
+                                    (android.os.PowerManager) getSystemService("power");
+                            if (window != null
+                                    && power != null
+                                    && power.isSustainedPerformanceModeSupported()) {
+                                window.setSustainedPerformanceMode(enabled);
+                            }
+                        } catch (Throwable ignored) {}
+                    }
+                });
+    }
+
+    private void applyGameState(boolean foreground) {
+        if (android.os.Build.VERSION.SDK_INT < 33) return;
+        try {
+            android.app.GameManager manager =
+                    (android.app.GameManager) getSystemService(android.app.GameManager.class);
+            if (manager != null) {
+                manager.setGameState(new android.app.GameState(foreground, 2));
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    public static void applySurfaceFrameRate(
+            android.view.SurfaceHolder holder, float frameRate) {
+        if (holder == null || frameRate <= 0.0f || android.os.Build.VERSION.SDK_INT < 30) return;
+        try {
+            android.view.Surface surface = holder.getSurface();
+            if (surface == null || !surface.isValid()) return;
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                surface.setFrameRate(frameRate, 0, 0);
+            } else {
+                surface.setFrameRate(frameRate, 0);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    /** The supplied runtime's updater callback is deliberately disabled in Volt. */
+    public void installApk(android.content.Context context, String path) {
+        android.util.Log.w(
+                "HorizonActivity", "Nostalgia APK updates are disabled by Volt Plus");
     }
 
     private void loadGame() {
@@ -116,19 +280,34 @@ public final class HorizonActivity extends android.app.NativeActivity {
             return;
         }
         loaded = true;
-        java.io.File build = NativeMods.chosen(this, versionName());
-        if (build != null) {
+        nostalgiaLaunchRequested = NostalgiaLaunch.requested(this);
+        if (nostalgiaLaunchRequested) {
             try {
-                android.system.Os.setenv("HORIZON_GAME_LIBRARY", build.getPath(), true);
-                System.load(build.getPath());
-                nativeLibrary = build;
-                return;
-            } catch (Throwable e) {
-                NativeMods.setAside(
-                        this,
-                        "The native-mod build could not be loaded ("
-                                + e.getClass().getSimpleName()
-                                + "); starting without native mods.");
+                java.io.File isolated = new java.io.File(
+                        getFilesDir(), "nostalgia-1.8.9");
+                android.system.Os.setenv("HORIZON_HOME", isolated.getPath(), true);
+            } catch (Throwable ignored) {
+                // The Rust request validation still supplies the native data path.
+            }
+        }
+        // A requested embedded runtime takes precedence over native mods. The
+        // Rust wrapper loads and validates the supplied library after this
+        // Volt wrapper has been loaded by NativeActivity.
+        if (!nostalgiaLaunchRequested) {
+            java.io.File build = NativeMods.chosen(this, versionName());
+            if (build != null) {
+                try {
+                    android.system.Os.setenv("HORIZON_GAME_LIBRARY", build.getPath(), true);
+                    System.load(build.getPath());
+                    nativeLibrary = build;
+                    return;
+                } catch (Throwable e) {
+                    NativeMods.setAside(
+                            this,
+                            "The native-mod build could not be loaded ("
+                                    + e.getClass().getSimpleName()
+                                    + "); starting without native mods.");
+                }
             }
         }
         try {
@@ -173,6 +352,8 @@ public final class HorizonActivity extends android.app.NativeActivity {
     }
 
     public void firstFrame() {
+        firstFrameShown = true;
+        applyGameState(false);
         NativeMods.started(this);
         askModPermissions();
     }
@@ -237,13 +418,22 @@ public final class HorizonActivity extends android.app.NativeActivity {
 
     @Override protected void onResume() {
         super.onResume();
+        applyPerformanceMode(true);
+        applyGameState(!firstFrameShown);
+        pushDisplayRotation();
+        notifyInputDevicesChanged();
         MusicPlayer.get().onAppResume();
         applyKeepScreenOn(getWindow());
-        applyHighRefreshRate(this, 0);
+        applyHighRefreshRate(this, preferredRefreshHz);
         hideOsPointer(this);
     }
 
     @Override protected void onDestroy() {
+        unregisterPlatformListeners();
+        surfaceHolder = null;
+        if (nostalgiaLaunchRequested) {
+            NostalgiaLaunch.clear(this);
+        }
         MusicPlayer.get().stop();
         super.onDestroy();
     }
@@ -252,8 +442,11 @@ public final class HorizonActivity extends android.app.NativeActivity {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
             applyImmersiveBars();
+            applyPerformanceMode(true);
+            pushDisplayRotation();
+            notifyInputDevicesChanged();
             applyKeepScreenOn(getWindow());
-            applyHighRefreshRate(this, 0);
+            applyHighRefreshRate(this, preferredRefreshHz);
             hideOsPointer(this);
         }
     }

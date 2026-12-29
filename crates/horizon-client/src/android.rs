@@ -3,12 +3,53 @@
 
 use jni::objects::JString;
 use std::{
-    ffi::{CString, c_char, c_int, c_void},
-    os::unix::ffi::OsStringExt,
+    ffi::{CStr, CString, OsString, c_char, c_int, c_void},
+    os::unix::ffi::{OsStrExt, OsStringExt},
+    path::{Path, PathBuf},
     sync::atomic::{AtomicBool, Ordering},
 };
 
 const RTLD_NOW: c_int = 2;
+
+/// The leading fields of Android's public `ANativeActivity` structure. The
+/// `internalDataPath` pointer is the app-private files directory supplied by
+/// NativeActivity. Keep this layout in sync with `android/native_activity.h`.
+#[repr(C)]
+struct NativeActivityHeader {
+    callbacks: *mut c_void,
+    vm: *mut c_void,
+    env: *mut c_void,
+    clazz: *mut c_void,
+    internal_data_path: *const c_char,
+}
+
+fn activity_home(activity: *mut c_void) -> Option<PathBuf> {
+    if activity.is_null() {
+        return None;
+    }
+    let header = unsafe { &*(activity.cast::<NativeActivityHeader>()) };
+    if header.internal_data_path.is_null() {
+        return None;
+    }
+    let bytes = unsafe { CStr::from_ptr(header.internal_data_path) }.to_bytes().to_vec();
+    Some(PathBuf::from(OsString::from_vec(bytes)))
+}
+
+unsafe fn call_with_home(
+    entry: unsafe extern "C" fn(*mut c_void, *mut c_void, usize),
+    activity: *mut c_void,
+    saved: *mut c_void,
+    saved_size: usize,
+    home: &Path,
+) {
+    let header = unsafe { &mut *activity.cast::<NativeActivityHeader>() };
+    let original = header.internal_data_path;
+    let redirected = CString::new(home.as_os_str().as_bytes())
+        .expect("Android private paths cannot contain NUL");
+    header.internal_data_path = redirected.as_ptr();
+    unsafe { entry(activity, saved, saved_size) };
+    header.internal_data_path = original;
+}
 
 unsafe extern "C" {
     fn dlopen(filename: *const c_char, flags: c_int) -> *mut c_void;
@@ -27,6 +68,27 @@ static FIRST_FRAME_NOTIFIED: AtomicBool = AtomicBool::new(false);
 /// we hand `ANativeActivity_onCreate` to its entry so `NativeActivity` and JNI share one
 /// library; otherwise `android-activity`'s `ANativeActivity_onCreate` in this library runs.
 pub unsafe fn on_create(activity: *mut c_void, saved: *mut c_void, saved_size: usize) {
+    // A dashboard Play request is consumed only after the embedded APK and its
+    // extracted native library have both passed their pinned SHA-256 checks.
+    if let Some(app_home) = activity_home(activity)
+        && let Some(request) = horizon_client::nostalgia_apk::load_request(&app_home)
+        && let Ok(path) = CString::new(request.library.as_os_str().as_bytes())
+    {
+        let build = unsafe { dlopen(path.as_ptr(), RTLD_NOW) };
+        if !build.is_null() {
+            let entry = unsafe { dlsym(build, c"ANativeActivity_onCreate".as_ptr()) };
+            if !entry.is_null() && entry as usize != ANativeActivity_onCreate as *const () as usize
+            {
+                let f: unsafe extern "C" fn(*mut c_void, *mut c_void, usize) =
+                    unsafe { std::mem::transmute(entry) };
+                unsafe { call_with_home(f, activity, saved, saved_size, &request.game_home) };
+                horizon_client::nostalgia_apk::clear_request(&app_home);
+                return;
+            }
+        }
+        // Do not loop back into a broken request on the next activity start.
+        horizon_client::nostalgia_apk::clear_request(&app_home);
+    }
     if let Some(raw_path) = std::env::var_os("HORIZON_GAME_LIBRARY")
         && let path_ref = std::path::Path::new(&raw_path)
         && std::fs::symlink_metadata(path_ref).is_ok_and(|m| m.is_file() && !m.file_type().is_symlink())

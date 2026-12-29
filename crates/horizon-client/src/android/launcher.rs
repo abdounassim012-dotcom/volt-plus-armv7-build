@@ -1936,9 +1936,9 @@ impl Launcher {
         crate::device_runtime::configure(self.catalog.config.device);
         let replay_for_volt = self.pending_replay.is_some();
         // The dashboard switch picks the engine: Current uses the bundled
-        // Starling activity, while Legacy and the embedded Nostalgia source
-        // use the direct in-process game launch below. No Nostalgia launcher
-        // activity or intent is involved.
+        // Starling activity, Legacy uses the direct in-process launch, and the
+        // embedded Nostalgia source hands off to its own native activity after
+        // the common account and session preparation below.
         let version = self.catalog.config.volt_version;
         let use_legacy = version.is_legacy();
         let use_nostalgia = version.is_nostalgia();
@@ -2237,12 +2237,14 @@ impl Launcher {
                 }
                 return Ok(());
             }
-            horizon_client::android_resources::repair_structure_transforms(
-                &launch_home.join("engine-data.zip"),
-                &launch_home
-                    .join(".local/horizon-client")
-                    .join(horizon_core::VANILLA_VERSION),
-            )?;
+            if !use_nostalgia {
+                horizon_client::android_resources::repair_structure_transforms(
+                    &launch_home.join("engine-data.zip"),
+                    &launch_home
+                        .join(".local/horizon-client")
+                        .join(horizon_core::VANILLA_VERSION),
+                )?;
+            }
             crate::platform::hide();
             self.catalog.config.save(&self.home)?;
             self.catalog.config.apply_experimental_to_game(&self.home);
@@ -2349,6 +2351,21 @@ impl Launcher {
             } else {
                 self.pending_server.take()
             };
+            if use_nostalgia {
+                // All common account/session files are ready now. Do not enter
+                // Volt's in-process game_launch: arm the supplied APK's own
+                // native activity and restart into that runtime.
+                self.audio = None;
+                self.error = None;
+                crate::platform::hide();
+                self.catalog.config.save(&self.home)?;
+                self.flush_pending_saves(true);
+                self.catalog.status = "Starting the supplied Nostalgia runtime...".into();
+                horizon_client::nostalgia_apk::request_launch(&self.home, &launch_home)?;
+                self.launching = true;
+                crate::android::restart_app();
+                return Ok(());
+            }
             let request = crate::game_launch::LaunchRequest {
                 resources: launch_home
                     .join(".local/horizon-client")
