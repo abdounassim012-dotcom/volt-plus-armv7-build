@@ -1,7 +1,7 @@
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 71.30M 100 71.30M   0      0 125.8M      0                              0100 71.30M 100 71.30M   0      0 125.8M      0                              0100 71.30M 100 71.30M   0      0 125.8M      0                              0
+  0      0   0      0   0      0      0      0                              0100 71.30M 100 71.30M   0      0 179.8M      0                              0100 71.30M 100 71.30M   0      0 179.8M      0                              0100 71.30M 100 71.30M   0      0 179.8M      0                              0
 jadx.zip: OK
 jadx_executable=nostalgia-jadx/bin/jadx
 INFO  - loading ...
