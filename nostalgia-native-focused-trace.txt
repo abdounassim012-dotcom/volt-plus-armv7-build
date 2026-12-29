@@ -3179,3 +3179,9 @@ Disassembly of section .text:
  42b72f4:	6b09011f 	cmp	w8, w9
  42b72f8:	540001e1 	b.ne	42b7334 <ANativeActivity_onCreate@@Base+0x1cbd4>  // b.any
  42b72fc:	aa1303e0 	mov	x0, x19
+Update check failed:  ['0x4ef9ec']
+Checking for updates... ['0x7c96ac']
+JunXmas/nos-releases ['0x54bbae']
+NOS_EDITION ['0x522e7e', '0x7c464a']
+installApk ['0x7cfdea']
+New release with improvements and fixes. ['0x54bbf5']
