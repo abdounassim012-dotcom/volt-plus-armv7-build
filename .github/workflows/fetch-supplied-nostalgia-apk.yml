@@ -2,8 +2,6 @@ name: Fetch supplied Nostalgia APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [arena/c63d6d4f-volt-plus]
 
 permissions:
   contents: write
@@ -98,40 +96,6 @@ jobs:
           set -e
           echo "jadx_status=$status" >> nostalgia-dex-inspection.txt
           cat nostalgia-dex-inspection.txt
-      - name: Record bounded native edition and updater trace
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq binutils-aarch64-linux-gnu >/dev/null
-          {
-            echo '=== focused native trace ==='
-            echo '=== relevant strings ==='
-            strings -a -t x nostalgia-apk-inspect/lib/arm64-v8a/libhorizon_android.so | grep -E 'NOS_EDITION|Checking for updates|horizon-update|installApk|UpdateChecker|GitHub API|No published|1[.]8[.]9|26[.]3' || true
-            for range in 0x165240c:0x1653570 0x1a0e04c:0x1a0e300 0x1a10500:0x1a11538 0x2241800:0x2241a00 0x21f9834:0x21f9a80 0x170390c:0x1703a80 0x231df48:0x231e080 0x21e4c5c:0x21e4e80 0x42b70a8:0x42b7300; do
-              echo "=== $range ==="
-              aarch64-linux-gnu-objdump -d --start-address=${range%%:*} --stop-address=${range##*:} nostalgia-apk-inspect/lib/arm64-v8a/libhorizon_android.so
-            done
-          } > nostalgia-native-focused-trace.txt 2>&1
-          python3 - <<'PY' >> nostalgia-native-focused-trace.txt 2>&1
-          from pathlib import Path
-          b = Path('nostalgia-apk-inspect/lib/arm64-v8a/libhorizon_android.so').read_bytes()
-          for needle in [b'Update check failed: ', b'Checking for updates...', b'JunXmas/nos-releases', b'NOS_EDITION', b'installApk', b'New release with improvements and fixes.']:
-              positions = []
-              at = 0
-              while True:
-                  at = b.find(needle, at)
-                  if at < 0: break
-                  positions.append(hex(at)); at += 1
-              print(needle.decode(), positions)
-          PY
-          echo '=== update-check callers ==='
-          aarch64-linux-gnu-objdump -d nostalgia-apk-inspect/lib/arm64-v8a/libhorizon_android.so | grep -B 12 -A 12 '1a11538' || true
-      - name: Record the focused native trace
-        run: |
-          git config user.name 'arena-ai-coding-agent[bot]'
-          git config user.email '298482267+arena-ai-coding-agent[bot]@users.noreply.github.com'
-          git add nostalgia-native-focused-trace.txt
-          git commit -m 'ci: record bounded Nostalgia native trace'
-          git push origin HEAD:arena/c63d6d4f-volt-plus
       - name: Record the inspection reports on the current branch
         run: |
           git config user.name 'arena-ai-coding-agent[bot]'
