@@ -57,7 +57,7 @@ jobs:
               adb shell cat "/data/user/0/org.nostalgiamc.nosturbo/files/$f"
             done
             echo '=== switch edition to 1.8.9 ==='
-            adb shell sed -i 's/\"edition\": \"26.3\"/\"edition\": \"1.8.9\"/' /data/user/0/org.nostalgiamc.nosturbo/files/android-launcher.json
+            adb shell sed -i s/26[.]3/1.8.9/ /data/user/0/org.nostalgiamc.nosturbo/files/android-launcher.json
             adb shell cat /data/user/0/org.nostalgiamc.nosturbo/files/android-launcher.json
             adb logcat -c
             adb shell am force-stop org.nostalgiamc.nosturbo
