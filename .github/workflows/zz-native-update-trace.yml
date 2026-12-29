@@ -1,0 +1,69 @@
+name: Temporary native updater trace
+on:
+  push:
+permissions:
+  contents: write
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: arena/c63d6d4f-volt-plus
+          persist-credentials: true
+      - name: Download pinned APK
+        run: |
+          curl --fail --location --retry 3 -o nostalgia.apk https://github.com/JunXmas/nos-releases/releases/download/android-v1.0.5/nostalgia-android-1.0.5.apk
+          echo 'bd37c5d7eaa020813d029bc4c04726e074ac88940bc93a9d98b64e616c33eb76  nostalgia.apk' | sha256sum --check -
+          unzip -q -o nostalgia.apk lib/arm64-v8a/libhorizon_android.so -d native
+      - name: Trace update string xref
+        run: |
+          python3 -m pip install --quiet capstone pyelftools
+          python3 - <<'PY'
+from pathlib import Path
+from collections import deque
+from elftools.elf.elffile import ELFFile
+from capstone import Cs, CS_ARCH_ARM64, CS_MODE_ARM
+p=Path('native/lib/arm64-v8a/libhorizon_android.so')
+data=p.read_bytes()
+with p.open('rb') as f:
+    elf=ELFFile(f)
+    loads=[s for s in elf.iter_segments() if s.header.p_type=='PT_LOAD']
+    def vaddr(off):
+        for s in loads:
+            h=s.header
+            if h.p_offset <= off < h.p_offset+h.p_filesz:
+                return h.p_vaddr+off-h.p_offset
+    target=vaddr(data.find(b'Update check failed: '))
+    text=elf.get_section_by_name('.text')
+    code=text.data(); base=text.header.sh_addr
+    md=Cs(CS_ARCH_ARM64,CS_MODE_ARM); md.detail=False
+    history=deque(maxlen=100); following=0; pages={}
+    def imm(s): return int(s.strip().lstrip('#'),0)
+    lines=[]
+    for ins in md.disasm(code,base):
+        history.append(ins)
+        if following:
+            lines.append(f'  {ins.address:x}: {ins.mnemonic} {ins.op_str}')
+            following-=1
+        ops=[x.strip() for x in ins.op_str.split(',')]
+        if ins.mnemonic=='adrp' and len(ops)>=2:
+            try: pages[ops[0]]=imm(ops[1])
+            except ValueError: pass
+        if ins.mnemonic!='add' or len(ops)<3 or ops[1] not in pages: continue
+        try: address=pages[ops[1]]+imm(ops[2])
+        except ValueError: continue
+        if address==target:
+            lines.append(f'XREF target={target:x} at={ins.address:x}')
+            lines.extend(f'  {x.address:x}: {x.mnemonic} {x.op_str}' for x in history)
+            following=100
+    Path('nostalgia-update-xref.txt').write_text('\n'.join(lines)+'\n')
+PY
+      - name: Record trace
+        run: |
+          git config user.name 'arena-ai-coding-agent[bot]'
+          git config user.email '298482267+arena-ai-coding-agent[bot]@users.noreply.github.com'
+          git add nostalgia-update-xref.txt
+          git commit -m 'ci: temporary updater xref' || true
+          git push origin HEAD:arena/c63d6d4f-volt-plus
