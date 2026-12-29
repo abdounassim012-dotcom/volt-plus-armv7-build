@@ -1,5 +1,7 @@
 name: Fetch supplied Nostalgia APK
 on:
+  push:
+    branches: [arena/c63d6d4f-volt-plus]
   workflow_dispatch:
 permissions:
   contents: write
