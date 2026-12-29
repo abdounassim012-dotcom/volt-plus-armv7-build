@@ -1,11 +1,9 @@
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0100 71.30M 100 71.30M   0      0 226.4M      0                              0100 71.30M 100 71.30M   0      0 226.4M      0                              0100 71.30M 100 71.30M   0      0 226.4M      0                              0
+  0      0   0      0   0      0      0      0                              0100 71.30M 100 71.30M   0      0 237.7M      0                              0100 71.30M 100 71.30M   0      0 237.6M      0                              0100 71.30M 100 71.30M   0      0 237.6M      0                              0
 jadx.zip: OK
-replace LICENSE? [y]es, [n]o, [A]ll, [N]one, [r]ename:  NULL
-(EOF or read error, treating as "[N]one" ...)
-/home/runner/work/_temp/cec4b3e3-361b-45e5-882e-ad60103d8a5f.sh: line 7: ./jadx-1.5.7/bin/jadx: No such file or directory
+/home/runner/work/_temp/5bb5c78d-3e8c-436b-9964-236a52d6bf28.sh: line 7: ./jadx-1.5.7/bin/jadx: No such file or directory
 === decompiled launch classes ===
 find: ‘nostalgia-dex-classes’: No such file or directory
 find: ‘nostalgia-dex-classes’: No such file or directory
