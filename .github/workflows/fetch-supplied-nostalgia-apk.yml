@@ -1,20 +1,21 @@
-name: Inspect Nostalgia native launch contract
+name: Fetch supplied Nostalgia APK
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  inspect:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+  inspect_emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
         with:
           ref: arena/c63d6d4f-volt-plus
-      - name: Download and inspect the pinned APK
+          persist-credentials: false
+      - name: Download and verify the supplied APK
         env:
           APK_URL: https://github.com/JunXmas/nos-releases/releases/download/android-v1.0.5/nostalgia-android-1.0.5.apk
           EXPECTED_SHA256: bd37c5d7eaa020813d029bc4c04726e074ac88940bc93a9d98b64e616c33eb76
@@ -22,24 +23,65 @@ jobs:
           set -euo pipefail
           curl --fail --location --retry 3 --output nostalgia-android-1.0.5.apk "$APK_URL"
           printf '%s  %s\n' "$EXPECTED_SHA256" nostalgia-android-1.0.5.apk | sha256sum --check -
-          rm -rf nostalgia-native-inspect
-          mkdir nostalgia-native-inspect
-          cd nostalgia-native-inspect
-          unzip -q ../nostalgia-android-1.0.5.apk lib/arm64-v8a/libhorizon_android.so classes.dex
-          {
-            echo '=== ELF ==='
-            file lib/arm64-v8a/libhorizon_android.so
-            readelf -h lib/arm64-v8a/libhorizon_android.so | head -30
-            echo '=== exported entry points ==='
-            nm -D --defined-only lib/arm64-v8a/libhorizon_android.so | grep -E 'ANativeActivity|android_main|horizon_on_create|Java_' || true
-            echo '=== focused native strings ==='
-            strings -a lib/arm64-v8a/libhorizon_android.so | grep -E 'android-launch|launcher-play|launcher-open|sunrise-args|game-dir|game_dir|resources|open_directly|1[.]8[.]9|1[.]21[.]11|26[.]3|session-file|quickPlay|--name|--world|--server|HORIZON_|Nostalgia|nostalgia' | sort -u | head -5000 || true
-            echo '=== focused dex strings ==='
-            strings -a classes.dex | grep -E 'android-launch|launcher-play|launcher-open|sunrise-args|game-dir|game_dir|resources|open_directly|1[.]8[.]9|1[.]21[.]11|26[.]3|session-file|quickPlay|--name|--world|--server|HORIZON_|Nostalgia|nostalgia' | sort -u | head -5000 || true
-          } > ../nostalgia-native-contract.txt
-          cd ..
-          git config user.name 'arena-ai-coding-agent[bot]'
-          git config user.email '298482267+arena-ai-coding-agent[bot]@users.noreply.github.com'
-          git add nostalgia-native-contract.txt
-          git commit -m 'ci: inspect Nostalgia native launch contract'
-          git push origin HEAD:arena/c63d6d4f-volt-plus
+      - name: Check emulator acceleration
+        id: accel
+        run: |
+          if [ -e /dev/kvm ]; then
+            sudo chmod a+rw /dev/kvm
+            echo 'option=-accel on' >> "$GITHUB_OUTPUT"
+          else
+            echo 'option=-accel off' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Launch supplied Nostalgia and inspect its Android state
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim ${{ steps.accel.outputs.option }}
+          disable-animations: true
+          script: |
+            set +e
+            {
+              echo '=== devices ==='
+              adb devices -l
+              echo '=== root ==='
+              adb root
+              sleep 12
+              adb wait-for-device
+              adb shell id
+              echo '=== install ==='
+              adb install -r nostalgia-android-1.0.5.apk
+              adb shell pm path org.nostalgiamc.nosturbo
+              echo '=== launch ==='
+              adb shell monkey -p org.nostalgiamc.nosturbo -c android.intent.category.LAUNCHER 1
+              sleep 45
+              echo '=== activity ==='
+              adb shell dumpsys activity activities
+              echo '=== processes ==='
+              adb shell ps -A | grep -E 'nostalgia|horizon|PID'
+              echo '=== logcat ==='
+              adb logcat -d -v threadtime | tail -800
+              echo '=== app data ==='
+              adb shell ls -la /data/data/org.nostalgiamc.nosturbo
+              adb shell ls -la /data/user/0/org.nostalgiamc.nosturbo
+              adb shell find /data/user/0/org.nostalgiamc.nosturbo/files -maxdepth 3
+              for f in android-launcher.json android-launcher.partial horizon-appearance.json horizon-touch.json horizon-graphics.txt current-session.json previous-session.json; do
+                echo "--- files/$f ---"
+                adb shell cat "/data/user/0/org.nostalgiamc.nosturbo/files/$f"
+              done
+              echo '=== screenshot ==='
+              adb shell screencap -p /sdcard/nostalgia-emulator.png
+              adb pull /sdcard/nostalgia-emulator.png
+            } > nostalgia-emulator-report.txt 2>&1
+            exit 0
+      - name: Upload emulator diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nostalgia-emulator-diagnostics
+          path: |
+            nostalgia-emulator-report.txt
+            nostalgia-emulator.png
+          if-no-files-found: warn
+          retention-days: 7
