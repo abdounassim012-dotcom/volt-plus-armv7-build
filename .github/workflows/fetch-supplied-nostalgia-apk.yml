@@ -4,8 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 jobs:
   fetch:
@@ -13,10 +12,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out the current branch
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
         with:
           ref: arena/c63d6d4f-volt-plus
-          persist-credentials: true
+          persist-credentials: false
       - name: Install Android metadata tools
         run: |
           sudo apt-get update -qq
@@ -31,6 +30,7 @@ jobs:
           test "$(stat -c %s nostalgia-android-1.0.5.apk)" = 42637930
           file nostalgia-android-1.0.5.apk
           unzip -t nostalgia-android-1.0.5.apk >/dev/null
+          aapt dump badging nostalgia-android-1.0.5.apk
       - name: Upload the verified APK for packaging
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -38,68 +38,3 @@ jobs:
           path: nostalgia-android-1.0.5.apk
           if-no-files-found: error
           retention-days: 7
-      - name: Inspect the verified APK
-        run: |
-          {
-            echo '=== identity ==='
-            sha256sum nostalgia-android-1.0.5.apk
-            stat -c 'size=%s bytes' nostalgia-android-1.0.5.apk
-            echo '=== aapt badging ==='
-            aapt dump badging nostalgia-android-1.0.5.apk
-            echo '=== manifest ==='
-            aapt dump xmltree nostalgia-android-1.0.5.apk AndroidManifest.xml
-            echo '=== entries ==='
-            unzip -Z1 nostalgia-android-1.0.5.apk
-          } > nostalgia-inspection.txt
-          rm -rf nostalgia-apk-inspect
-          mkdir nostalgia-apk-inspect
-          cd nostalgia-apk-inspect
-          unzip -q ../nostalgia-android-1.0.5.apk
-          {
-            echo '=== native exported symbols ==='
-            nm -D --defined-only lib/arm64-v8a/libhorizon_android.so 2>/dev/null | head -120 || true
-            echo '=== native version and launch strings ==='
-            strings -a lib/arm64-v8a/libhorizon_android.so | grep -Ei '1[.]8[.]9|1[.]0[.]5|26[.]3|minecraft|horizon|sunrise|starling|nostalgia|open_directly|launcher-play|launcher-open|android-launcher|game-dir|resources' | sort -u | head -1200 || true
-            echo '=== dex launch strings ==='
-            strings -a classes.dex | grep -Ei 'horizon|nostalgia|launcher|direct|game|open_directly|android-launcher|activity|horizon_on_create' | sort -u | head -800 || true
-            echo '=== engine data entries ==='
-            unzip -l assets/engine-data.zip
-            echo '=== engine data text files ==='
-            for f in research-lock.json horizon-resources.json asset-index.json android-launcher.json options.txt; do
-              echo "--- $f ---"
-              unzip -p assets/engine-data.zip "$f" 2>/dev/null | head -c 20000 || true
-              echo
-            done
-          } >> ../nostalgia-inspection.txt
-          cd ..
-          cat nostalgia-inspection.txt
-      - name: Decompile the APK launch classes for inspection
-        run: |
-          set +e
-          {
-            curl --fail --location --retry 3 --output jadx.zip https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip
-            printf '%s  %s\n' '1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3' jadx.zip | sha256sum --check -
-            rm -rf nostalgia-jadx nostalgia-dex-classes
-            mkdir nostalgia-jadx
-            unzip -q -o jadx.zip -d nostalgia-jadx
-            JADX=$(find nostalgia-jadx -type f -name jadx | head -1)
-            echo "jadx_executable=$JADX"
-            "$JADX" -d nostalgia-dex-classes nostalgia-apk-inspect/classes.dex
-            echo '=== decompiled launch classes ==='
-            find nostalgia-dex-classes -type f -name '*.java' -print
-            for f in $(find nostalgia-dex-classes -type f \( -name 'HorizonActivity.java' -o -name 'NativeMods.java' -o -name 'HorizonDocumentsProvider.java' \)); do
-              echo "--- $f ---"
-              cat "$f"
-            done
-          } > nostalgia-dex-inspection.txt 2>&1
-          status=$?
-          set -e
-          echo "jadx_status=$status" >> nostalgia-dex-inspection.txt
-          cat nostalgia-dex-inspection.txt
-      - name: Record the inspection reports on the current branch
-        run: |
-          git config user.name 'arena-ai-coding-agent[bot]'
-          git config user.email '298482267+arena-ai-coding-agent[bot]@users.noreply.github.com'
-          git add nostalgia-inspection.txt nostalgia-dex-inspection.txt
-          git commit -m 'ci: record supplied Nostalgia APK inspection'
-          git push origin HEAD:arena/c63d6d4f-volt-plus
