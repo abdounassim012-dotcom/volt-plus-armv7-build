@@ -71,9 +71,12 @@ jobs:
           {
             curl --fail --location --retry 3 --output jadx.zip https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip
             printf '%s  %s\n' '1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3' jadx.zip | sha256sum --check -
-            unzip -q -o jadx.zip
-            rm -rf nostalgia-dex-classes
-            ./jadx-1.5.7/bin/jadx -d nostalgia-dex-classes nostalgia-apk-inspect/classes.dex
+            rm -rf nostalgia-jadx nostalgia-dex-classes
+            mkdir nostalgia-jadx
+            unzip -q -o jadx.zip -d nostalgia-jadx
+            JADX=$(find nostalgia-jadx -type f -name jadx | head -1)
+            echo "jadx_executable=$JADX"
+            "$JADX" -d nostalgia-dex-classes nostalgia-apk-inspect/classes.dex
             echo '=== decompiled launch classes ==='
             find nostalgia-dex-classes -type f -name '*.java' -print
             for f in $(find nostalgia-dex-classes -type f \( -name 'HorizonActivity.java' -o -name 'NativeMods.java' -o -name 'HorizonDocumentsProvider.java' \)); do
