@@ -109,6 +109,20 @@ jobs:
               aarch64-linux-gnu-objdump -d --start-address=${range%%:*} --stop-address=${range##*:} nostalgia-apk-inspect/lib/arm64-v8a/libhorizon_android.so
             done
           } > nostalgia-native-focused-trace.txt 2>&1
+          python3 - <<'PY' >> nostalgia-native-focused-trace.txt 2>&1
+from pathlib import Path
+b = Path('nostalgia-apk-inspect/lib/arm64-v8a/libhorizon_android.so').read_bytes()
+for needle in [b'Update check failed: ', b'Checking for updates...', b'JunXmas/nos-releases', b'NOS_EDITION', b'installApk', b'New release with improvements and fixes.']:
+    positions = []
+    at = 0
+    while True:
+        at = b.find(needle, at)
+        if at < 0: break
+        positions.append(hex(at)); at += 1
+    print(needle.decode(), positions)
+PY
+          echo '=== update-check callers ==='
+          aarch64-linux-gnu-objdump -d nostalgia-apk-inspect/lib/arm64-v8a/libhorizon_android.so | grep -B 12 -A 12 '1a11538' || true
       - name: Record the focused native trace
         run: |
           git config user.name 'arena-ai-coding-agent[bot]'
