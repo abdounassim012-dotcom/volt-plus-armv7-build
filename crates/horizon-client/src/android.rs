@@ -82,7 +82,9 @@ pub unsafe fn on_create(activity: *mut c_void, saved: *mut c_void, saved_size: u
                 let f: unsafe extern "C" fn(*mut c_void, *mut c_void, usize) =
                     unsafe { std::mem::transmute(entry) };
                 unsafe { call_with_home(f, activity, saved, saved_size, &request.game_home) };
-                horizon_client::nostalgia_apk::clear_request(&app_home);
+                // NativeActivity may return from onCreate while its game thread
+                // is still running. Java onDestroy consumes the request then;
+                // clearing here would make recreation fall back to Volt.
                 return;
             }
         }

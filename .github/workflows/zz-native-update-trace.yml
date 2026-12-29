@@ -26,7 +26,7 @@ jobs:
             nm -D --defined-only native/lib/arm64-v8a/libhorizon_android.so | grep -E 'ANativeActivity|android_main|horizon_on_create|Java_dev_horizon_android_HorizonActivity' || true
             echo '=== exact string offsets ==='
             strings -a -t x native/lib/arm64-v8a/libhorizon_android.so | grep -E 'Update check failed|Checking for updates|JunXmas/nos-releases|horizon-update.apk|UpdateChecker|NOS_EDITION|HORIZON_HOME' || true
-            for range in 0x165240c:0x1653570 0x1a0e078:0x1a0e300 0x1a10500:0x1a11538 0x1a11538:0x1a11800 0x2241800:0x2241a00 0x21f9834:0x21f9a80; do
+            for range in 0x165240c:0x1653570 0x1653570:0x1653700 0x165270c:0x1652800 0x1a0e078:0x1a0e300 0x1a10500:0x1a11538 0x1a11538:0x1a12200 0x2241800:0x2241a00 0x21f9834:0x21f9a80; do
               echo "=== $range ==="
               aarch64-linux-gnu-objdump -d --start-address=${range%%:*} --stop-address=${range##*:} native/lib/arm64-v8a/libhorizon_android.so
             done

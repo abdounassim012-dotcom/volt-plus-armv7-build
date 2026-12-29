@@ -270,7 +270,7 @@ public final class HorizonActivity extends android.app.NativeActivity {
     }
 
     /** The supplied runtime's updater callback is deliberately disabled in Volt. */
-    public void installApk(android.content.Context context, String path) {
+    public static void installApk(android.content.Context context, String path) {
         android.util.Log.w(
                 "HorizonActivity", "Nostalgia APK updates are disabled by Volt Plus");
     }
@@ -286,28 +286,43 @@ public final class HorizonActivity extends android.app.NativeActivity {
                 java.io.File isolated = new java.io.File(
                         getFilesDir(), "nostalgia-1.8.9");
                 android.system.Os.setenv("HORIZON_HOME", isolated.getPath(), true);
+                android.system.Os.setenv("NOS_EDITION", "1.8.9", true);
             } catch (Throwable ignored) {
                 // The Rust request validation still supplies the native data path.
             }
         }
-        // A requested embedded runtime takes precedence over native mods. The
-        // Rust wrapper loads and validates the supplied library after this
-        // Volt wrapper has been loaded by NativeActivity.
-        if (!nostalgiaLaunchRequested) {
-            java.io.File build = NativeMods.chosen(this, versionName());
-            if (build != null) {
-                try {
-                    android.system.Os.setenv("HORIZON_GAME_LIBRARY", build.getPath(), true);
-                    System.load(build.getPath());
-                    nativeLibrary = build;
-                    return;
-                } catch (Throwable e) {
-                    NativeMods.setAside(
-                            this,
-                            "The native-mod build could not be loaded ("
-                                    + e.getClass().getSimpleName()
-                                    + "); starting without native mods.");
-                }
+        if (nostalgiaLaunchRequested) {
+            java.io.File build = NostalgiaLaunch.library(this);
+            if (build == null) {
+                throw new IllegalStateException(
+                        "The pinned Nostalgia runtime is missing or failed its SHA-256 check");
+            }
+            try {
+                // Load the supplied library first so JNI callbacks bind to it.
+                // NativeActivity still loads Volt's entry library; its Rust
+                // on_create hands ANativeActivity_onCreate to this build.
+                android.system.Os.unsetenv("HORIZON_GAME_LIBRARY");
+                System.load(build.getPath());
+                nativeLibrary = build;
+                return;
+            } catch (Throwable e) {
+                NostalgiaLaunch.clear(this);
+                throw new IllegalStateException("Could not load the pinned Nostalgia runtime", e);
+            }
+        }
+        java.io.File build = NativeMods.chosen(this, versionName());
+        if (build != null) {
+            try {
+                android.system.Os.setenv("HORIZON_GAME_LIBRARY", build.getPath(), true);
+                System.load(build.getPath());
+                nativeLibrary = build;
+                return;
+            } catch (Throwable e) {
+                NativeMods.setAside(
+                        this,
+                        "The native-mod build could not be loaded ("
+                                + e.getClass().getSimpleName()
+                                + "); starting without native mods.");
             }
         }
         try {
