@@ -56,9 +56,27 @@ jobs:
               echo "--- files/$f ---"
               adb shell cat "/data/user/0/org.nostalgiamc.nosturbo/files/$f"
             done
-            echo '=== screenshot ==='
+            echo '=== switch edition to 1.8.9 ==='
+            adb shell sed -i 's/\"edition\": \"26.3\"/\"edition\": \"1.8.9\"/' /data/user/0/org.nostalgiamc.nosturbo/files/android-launcher.json
+            adb shell cat /data/user/0/org.nostalgiamc.nosturbo/files/android-launcher.json
+            adb logcat -c
+            adb shell am force-stop org.nostalgiamc.nosturbo
+            adb shell monkey -p org.nostalgiamc.nosturbo -c android.intent.category.LAUNCHER 1
+            sleep 90
+            echo '=== switched activity ==='
+            adb shell dumpsys activity activities | grep -E 'nostalgia|GameActivity|launchFailed|state=RESUMED'
+            echo '=== switched logcat ==='
+            adb logcat -d -v threadtime | grep -E 'nostalgia|horizon|AndroidRuntime|ERROR|Error|panic|Launching|Downloading|Ready|failed|Failed' | tail -500
+            echo '=== switched app data ==='
+            adb shell find /data/user/0/org.nostalgiamc.nosturbo/files -maxdepth 2
+            adb shell cat /data/user/0/org.nostalgiamc.nosturbo/files/android-launcher.json
+            echo '=== diagnostic log ==='
+            adb shell cat /data/user/0/org.nostalgiamc.nosturbo/files/performance/diagnostic.log
+            echo '=== screenshots ==='
             adb shell screencap -p /sdcard/nostalgia-emulator.png
             adb pull /sdcard/nostalgia-emulator.png
+            adb shell screencap -p /sdcard/nostalgia-emulator-189.png
+            adb pull /sdcard/nostalgia-emulator-189.png
           } > nostalgia-emulator-report.txt 2>&1
           exit 0
           SH
@@ -89,6 +107,7 @@ jobs:
           path: |
             nostalgia-emulator-report.txt
             nostalgia-emulator.png
+            nostalgia-emulator-189.png
           if-no-files-found: warn
           retention-days: 7
       - name: Record fresh-emulator diagnostics for inspection
@@ -99,5 +118,6 @@ jobs:
           git config user.email '298482267+arena-ai-coding-agent[bot]@users.noreply.github.com'
           git add -f nostalgia-emulator-report.txt
           if [ -f nostalgia-emulator.png ]; then git add -f nostalgia-emulator.png; fi
-          git commit -m 'ci: record temporary Nostalgia emulator diagnostics'
+          if [ -f nostalgia-emulator-189.png ]; then git add -f nostalgia-emulator-189.png; fi
+          git commit -m 'ci: record temporary Nostalgia edition-switch diagnostics'
           git push origin HEAD:arena/c63d6d4f-volt-plus
