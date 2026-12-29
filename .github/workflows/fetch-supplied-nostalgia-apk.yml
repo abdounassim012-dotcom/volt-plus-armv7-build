@@ -23,6 +23,46 @@ jobs:
           set -euo pipefail
           curl --fail --location --retry 3 --output nostalgia-android-1.0.5.apk "$APK_URL"
           printf '%s  %s\n' "$EXPECTED_SHA256" nostalgia-android-1.0.5.apk | sha256sum --check -
+      - name: Write the emulator diagnostic script
+        run: |
+          cat > nostalgia-emulator-script.sh <<'SH'
+          #!/bin/sh
+          set +e
+          {
+            echo '=== devices ==='
+            adb devices -l
+            echo '=== root ==='
+            adb root
+            sleep 12
+            adb wait-for-device
+            adb shell id
+            echo '=== install ==='
+            adb install -r nostalgia-android-1.0.5.apk
+            adb shell pm path org.nostalgiamc.nosturbo
+            echo '=== launch ==='
+            adb shell monkey -p org.nostalgiamc.nosturbo -c android.intent.category.LAUNCHER 1
+            sleep 45
+            echo '=== activity ==='
+            adb shell dumpsys activity activities
+            echo '=== processes ==='
+            adb shell ps -A | grep -E 'nostalgia|horizon|PID'
+            echo '=== logcat ==='
+            adb logcat -d -v threadtime | tail -800
+            echo '=== app data ==='
+            adb shell ls -la /data/data/org.nostalgiamc.nosturbo
+            adb shell ls -la /data/user/0/org.nostalgiamc.nosturbo
+            adb shell find /data/user/0/org.nostalgiamc.nosturbo/files -maxdepth 3
+            for f in android-launcher.json android-launcher.partial horizon-appearance.json horizon-touch.json horizon-graphics.txt current-session.json previous-session.json; do
+              echo "--- files/$f ---"
+              adb shell cat "/data/user/0/org.nostalgiamc.nosturbo/files/$f"
+            done
+            echo '=== screenshot ==='
+            adb shell screencap -p /sdcard/nostalgia-emulator.png
+            adb pull /sdcard/nostalgia-emulator.png
+          } > nostalgia-emulator-report.txt 2>&1
+          exit 0
+          SH
+          chmod +x nostalgia-emulator-script.sh
       - name: Check emulator acceleration
         id: accel
         run: |
@@ -40,41 +80,7 @@ jobs:
           target: google_apis
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim ${{ steps.accel.outputs.option }}
           disable-animations: true
-          script: |
-            set +e
-            {
-              echo '=== devices ==='
-              adb devices -l
-              echo '=== root ==='
-              adb root
-              sleep 12
-              adb wait-for-device
-              adb shell id
-              echo '=== install ==='
-              adb install -r nostalgia-android-1.0.5.apk
-              adb shell pm path org.nostalgiamc.nosturbo
-              echo '=== launch ==='
-              adb shell monkey -p org.nostalgiamc.nosturbo -c android.intent.category.LAUNCHER 1
-              sleep 45
-              echo '=== activity ==='
-              adb shell dumpsys activity activities
-              echo '=== processes ==='
-              adb shell ps -A | grep -E 'nostalgia|horizon|PID'
-              echo '=== logcat ==='
-              adb logcat -d -v threadtime | tail -800
-              echo '=== app data ==='
-              adb shell ls -la /data/data/org.nostalgiamc.nosturbo
-              adb shell ls -la /data/user/0/org.nostalgiamc.nosturbo
-              adb shell find /data/user/0/org.nostalgiamc.nosturbo/files -maxdepth 3
-              for f in android-launcher.json android-launcher.partial horizon-appearance.json horizon-touch.json horizon-graphics.txt current-session.json previous-session.json; do
-                echo "--- files/$f ---"
-                adb shell cat "/data/user/0/org.nostalgiamc.nosturbo/files/$f"
-              done
-              echo '=== screenshot ==='
-              adb shell screencap -p /sdcard/nostalgia-emulator.png
-              adb pull /sdcard/nostalgia-emulator.png
-            } > nostalgia-emulator-report.txt 2>&1
-            exit 0
+          script: bash nostalgia-emulator-script.sh
       - name: Upload emulator diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
