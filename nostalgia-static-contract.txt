@@ -1,3 +1,4 @@
+supplied library sha256 1195edd290511404f29903e488433bc8b8e3b1b6667bc2488bd912fe6682235f
 === exact string locations ===
 HORIZON_HOME [(5076450, 5076450), (8217627, 8217627), (9602151, 9602151)]
   0x4d75e2 0x4d75e2 b"e working directory)\n  --home DIR              Logs and crash reports (default $HORIZON_HOME, else the platform data folder)\n  --player-dir DIR        This player's own files when several play in one game folder:"
@@ -51,6 +52,223 @@ b"\x05\x00\x00\x00\x05\x00\x00\x00\x05\x00\x00\x00\x05\x00\x00\x00\x05\x00\x00\x
 b'ater.\x00\x07assets/\xc0\x08/models/\xc0\x05.json\x00/build/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/sync/once/futex.rs\x00%Cannot initialize local diagnostics: \xc0\x009https://raw.githubusercontent.com/Mojang/bedrock-samples/\xc0\x01/\xc0\x00\x15Failed to read JSON: \xc0\x00crates/horizon-client-lib/../horizon-client/src/official_install.rs\x00\x0cshader pack \xc0\x15: shaders.properties:\xc0\x02: \xc0\x00crates/horizon-android/../horizon-client/src/game/dispense_fixture.rs\x00crates/horizon-android/../horizon-client/src/game/key_focus.rs\x00\x14Folder tree picker: \xc0\x00\xc0\x01.\xc0\x00\xc0$ results \xe2\x80\x94 tap Install to download\x00\x0cRenamed to \'\xc0\x02\'.\x00\xc0!: block NBT is not supported here\x00crates/horizon-android/../horizon-client/src/game/machines/native_fluids.rs\x00crates/horizon-android/../horizon-client/src/nos/lyrics/lines.rs\x00\x05slot-\xc0\x00crates/horizon-world/src/dynamic_support.rs\x00crates/horizon-client-render/src/spans.rs\x00.Horizon renderer: rebuilt on the same device (\xc0, shader modules, layouts and pipelines kept)\x00\xc0\n surface: \xc0\x00crates/horizon-world/src/worldgen/block_blob.rs\x00!Could not reach GitHub Releases: \xc0\x00\xc0\x0c/offset.json\x00crates/horizon-android/../horizon-client/src/game/debug_stick.rs\x00\x05slot_\xc0\t_occupied\x00crates/horizon-android/../horizon-client/src/game/pvp.rs\x00\x06Post: \xc0\x00crates/horizon-android/../horizon-client/src/game/subtitle_hud.rs\x00crates/horizon-android/../horizon-client/src/game/entity_sounds.rs\x00\xc0\xc0s Native mods run with the game\'s full access. To add one, open its .hmod with Horizon and press Compile on its row.\x00\x1ccommand harness: unknown op \xc0\x00crates/horizon-android/../horizon-client/src/game/mace.rs\x00\xc0\x08-replay-\xc0\x00\x15unknown mouse button \xc0\x00\x05tags/\xc0\x01:\xc0\x01/\xc0\x00\x0ehorizon/killfx\xc0\x00\x10unknown request \xc0\x00\x04the \xc08 screen is open; close it first (close, or click-button)\x00\xc0\x07.player\x00crates/horizon-android/../horizon-client/src/game/split.rs\x00$Horizon: skipped undecodable packet \xc0\x00\x17Horizon: disconnected: \xc0\x00\x01 \xc0\x00/Horizon: cannot start particle-culling worker: \xc0\x00\x0bFlaky test \xc0\x12 failed, attempt: \xc0\x01/\xc0\x00\x0e[chat-filter] \xc0\x02: \xc0\x00\x0cShader pack \xc0\t reloaded\x00\rdebug/client-\xc0\x05.json\x00)Nostalgia: making the renderer again for \xc0\x06 (was \xc0\x01)\x006Horizon: cannot start world-occlusion-culling worker: \xc0\x00GUnknown registry key in ResourceKey[minecraft:root / minecraft:block]: \xc0\x00\x1bhorizon-port-pack: Ported \'\xc0\x03\' (\xc0\x18 mods carried over from \xc0\x08 files)!\x00\xc0\x14 is already playing.\x00\x07Window \xc0\x00\x10Your cosmetics (\xc0\x01)\x00\x08Blocks: \xc0\x00\xc0\n downloads\x00\xc0\x04 \xe2\x80\xba\x00\x07Accent \xc0\x12  \xe2\x80\xa2  Background \xc0\x00\x17Finish signing in with \xc0  in the browser, then come back.\x00!Horizon: splitscreen: no monitor \xc0\x00-ZipWriter::drop: failed to finalize archive: \xc0\x00;A cape is 64\xc3\x9732 (or the older 22\xc3\x9717) pixels; this one is \xc0\x02\xc3\x97\xc0\x01.\x00\xc0\x02 (\xc0\x01 \xc0\x01)\x00\x1aNo AC table for component \xc0\x00\x11The image format \xc0\x11 is not supported\x00\x16Format error encoding \xc0\x00crates/horizon-client-lib/../horizon-client/src/mobs/render.rs\x00\x1bInvalid selectedItemIndex: \xc0\x00\x18Received expired chat: \'\xc03\'. Is the client/server system time unsynchronized?\x00crates/horizon-client-lib/../horizon-client/src/mobs/path.rs\x00crates/horizon-client-lib/../horizon-client/src/lan/commands.rs\x00\t{"text":"\xc0\x02"}\x00\x0e{"translate":"\xc0\x0b","with":["\xc0\x03"]}\x00crates/horizon-client-lib/../horizon-client/src/menu/bundle.rs\x00\x19Horizon: structure start \xc0\' not saved: one of its pieces cannot be\x00crates/horizon-client-lib/../horizon-client/src/banner.rs\x00\xc0\x08_bristle\x00\x08Active: \xc0\x00\xc0\x14 \xe2\x80\x94 Control Presets\x00\x08invites/\xc0\x00\xc0\x14 Editor \xe2\x80\x94 Preset: \xc0\x00\x1dCannot send custom component \xc0\r to this peer\x00\xc0\x11 is not key=value\x00\x08unknown \xc0\x01 \xc0\x00\x1fFailed to remove existing file \xc0\x02: \xc0\x00\xc0\x0c: no sources\x00\x0fitem.minecraft.\xc0\x00\rSound cache: \xc0\n buffers, \xc0\x04 MiB\x00\x02| \xc0\x03 | \xc0\x03 | \xc0\x03 | \xc0\x03 | \xc0\x03 | \xc0\x03 | \xc0\x03 |\n\x00crates/horizon-port-pack/src/worldgen.rs\x00\tupgraded \xc0\x01 \xc0\x00\x10mods/curseforge-\xc0\x01-\xc0\x00\xc0\x0f/resourcepacks/\x00\x06block \xc0\x02: \xc0\x00\xc0\x07: data/\xc0\\/horizon/ holds block/, item/, mob_effect/, creative_tab/, entity_type/ and menu/*.json only\x00\x0bmod index: \xc0\x00\x1aexpected parameter named `\xc0\n`, found `\xc0\x01`\x00\texpected \xc0\x10, found resource\x00\x12illegal opcode: 0x\xc0\x00#type mismatch: expected subtype of \xc0\x08, found \xc0\x00\x08export `\xc0\x14` for core instance \xc0\x12 is not a function\x00\x01`\xc0!` immediate must be zero or one: \xc0\x00Bexpected to lower component `u32` type to core `i32` type, found `\xc0\x01`\x00:value type mismatch for com'
 === bytes 54b000..54ba00 ===
 b"_from_bonemealminecraft:wall_coralsminecraft:underwater_bonemealsminecraft:nylium_bonemealminecraft:warped_nyliumminecraft:crimson_nyliumminecraft:hanging_rootsminecraft:mangrove_propaguleminecraft:tall_dry_grassminecraft:tall_grassminecraft:large_fernminecraft:torchflowerminecraft:big_dripleaf_stemminecraft:grass_bonemealminecraft:eatminecraft:harvest/cave_vineminecraft:block.cave_vines.pick_berriesminecraft:harvest/sweet_berry_bushminecraft:block.sweet_berry_bush.pick_berriesminecraft:block.composter.emptyhybridhit_colorkey.keyboard.unknowndifficulty.lock.titledifficulty.lock.questionDiamondTap the blocks beside the way in to digdecimaldegreeshide_own_particles\x00\x00\x00\x08C\x00\x00\x00\x00\x00\x00\x08C\x00\x00\x00\x00\x00\x00\x08C\x00\x00\x00\x00\x00\x00\x08C\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xa1C\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x10B\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00mousespaceProfile Roottxt(Empty text file)Binary file (text preview is enabled for .txt, .toml, and .json files).Refusing to inspect symbolic link.performanceFolderTarget path is not a valid directory.worldsconfigurationReturn to the launcher before accessing worlds or configurationsavesWorldshorizon-modsresourcepacksshaderpacksscreenshotsReportshorizon-native-modsHold Z to zoom; configurable in Options > ModsMinimapA configurable map in the screen cornerrecipesRecipesItem recipes and uses beside the inventorysmartf3SmartF3Configurable modules for the F3 debug screenenabled_horizon_moddescriptionbundled_horizon_modInvalid folder name.export-stagingRefusing a redirected export staging directory.Only directories can be exported as a folder zip.Refusing to copy symbolic link.Symbolic links are not permitted in Horizon directories.Access to internal engine storage (.local) is restricted.Path traversal outside profile directory is forbidden.World DataText Config (.txt)TOML Config (.toml)Telemetry Log (.jsonl)JSON Config (.json)Archive / Pack (.zip)Horizon Shader (.hshader)Java Mod (.jar)Horizon Mod (.hmod)Built-in Mod (.mod.json)This name is reserved by the Horizon launcher.Name cannot contain slashes or special path characters.Name is too long.Hidden or system names starting with '.' are not allowed.Path traversal ('..') is not allowed.Name cannot be empty.\xc3 \x00\x00i\x04\x00\x01-\xc3 \x00\x00i\x02\x00\x01-\xc3 \x00\x00i\x02\x00\x01 \xc3 \x00\x00i\x02\x00\x01:\xc3 \x00\x00i\x02\x00\x04 UTC\x00Too many duplicate filenames in destination folder.Directory contains a symbolic link.Refusing to operate on symbolic links.android-launcher.jsonandroid-launcher.partialImported Worldtext/plainimage/pngapplication/zipapplication/x-ndjsonapplication/octet-streamvnd.android.document/directorydocument_id_display_namemime_typelast_modifiedNostalgiamkdirpacksshadersreportsmime_typeswInv"
+=== targeted string cross references ===
+xref ['0x522e7e'] ['NOS_EDITION'] at 0x165270c
+  0x16526cc bl #0x170390c
+  0x16526d0 mov x21, x0
+  0x16526d4 mov x22, x1
+  0x16526d8 mov w25, #1
+  0x16526dc add x0, sp, #0x10, lsl #12
+  0x16526e0 add x0, x0, #0x2f0
+  0x16526e4 bl #0x231df48
+  0x16526e8 cmp x22, #4
+  0x16526ec b.ne #0x1652704
+  0x16526f0 ldr w8, [x21]
+  0x16526f4 mov w9, #0x3632
+  0x16526f8 movk w9, #0x332e, lsl #16
+  0x16526fc cmp w8, w9
+  0x1652700 b.eq #0x1652720
+  0x1652704 mov w25, #1
+  0x1652708 adrp x0, #0x522000
+  0x165270c add x0, x0, #0xe7e
+xref ['0x529ee2'] ['android-launcher.json'] at 0x16fbcc0
+  0x16fbc80 mov w2, #1
+  0x16fbc84 bl #0x25ab21c
+  0x16fbc88 mov x0, x21
+  0x16fbc8c bl #0x484b640
+  0x16fbc90 bl #0x483e858
+  0x16fbc94 stp x29, x30, [sp, #-0x60]!
+  0x16fbc98 stp x28, x27, [sp, #0x10]
+  0x16fbc9c stp x26, x25, [sp, #0x20]
+  0x16fbca0 stp x24, x23, [sp, #0x30]
+  0x16fbca4 stp x22, x21, [sp, #0x40]
+  0x16fbca8 stp x20, x19, [sp, #0x50]
+  0x16fbcac mov x29, sp
+  0x16fbcb0 sub sp, sp, #0x450
+  0x16fbcb4 ldr xzr, [sp]
+  0x16fbcb8 mov x19, x8
+  0x16fbcbc adrp x2, #0x529000
+  0x16fbcc0 add x2, x2, #0xee2
+xref ['0x529ee2'] ['android-launcher.json'] at 0x16fd1f8
+  0x16fd1b8 ldp x20, x19, [sp, #0x130]
+  0x16fd1bc ldp x22, x21, [sp, #0x120]
+  0x16fd1c0 ldp x24, x23, [sp, #0x110]
+  0x16fd1c4 ldp x26, x25, [sp, #0x100]
+  0x16fd1c8 ldp x28, x27, [sp, #0xf0]
+  0x16fd1cc ldp x29, x30, [sp, #0xe0]
+  0x16fd1d0 add sp, sp, #0x140
+  0x16fd1d4 ret 
+  0x16fd1d8 ldur q0, [sp, #0x18]
+  0x16fd1dc ldr x8, [sp, #0x28]
+  0x16fd1e0 add x9, sp, #0x70
+  0x16fd1e4 add x21, x9, #8
+  0x16fd1e8 str q0, [sp, #0x70]
+  0x16fd1ec str x8, [sp, #0x80]
+  0x16fd1f0 ldp x0, x1, [sp, #8]
+  0x16fd1f4 adrp x2, #0x529000
+  0x16fd1f8 add x2, x2, #0xee2
+xref ['0x52c93e'] ['HORIZON_GAME_LIBRARY'] at 0x17376f0
+  0x17376b0 mov x19, x0
+  0x17376b4 mov x0, x22
+  0x17376b8 mov x1, x21
+  0x17376bc mov w2, #1
+  0x17376c0 bl #0x25ab21c
+  0x17376c4 mov x0, x19
+  0x17376c8 bl #0x484b640
+  0x17376cc sub sp, sp, #0x70
+  0x17376d0 stp x29, x30, [sp, #0x20]
+  0x17376d4 str x25, [sp, #0x30]
+  0x17376d8 stp x24, x23, [sp, #0x40]
+  0x17376dc stp x22, x21, [sp, #0x50]
+  0x17376e0 stp x20, x19, [sp, #0x60]
+  0x17376e4 add x29, sp, #0x20
+  0x17376e8 mov x21, x8
+  0x17376ec adrp x0, #0x52c000
+  0x17376f0 add x0, x0, #0x93e
+xref ['0x54b8fc'] ['android-launcher.json'] at 0x1a056e8
+  0x1a056a8 add x8, x8, x9
+  0x1a056ac mov w9, #0x20
+  0x1a056b0 ldrb w12, [x8], #1
+  0x1a056b4 sub w13, w12, #0x41
+  0x1a056b8 cmp w13, #0x1a
+  0x1a056bc csel w13, w9, wzr, lo
+  0x1a056c0 subs x10, x10, #1
+  0x1a056c4 orr w12, w13, w12
+  0x1a056c8 strb w12, [x11], #1
+  0x1a056cc b.ne #0x1a056b0
+  0x1a056d0 ldrb w8, [x20]
+  0x1a056d4 cmp w8, #0x2e
+  0x1a056d8 b.ne #0x1a056e4
+  0x1a056dc mov w21, #1
+  0x1a056e0 b #0x1a060c4
+  0x1a056e4 adrp x0, #0x54b000
+  0x1a056e8 add x0, x0, #0x8fc
+xref ['0x54b8fc'] ['android-launcher.json'] at 0x1a0b248
+  0x1a0b208 b #0x1a0b00c
+  0x1a0b20c mov x19, x0
+  0x1a0b210 cbz x20, #0x1a0b224
+  0x1a0b214 mov x0, x21
+  0x1a0b218 mov x1, x20
+  0x1a0b21c mov w2, #1
+  0x1a0b220 bl #0x25ab21c
+  0x1a0b224 mov x0, x19
+  0x1a0b228 bl #0x484b640
+  0x1a0b22c sub sp, sp, #0xd0
+  0x1a0b230 stp x29, x30, [sp, #0x90]
+  0x1a0b234 stp x24, x23, [sp, #0xa0]
+  0x1a0b238 stp x22, x21, [sp, #0xb0]
+  0x1a0b23c stp x20, x19, [sp, #0xc0]
+  0x1a0b240 add x29, sp, #0x90
+  0x1a0b244 adrp x2, #0x54b000
+  0x1a0b248 add x2, x2, #0x8fc
+xref ['0x54bb9a'] ['HORIZON_GAME_LIBRARY'] at 0x1a0e078
+  0x1a0e038 add sp, sp, #0x50
+  0x1a0e03c ret 
+  0x1a0e040 mov w0, #1
+  0x1a0e044 mov w1, #7
+  0x1a0e048 bl #0x4836548
+  0x1a0e04c sub sp, sp, #0x120
+  0x1a0e050 stp x29, x30, [sp, #0xc0]
+  0x1a0e054 str x28, [sp, #0xd0]
+  0x1a0e058 stp x26, x25, [sp, #0xe0]
+  0x1a0e05c stp x24, x23, [sp, #0xf0]
+  0x1a0e060 stp x22, x21, [sp, #0x100]
+  0x1a0e064 stp x20, x19, [sp, #0x110]
+  0x1a0e068 add x29, sp, #0xc0
+  0x1a0e06c mov x20, x1
+  0x1a0e070 mov x21, x0
+  0x1a0e074 adrp x0, #0x54b000
+  0x1a0e078 add x0, x0, #0xb9a
+xref ['0x54bc90'] ['horizon-update.apk'] at 0x1a10724
+  0x1a106e4 bl #0x484b640
+  0x1a106e8 bl #0x483e858
+  0x1a106ec sub sp, sp, #0x60
+  0x1a106f0 stp x29, x30, [sp, #0x20]
+  0x1a106f4 str x23, [sp, #0x30]
+  0x1a106f8 stp x22, x21, [sp, #0x40]
+  0x1a106fc stp x20, x19, [sp, #0x50]
+  0x1a10700 add x29, sp, #0x20
+  0x1a10704 mov x19, x8
+  0x1a10708 bl #0x4807710
+  0x1a1070c cbz x0, #0x1a10720
+  0x1a10710 add x8, sp, #8
+  0x1a10714 bl #0x483f3e4
+  0x1a10718 ldr w8, [sp, #8]
+  0x1a1071c tbz w8, #0, #0x1a10774
+  0x1a10720 adrp x21, #0x54b000
+  0x1a10724 add x21, x21, #0xc90
+xref ['0x54bc90'] ['horizon-update.apk'] at 0x1a10784
+  0x1a10744 mov x1, x21
+  0x1a10748 mov x2, x20
+  0x1a1074c mov x23, x0
+  0x1a10750 bl #0x484f6c0
+  0x1a10754 stp x20, x23, [x19]
+  0x1a10758 str x20, [x19, #0x10]
+  0x1a1075c ldp x20, x19, [sp, #0x50]
+  0x1a10760 ldr x23, [sp, #0x30]
+  0x1a10764 ldp x22, x21, [sp, #0x40]
+  0x1a10768 ldp x29, x30, [sp, #0x20]
+  0x1a1076c add sp, sp, #0x60
+  0x1a10770 ret 
+  0x1a10774 ldp x0, x1, [sp, #0x10]
+  0x1a10778 bl #0x23691ac
+  0x1a1077c mov w20, #0x12
+  0x1a10780 adrp x21, #0x54b000
+  0x1a10784 add x21, x21, #0xc90
+xref ['0x7c464a'] ['NOS_EDITION'] at 0x21f985c
+  0x21f981c add x0, sp, #8
+  0x21f9820 bl #0x2297588
+  0x21f9824 mov x0, x19
+  0x21f9828 bl #0x484b640
+  0x21f982c bl #0x483e858
+  0x21f9830 bl #0x483e858
+  0x21f9834 sub sp, sp, #0x50
+  0x21f9838 stp x29, x30, [sp, #0x20]
+  0x21f983c stp x22, x21, [sp, #0x30]
+  0x21f9840 stp x20, x19, [sp, #0x40]
+  0x21f9844 add x29, sp, #0x20
+  0x21f9848 ldr x8, [x0]
+  0x21f984c ldr x21, [x8]
+  0x21f9850 str xzr, [x8]
+  0x21f9854 cbz x21, #0x21f9938
+  0x21f9858 adrp x0, #0x7c4000
+  0x21f985c add x0, x0, #0x64a
+xref ['0x7c464a'] ['NOS_EDITION'] at 0x21f998c
+  0x21f994c mov x0, x20
+  0x21f9950 mov x1, x19
+  0x21f9954 mov w2, #1
+  0x21f9958 bl #0x25ab21c
+  0x21f995c mov x0, x21
+  0x21f9960 bl #0x484b640
+  0x21f9964 sub sp, sp, #0x50
+  0x21f9968 stp x29, x30, [sp, #0x20]
+  0x21f996c stp x22, x21, [sp, #0x30]
+  0x21f9970 stp x20, x19, [sp, #0x40]
+  0x21f9974 add x29, sp, #0x20
+  0x21f9978 ldr x8, [x0]
+  0x21f997c ldr x21, [x8]
+  0x21f9980 str xzr, [x8]
+  0x21f9984 cbz x21, #0x21f9a64
+  0x21f9988 adrp x0, #0x7c4000
+  0x21f998c add x0, x0, #0x64a
+xref ['0x7c96ac'] ['Checking for updates...'] at 0x2241998
+  0x2241958 str q1, [sp, #0x23c0]
+  0x224195c str q2, [sp, #0x23e0]
+  0x2241960 str q0, [sp, #0x23f0]
+  0x2241964 add x9, x20, #0x10, lsl #12
+  0x2241968 add x8, sp, #4, lsl #12
+  0x224196c add x8, x8, #0x620
+  0x2241970 add x0, x9, #0xd8
+  0x2241974 bl #0x21bc92c
+  0x2241978 add x0, sp, #2, lsl #12
+  0x224197c add x1, sp, #4, lsl #12
+  0x2241980 add x0, x0, #0x3c0
+  0x2241984 add x1, x1, #0x620
+  0x2241988 bl #0x1a11538
+  0x224198c b #0x2245358
+  0x2241990 add x0, sp, #2, lsl #12
+  0x2241994 adrp x1, #0x7c9000
+  0x2241998 add x1, x1, #0x6ac
 === dependencies ===
 
 Dynamic section at offset 0x49de878 contains 29 entries:
