@@ -1,0 +1,1413 @@
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0100 71.30M 100 71.30M   0      0 202.9M      0                              0100 71.30M 100 71.30M   0      0 202.9M      0                              0100 71.30M 100 71.30M   0      0 202.9M      0                              0
+jadx.zip: OK
+jadx_executable=nostalgia-jadx/bin/jadx
+INFO  - loading ...
+INFO  - processing ...
+INFO  - progress: 0 of 2 (0%)INFO  - progress: 1 of 2 (50%)                                                             INFO  - done
+=== decompiled launch classes ===
+nostalgia-dex-classes/sources/dev/horizon/android/HorizonActivity.java
+nostalgia-dex-classes/sources/dev/horizon/android/NativeMods.java
+nostalgia-dex-classes/sources/dev/horizon/android/HorizonDocumentsProvider.java
+nostalgia-dex-classes/sources/dev/horizon/android/R.java
+--- nostalgia-dex-classes/sources/dev/horizon/android/HorizonActivity.java ---
+package dev.horizon.android;
+
+import android.app.Activity;
+import android.app.GameManager;
+import android.app.GameState;
+import android.app.NativeActivity;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.ContentResolver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.content.res.Configuration;
+import android.database.Cursor;
+import android.hardware.display.DisplayManager;
+import android.hardware.input.InputManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
+import android.provider.DocumentsContract;
+import android.system.ErrnoException;
+import android.system.Os;
+import android.util.Log;
+import android.view.Display;
+import android.view.Surface;
+import android.view.SurfaceHolder;
+import android.view.Window;
+import android.view.WindowManager;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+
+/* JADX INFO: loaded from: /home/runner/work/volt-plus/volt-plus/nostalgia-apk-inspect/classes.dex */
+public final class HorizonActivity extends NativeActivity {
+    private static final String RELEASE_SIGNER = "b83e95a3ff2ff82509300f132506d61b1ca3572a61e80b8588f8be815f7b9b05";
+    private static final int REQUEST_MOD_PERMISSIONS = 3;
+    private static volatile boolean sCancelFolderCopy = false;
+    private static volatile String sCopyCurrentFile = "";
+    private static volatile int sCopyFilesDone;
+    private static volatile int sCopyFilesTotal;
+    private DisplayManager.DisplayListener displayListener;
+    private DisplayManager displayManager;
+    private boolean firstFrameShown;
+    private InputManager.InputDeviceListener inputDeviceListener;
+    private InputManager inputManager;
+    private boolean loaded;
+    private File nativeLibrary;
+    private SurfaceHolder surfaceHolder;
+    private volatile int preferredRefreshHz = 0;
+    private volatile float targetRefreshRate = 0.0f;
+
+    private native void nativeDisplayRotationChanged(int i);
+
+    private native void nativeDocumentResult(int i, int i2, String str);
+
+    private native void nativeInputDevicesChanged();
+
+    public static void cancelFolderCopy() {
+        sCancelFolderCopy = true;
+    }
+
+    public static String getFolderCopyProgress() {
+        return sCopyFilesDone + "|" + sCopyFilesTotal + "|" + (sCopyCurrentFile != null ? sCopyCurrentFile : "");
+    }
+
+    @Override // android.app.NativeActivity, android.app.Activity
+    protected void onCreate(Bundle bundle) {
+        loadGame();
+        super.onCreate(bundle);
+        Window window = getWindow();
+        if (window != null) {
+            window.addFlags(128);
+        }
+        applyPerformanceMode(true);
+        applyGameState(true);
+        registerPlatformListeners();
+        pushDisplayRotation();
+        notifyInputDevicesChanged();
+        applyHighRefreshRate(this, this.preferredRefreshHz);
+    }
+
+    private void loadGame() {
+        if (this.loaded) {
+            return;
+        }
+        this.loaded = true;
+        File fileChosen = NativeMods.chosen(this, versionName());
+        if (fileChosen != null) {
+            try {
+                Os.setenv("HORIZON_GAME_LIBRARY", fileChosen.getPath(), true);
+                System.load(fileChosen.getPath());
+                this.nativeLibrary = fileChosen;
+                return;
+            } catch (Throwable th) {
+                NativeMods.setAside(this, "The native-mod build could not be loaded (" + th.getClass().getSimpleName() + "); starting without native mods.");
+            }
+        }
+        try {
+            Os.unsetenv("HORIZON_GAME_LIBRARY");
+        } catch (ErrnoException unused) {
+        }
+        System.loadLibrary("horizon_android");
+    }
+
+    public String versionName() {
+        try {
+            String str = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return str != null ? str : "";
+        } catch (PackageManager.NameNotFoundException unused) {
+        }
+    }
+
+    public boolean releaseBuild() {
+        try {
+            Signature[] signatureArr = getPackageManager().getPackageInfo(getPackageName(), 64).signatures;
+            if (signatureArr != null && signatureArr.length != 0) {
+                byte[] bArrDigest = MessageDigest.getInstance("SHA-256").digest(signatureArr[0].toByteArray());
+                StringBuilder sb = new StringBuilder(bArrDigest.length * 2);
+                for (byte b : bArrDigest) {
+                    sb.append(String.format("%02x", Integer.valueOf(b & 255)));
+                }
+                return RELEASE_SIGNER.equals(sb.toString());
+            }
+            return false;
+        } catch (Exception unused) {
+            return false;
+        }
+    }
+
+    public void firstFrame() {
+        this.firstFrameShown = true;
+        applyGameState(false);
+        NativeMods.started(this);
+        askModPermissions();
+    }
+
+    private void askModPermissions() {
+        Map<String, List<String>> mapPermissions;
+        File file = this.nativeLibrary;
+        if (file == null || (mapPermissions = NativeMods.permissions(file)) == null || mapPermissions.isEmpty() || NativeMods.permissionsDeclined(this.nativeLibrary)) {
+            return;
+        }
+        ArrayList arrayList = new ArrayList();
+        Iterator<String> it = mapPermissions.keySet().iterator();
+        while (it.hasNext()) {
+            if ("microphone".equalsIgnoreCase(it.next())) {
+                arrayList.add("android.permission.RECORD_AUDIO");
+            }
+        }
+        if (arrayList.isEmpty()) {
+            return;
+        }
+        final String[] strArr = (String[]) arrayList.toArray(new String[0]);
+        runOnUiThread(new Runnable() { // from class: dev.horizon.android.HorizonActivity.1
+            @Override // java.lang.Runnable
+            public void run() {
+                ArrayList arrayList2 = new ArrayList();
+                for (String str : strArr) {
+                    if (HorizonActivity.this.checkSelfPermission(str) != 0) {
+                        arrayList2.add(str);
+                    }
+                }
+                if (arrayList2.isEmpty()) {
+                    return;
+                }
+                HorizonActivity.this.requestPermissions((String[]) arrayList2.toArray(new String[0]), HorizonActivity.REQUEST_MOD_PERMISSIONS);
+            }
+        });
+    }
+
+    public void restart() {
+        runOnUiThread(new Runnable() { // from class: dev.horizon.android.HorizonActivity.2
+            @Override // java.lang.Runnable
+            public void run() {
+                Intent launchIntentForPackage = HorizonActivity.this.getPackageManager().getLaunchIntentForPackage(HorizonActivity.this.getPackageName());
+                if (launchIntentForPackage == null) {
+                    launchIntentForPackage = new Intent(HorizonActivity.this, (Class<?>) HorizonActivity.class);
+                }
+                launchIntentForPackage.addFlags(268468224);
+                HorizonActivity.this.startActivity(launchIntentForPackage);
+                Runtime.getRuntime().exit(0);
+            }
+        });
+    }
+
+    @Override // android.app.NativeActivity, android.app.Activity
+    protected void onResume() {
+        super.onResume();
+        applyPerformanceMode(true);
+        applyGameState(true ^ this.firstFrameShown);
+        pushDisplayRotation();
+        notifyInputDevicesChanged();
+        applyHighRefreshRate(this, this.preferredRefreshHz);
+    }
+
+    @Override // android.app.NativeActivity, android.app.Activity
+    protected void onPause() {
+        applyPerformanceMode(false);
+        super.onPause();
+    }
+
+    @Override // android.app.NativeActivity, android.app.Activity
+    protected void onDestroy() {
+        unregisterPlatformListeners();
+        this.surfaceHolder = null;
+        super.onDestroy();
+    }
+
+    @Override // android.app.NativeActivity, android.app.Activity, android.content.ComponentCallbacks
+    public void onConfigurationChanged(Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        pushDisplayRotation();
+    }
+
+    @Override // android.app.NativeActivity, android.view.SurfaceHolder.Callback
+    public void surfaceCreated(SurfaceHolder surfaceHolder) {
+        this.surfaceHolder = surfaceHolder;
+        super.surfaceCreated(surfaceHolder);
+        applySurfaceFrameRate(surfaceHolder, this.targetRefreshRate);
+    }
+
+    @Override // android.app.NativeActivity, android.view.SurfaceHolder.Callback
+    public void surfaceDestroyed(SurfaceHolder surfaceHolder) {
+        if (this.surfaceHolder == surfaceHolder) {
+            this.surfaceHolder = null;
+        }
+        super.surfaceDestroyed(surfaceHolder);
+    }
+
+    @Override // android.app.NativeActivity, android.app.Activity, android.view.Window.Callback
+    public void onWindowFocusChanged(boolean z) {
+        super.onWindowFocusChanged(z);
+        if (z) {
+            applyPerformanceMode(true);
+            pushDisplayRotation();
+            applyHighRefreshRate(this, this.preferredRefreshHz);
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public Display resolveDisplay() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            try {
+                Display display = getDisplay();
+                if (display != null) {
+                    return display;
+                }
+            } catch (Throwable unused) {
+            }
+        }
+        Window window = getWindow();
+        if (window == null || window.getWindowManager() == null) {
+            return null;
+        }
+        return window.getWindowManager().getDefaultDisplay();
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void pushDisplayRotation() {
+        try {
+            Display displayResolveDisplay = resolveDisplay();
+            if (displayResolveDisplay != null) {
+                nativeDisplayRotationChanged(displayResolveDisplay.getRotation());
+            }
+        } catch (Throwable unused) {
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void notifyInputDevicesChanged() {
+        try {
+            nativeInputDevicesChanged();
+        } catch (Throwable unused) {
+        }
+    }
+
+    private void registerPlatformListeners() {
+        Handler handler = new Handler(Looper.getMainLooper());
+        try {
+            DisplayManager displayManager = (DisplayManager) getSystemService("display");
+            this.displayManager = displayManager;
+            if (displayManager != null && this.displayListener == null) {
+                DisplayManager.DisplayListener displayListener = new DisplayManager.DisplayListener() { // from class: dev.horizon.android.HorizonActivity.3
+                    @Override // android.hardware.display.DisplayManager.DisplayListener
+                    public void onDisplayAdded(int i) {
+                    }
+
+                    @Override // android.hardware.display.DisplayManager.DisplayListener
+                    public void onDisplayRemoved(int i) {
+                    }
+
+                    @Override // android.hardware.display.DisplayManager.DisplayListener
+                    public void onDisplayChanged(int i) {
+                        HorizonActivity.this.pushDisplayRotation();
+                    }
+                };
+                this.displayListener = displayListener;
+                this.displayManager.registerDisplayListener(displayListener, handler);
+            }
+        } catch (Throwable unused) {
+        }
+        try {
+            InputManager inputManager = (InputManager) getSystemService("input");
+            this.inputManager = inputManager;
+            if (inputManager == null || this.inputDeviceListener != null) {
+                return;
+            }
+            InputManager.InputDeviceListener inputDeviceListener = new InputManager.InputDeviceListener() { // from class: dev.horizon.android.HorizonActivity.4
+                @Override // android.hardware.input.InputManager.InputDeviceListener
+                public void onInputDeviceAdded(int i) {
+                    HorizonActivity.this.notifyInputDevicesChanged();
+                }
+
+                @Override // android.hardware.input.InputManager.InputDeviceListener
+                public void onInputDeviceRemoved(int i) {
+                    HorizonActivity.this.notifyInputDevicesChanged();
+                }
+
+                @Override // android.hardware.input.InputManager.InputDeviceListener
+                public void onInputDeviceChanged(int i) {
+                    HorizonActivity.this.notifyInputDevicesChanged();
+                }
+            };
+            this.inputDeviceListener = inputDeviceListener;
+            this.inputManager.registerInputDeviceListener(inputDeviceListener, handler);
+        } catch (Throwable unused2) {
+        }
+    }
+
+    private void unregisterPlatformListeners() {
+        InputManager.InputDeviceListener inputDeviceListener;
+        DisplayManager.DisplayListener displayListener;
+        DisplayManager displayManager = this.displayManager;
+        if (displayManager != null && (displayListener = this.displayListener) != null) {
+            try {
+                displayManager.unregisterDisplayListener(displayListener);
+            } catch (Throwable unused) {
+            }
+            this.displayListener = null;
+        }
+        InputManager inputManager = this.inputManager;
+        if (inputManager == null || (inputDeviceListener = this.inputDeviceListener) == null) {
+            return;
+        }
+        try {
+            inputManager.unregisterInputDeviceListener(inputDeviceListener);
+        } catch (Throwable unused2) {
+        }
+        this.inputDeviceListener = null;
+    }
+
+    private void applyPerformanceMode(final boolean z) {
+        runOnUiThread(new Runnable() { // from class: dev.horizon.android.HorizonActivity.5
+            @Override // java.lang.Runnable
+            public void run() {
+                PowerManager powerManager;
+                try {
+                    Window window = HorizonActivity.this.getWindow();
+                    if (window == null || (powerManager = (PowerManager) HorizonActivity.this.getSystemService("power")) == null || !powerManager.isSustainedPerformanceModeSupported()) {
+                        return;
+                    }
+                    window.setSustainedPerformanceMode(z);
+                } catch (Throwable unused) {
+                }
+            }
+        });
+    }
+
+    private void applyGameState(boolean z) {
+        if (Build.VERSION.SDK_INT < 33) {
+            return;
+        }
+        try {
+            GameManager gameManager = (GameManager) getSystemService(GameManager.class);
+            if (gameManager != null) {
+                gameManager.setGameState(new GameState(z, 2));
+            }
+        } catch (Throwable unused) {
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public static void applySurfaceFrameRate(SurfaceHolder surfaceHolder, float f) {
+        if (surfaceHolder == null || f <= 0.0f || Build.VERSION.SDK_INT < 30) {
+            return;
+        }
+        try {
+            Surface surface = surfaceHolder.getSurface();
+            if (surface != null && surface.isValid()) {
+                if (Build.VERSION.SDK_INT >= 31) {
+                    surface.setFrameRate(f, 0, 0);
+                } else {
+                    surface.setFrameRate(f, 0);
+                }
+            }
+        } catch (Throwable unused) {
+        }
+    }
+
+    public static void applyHighRefreshRate(final Activity activity, final int i) {
+        if (activity == null) {
+            return;
+        }
+        if (activity instanceof HorizonActivity) {
+            ((HorizonActivity) activity).preferredRefreshHz = i;
+        }
+        activity.runOnUiThread(new Runnable() { // from class: dev.horizon.android.HorizonActivity.6
+            @Override // java.lang.Runnable
+            public void run() {
+                float refreshRate;
+                try {
+                    Window window = activity.getWindow();
+                    if (window == null) {
+                        return;
+                    }
+                    Activity activity2 = activity;
+                    Display displayResolveDisplay = activity2 instanceof HorizonActivity ? ((HorizonActivity) activity2).resolveDisplay() : null;
+                    if (displayResolveDisplay == null) {
+                        displayResolveDisplay = window.getWindowManager().getDefaultDisplay();
+                    }
+                    if (displayResolveDisplay == null) {
+                        return;
+                    }
+                    Display.Mode mode = displayResolveDisplay.getMode();
+                    Display.Mode mode2 = mode;
+                    for (Display.Mode mode3 : displayResolveDisplay.getSupportedModes()) {
+                        if (mode == null || (mode3.getPhysicalWidth() == mode.getPhysicalWidth() && mode3.getPhysicalHeight() == mode.getPhysicalHeight())) {
+                            if (i > 0 && Math.abs(mode3.getRefreshRate() - i) < 1.5f) {
+                                mode2 = mode3;
+                                break;
+                            } else if (mode2 == null || mode3.getRefreshRate() > mode2.getRefreshRate()) {
+                                mode2 = mode3;
+                            }
+                        }
+                    }
+                    WindowManager.LayoutParams attributes = window.getAttributes();
+                    int modeId = attributes.preferredDisplayModeId;
+                    if (mode2 != null) {
+                        modeId = mode2.getModeId();
+                        refreshRate = mode2.getRefreshRate();
+                    } else {
+                        int i2 = i;
+                        refreshRate = i2 > 0 ? i2 : 0.0f;
+                    }
+                    if (attributes.preferredDisplayModeId != modeId || Math.abs(attributes.preferredRefreshRate - refreshRate) > 0.01f) {
+                        attributes.preferredDisplayModeId = modeId;
+                        attributes.preferredRefreshRate = refreshRate;
+                        window.setAttributes(attributes);
+                    }
+                    Activity activity3 = activity;
+                    if (activity3 instanceof HorizonActivity) {
+                        HorizonActivity horizonActivity = (HorizonActivity) activity3;
+                        horizonActivity.targetRefreshRate = refreshRate;
+                        HorizonActivity.applySurfaceFrameRate(horizonActivity.surfaceHolder, refreshRate);
+                    }
+                } catch (Throwable unused) {
+                }
+            }
+        });
+    }
+
+    @Override // android.app.Activity
+    protected void onActivityResult(int i, int i2, Intent intent) {
+        Uri data;
+        super.onActivityResult(i, i2, intent);
+        if (i == 4101 || i == 4102 || i == 4103) {
+            if (intent == null) {
+                data = null;
+            } else {
+                try {
+                    data = intent.getData();
+                } catch (Throwable th) {
+                    Log.e("HorizonActivity", "onActivityResult failed", th);
+                    try {
+                        nativeDocumentResult(i, 0, null);
+                        return;
+                    } catch (Throwable unused) {
+                        return;
+                    }
+                }
+            }
+            if (i2 == -1 && data != null && i == 4102) {
+                try {
+                    int flags = intent.getFlags() & REQUEST_MOD_PERMISSIONS;
+                    ContentResolver contentResolver = getContentResolver();
+                    if (flags == 0) {
+                        flags = 1;
+                    }
+                    contentResolver.takePersistableUriPermission(data, flags);
+                } catch (Throwable unused2) {
+                }
+            }
+            nativeDocumentResult(i, i2, data == null ? null : data.toString());
+        }
+    }
+
+    /* JADX WARN: Code duplicated, block: B:42:0x0083 A[Catch: all -> 0x0173, TryCatch #0 {all -> 0x0173, blocks: (B:7:0x0013, B:12:0x0024, B:40:0x007d, B:51:0x00ad, B:53:0x00bf, B:55:0x00c7, B:59:0x00d1, B:61:0x00dc, B:62:0x00df, B:63:0x00e6, B:65:0x00ec, B:66:0x0111, B:68:0x0117, B:70:0x011d, B:72:0x0135, B:74:0x0158, B:76:0x015e, B:78:0x0162, B:80:0x0168, B:42:0x0083, B:44:0x0095, B:46:0x009c, B:48:0x00a6, B:10:0x001d, B:8:0x0017), top: B:96:0x0013, inners: #3 }] */
+    /* JADX WARN: Code duplicated, block: B:44:0x0095 A[Catch: all -> 0x0173, TryCatch #0 {all -> 0x0173, blocks: (B:7:0x0013, B:12:0x0024, B:40:0x007d, B:51:0x00ad, B:53:0x00bf, B:55:0x00c7, B:59:0x00d1, B:61:0x00dc, B:62:0x00df, B:63:0x00e6, B:65:0x00ec, B:66:0x0111, B:68:0x0117, B:70:0x011d, B:72:0x0135, B:74:0x0158, B:76:0x015e, B:78:0x0162, B:80:0x0168, B:42:0x0083, B:44:0x0095, B:46:0x009c, B:48:0x00a6, B:10:0x001d, B:8:0x0017), top: B:96:0x0013, inners: #3 }] */
+    /* JADX WARN: Code duplicated, block: B:47:0x00a5  */
+    /* JADX WARN: Code duplicated, block: B:50:0x00ac  */
+    /* JADX WARN: Code duplicated, block: B:61:0x00dc A[Catch: all -> 0x0173, TryCatch #0 {all -> 0x0173, blocks: (B:7:0x0013, B:12:0x0024, B:40:0x007d, B:51:0x00ad, B:53:0x00bf, B:55:0x00c7, B:59:0x00d1, B:61:0x00dc, B:62:0x00df, B:63:0x00e6, B:65:0x00ec, B:66:0x0111, B:68:0x0117, B:70:0x011d, B:72:0x0135, B:74:0x0158, B:76:0x015e, B:78:0x0162, B:80:0x0168, B:42:0x0083, B:44:0x0095, B:46:0x009c, B:48:0x00a6, B:10:0x001d, B:8:0x0017), top: B:96:0x0013, inners: #3 }] */
+    /* JADX WARN: Code duplicated, block: B:65:0x00ec A[Catch: all -> 0x0173, LOOP:0: B:63:0x00e6->B:65:0x00ec, LOOP_END, TryCatch #0 {all -> 0x0173, blocks: (B:7:0x0013, B:12:0x0024, B:40:0x007d, B:51:0x00ad, B:53:0x00bf, B:55:0x00c7, B:59:0x00d1, B:61:0x00dc, B:62:0x00df, B:63:0x00e6, B:65:0x00ec, B:66:0x0111, B:68:0x0117, B:70:0x011d, B:72:0x0135, B:74:0x0158, B:76:0x015e, B:78:0x0162, B:80:0x0168, B:42:0x0083, B:44:0x0095, B:46:0x009c, B:48:0x00a6, B:10:0x001d, B:8:0x0017), top: B:96:0x0013, inners: #3 }] */
+    /* JADX WARN: Code duplicated, block: B:74:0x0158 A[Catch: all -> 0x0173, TryCatch #0 {all -> 0x0173, blocks: (B:7:0x0013, B:12:0x0024, B:40:0x007d, B:51:0x00ad, B:53:0x00bf, B:55:0x00c7, B:59:0x00d1, B:61:0x00dc, B:62:0x00df, B:63:0x00e6, B:65:0x00ec, B:66:0x0111, B:68:0x0117, B:70:0x011d, B:72:0x0135, B:74:0x0158, B:76:0x015e, B:78:0x0162, B:80:0x0168, B:42:0x0083, B:44:0x0095, B:46:0x009c, B:48:0x00a6, B:10:0x001d, B:8:0x0017), top: B:96:0x0013, inners: #3 }] */
+    /* JADX WARN: Code duplicated, block: B:76:0x015e A[Catch: all -> 0x0173, TryCatch #0 {all -> 0x0173, blocks: (B:7:0x0013, B:12:0x0024, B:40:0x007d, B:51:0x00ad, B:53:0x00bf, B:55:0x00c7, B:59:0x00d1, B:61:0x00dc, B:62:0x00df, B:63:0x00e6, B:65:0x00ec, B:66:0x0111, B:68:0x0117, B:70:0x011d, B:72:0x0135, B:74:0x0158, B:76:0x015e, B:78:0x0162, B:80:0x0168, B:42:0x0083, B:44:0x0095, B:46:0x009c, B:48:0x00a6, B:10:0x001d, B:8:0x0017), top: B:96:0x0013, inners: #3 }] */
+    /* JADX WARN: Code duplicated, block: B:78:0x0162 A[Catch: all -> 0x0173, TryCatch #0 {all -> 0x0173, blocks: (B:7:0x0013, B:12:0x0024, B:40:0x007d, B:51:0x00ad, B:53:0x00bf, B:55:0x00c7, B:59:0x00d1, B:61:0x00dc, B:62:0x00df, B:63:0x00e6, B:65:0x00ec, B:66:0x0111, B:68:0x0117, B:70:0x011d, B:72:0x0135, B:74:0x0158, B:76:0x015e, B:78:0x0162, B:80:0x0168, B:42:0x0083, B:44:0x0095, B:46:0x009c, B:48:0x00a6, B:10:0x001d, B:8:0x0017), top: B:96:0x0013, inners: #3 }] */
+    /* JADX WARN: Code duplicated, block: B:80:0x0168 A[Catch: all -> 0x0173, TryCatch #0 {all -> 0x0173, blocks: (B:7:0x0013, B:12:0x0024, B:40:0x007d, B:51:0x00ad, B:53:0x00bf, B:55:0x00c7, B:59:0x00d1, B:61:0x00dc, B:62:0x00df, B:63:0x00e6, B:65:0x00ec, B:66:0x0111, B:68:0x0117, B:70:0x011d, B:72:0x0135, B:74:0x0158, B:76:0x015e, B:78:0x0162, B:80:0x0168, B:42:0x0083, B:44:0x0095, B:46:0x009c, B:48:0x00a6, B:10:0x001d, B:8:0x0017), top: B:96:0x0013, inners: #3 }] */
+    public static String copyFolderTree(Context context, String str, String str2) {
+        String documentId;
+        String str3;
+        int iMax;
+        int i;
+        String strTrim;
+        File file;
+        File file2;
+        int i2;
+        int[] iArr;
+        String string;
+        sCancelFolderCopy = false;
+        sCopyFilesDone = 0;
+        sCopyFilesTotal = 0;
+        sCopyCurrentFile = "Scanning folder...";
+        if (context == null || str == null || str2 == null) {
+            return "ERROR: Invalid folder import arguments";
+        }
+        try {
+            Uri uri = Uri.parse(str);
+            try {
+                documentId = DocumentsContract.getTreeDocumentId(uri);
+            } catch (Throwable unused) {
+                documentId = DocumentsContract.getDocumentId(uri);
+            }
+            String str4 = documentId;
+            if (str4 == null || str4.isEmpty()) {
+                return "ERROR: Could not resolve selected folder ID";
+            }
+            String strTrim2 = null;
+            try {
+                Cursor cursorQuery = context.getContentResolver().query(DocumentsContract.buildDocumentUriUsingTree(uri, str4), new String[]{"_display_name"}, null, null, null);
+                if (cursorQuery != null) {
+                    try {
+                        if (cursorQuery.moveToFirst() && !cursorQuery.isNull(0) && (string = cursorQuery.getString(0)) != null && !string.trim().isEmpty()) {
+                            strTrim2 = string.trim();
+                        }
+                    } catch (Throwable th) {
+                        if (cursorQuery == null) {
+                            throw th;
+                        }
+                        try {
+                            cursorQuery.close();
+                            throw th;
+                        } catch (Throwable th2) {
+                            th.addSuppressed(th2);
+                            throw th;
+                        }
+                        str3 = "imported_world";
+                        if (strTrim2 != null) {
+                            iMax = Math.max(str4.lastIndexOf(47), str4.lastIndexOf(58));
+                            if (iMax >= 0) {
+                                strTrim2 = str4;
+                            } else {
+                                strTrim2 = str4;
+                            }
+                            if (strTrim2.isEmpty()) {
+                                strTrim2 = "imported_world";
+                            }
+                        } else {
+                            iMax = Math.max(str4.lastIndexOf(47), str4.lastIndexOf(58));
+                            if (iMax >= 0) {
+                                strTrim2 = str4;
+                            } else {
+                                strTrim2 = str4;
+                            }
+                            if (strTrim2.isEmpty()) {
+                                strTrim2 = "imported_world";
+                            }
+                        }
+                        strTrim = strTrim2.replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]", "_").trim();
+                        if (!strTrim.isEmpty()) {
+                            str3 = strTrim;
+                        }
+                        file = new File(str2);
+                        if (!file.exists()) {
+                            file.mkdirs();
+                        }
+                        file2 = new File(file, str3);
+                        i2 = 1;
+                        while (file2.exists()) {
+                            file2 = new File(file, str3 + " (" + i2 + ")");
+                            i2++;
+                        }
+                        if (file2.mkdirs()) {
+                        }
+                        int[] iArr2 = {0};
+                        countFolderFiles(context.getContentResolver(), uri, str4, 0, iArr2);
+                        sCopyFilesTotal = Math.max(iArr2[0], 1);
+                        iArr = new int[]{0};
+                        copyFolderChildren(context.getContentResolver(), uri, str4, file2, 0, iArr);
+                        if (sCancelFolderCopy) {
+                            deleteRecursive(file2);
+                            return "ERROR: Import cancelled";
+                        }
+                        if (iArr[0] == 0) {
+                            deleteRecursive(file2);
+                            return "ERROR: Selected folder was empty or required direct SAF stream";
+                        }
+                        return file2.getName();
+                    }
+                }
+                if (cursorQuery != null) {
+                    cursorQuery.close();
+                }
+            } catch (Throwable unused2) {
+            }
+            str3 = "imported_world";
+            if (strTrim2 != null || strTrim2.isEmpty()) {
+                iMax = Math.max(str4.lastIndexOf(47), str4.lastIndexOf(58));
+                if (iMax >= 0 || (i = iMax + 1) >= str4.length()) {
+                    strTrim2 = str4;
+                } else {
+                    strTrim2 = str4.substring(i).trim();
+                }
+                if (strTrim2.isEmpty()) {
+                    strTrim2 = "imported_world";
+                }
+            }
+            strTrim = strTrim2.replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]", "_").trim();
+            if (!strTrim.isEmpty() && !".".equals(strTrim) && !"..".equals(strTrim)) {
+                str3 = strTrim;
+            }
+            file = new File(str2);
+            if (!file.exists()) {
+                file.mkdirs();
+            }
+            file2 = new File(file, str3);
+            i2 = 1;
+            while (file2.exists()) {
+                file2 = new File(file, str3 + " (" + i2 + ")");
+                i2++;
+            }
+            if (file2.mkdirs() && !file2.exists()) {
+                return "ERROR: Failed to create destination folder " + file2.getName();
+            }
+            int[] iArr3 = {0};
+            countFolderFiles(context.getContentResolver(), uri, str4, 0, iArr3);
+            sCopyFilesTotal = Math.max(iArr3[0], 1);
+            iArr = new int[]{0};
+            copyFolderChildren(context.getContentResolver(), uri, str4, file2, 0, iArr);
+            if (sCancelFolderCopy) {
+                deleteRecursive(file2);
+                return "ERROR: Import cancelled";
+            }
+            if (iArr[0] == 0) {
+                deleteRecursive(file2);
+                return "ERROR: Selected folder was empty or required direct SAF stream";
+            }
+            return file2.getName();
+        } catch (Throwable th3) {
+            Log.e("HorizonActivity", "copyFolderTree failed", th3);
+            String message = th3.getMessage();
+            StringBuilder sb = new StringBuilder("ERROR: ");
+            if (message == null || message.isEmpty()) {
+                message = th3.getClass().getSimpleName();
+            }
+            return sb.append(message).toString();
+        }
+    }
+
+    private static void deleteRecursive(File file) {
+        File[] fileArrListFiles;
+        if (file == null || !file.exists()) {
+            return;
+        }
+        if (file.isDirectory() && (fileArrListFiles = file.listFiles()) != null) {
+            for (File file2 : fileArrListFiles) {
+                deleteRecursive(file2);
+            }
+        }
+        try {
+            file.delete();
+        } catch (Throwable unused) {
+        }
+    }
+
+    /* JADX WARN: Code duplicated, block: B:50:0x008d  */
+    /* JADX WARN: Code duplicated, block: B:53:0x0098 A[LOOP:0: B:48:0x0087->B:53:0x0098, LOOP_END] */
+    /* JADX WARN: Code duplicated, block: B:65:0x009e A[SYNTHETIC] */
+    private static void countFolderFiles(ContentResolver contentResolver, Uri uri, String str, int i, int[] iArr) {
+        if (sCancelFolderCopy || contentResolver == null || uri == null || str == null || i > 20 || iArr[0] > 20000) {
+            return;
+        }
+        try {
+            Uri uriBuildChildDocumentsUriUsingTree = DocumentsContract.buildChildDocumentsUriUsingTree(uri, str);
+            String[] strArr = {"document_id", "mime_type"};
+            ArrayList<String> arrayList = new ArrayList();
+            try {
+                Cursor cursorQuery = contentResolver.query(uriBuildChildDocumentsUriUsingTree, strArr, null, null, null);
+                if (cursorQuery != null) {
+                    while (!sCancelFolderCopy && cursorQuery.moveToNext()) {
+                        try {
+                            String string = cursorQuery.isNull(0) ? null : cursorQuery.getString(0);
+                            String string2 = cursorQuery.isNull(1) ? "" : cursorQuery.getString(1);
+                            if (string != null) {
+                                if ("vnd.android.document/directory".equals(string2)) {
+                                    arrayList.add(string);
+                                } else {
+                                    iArr[0] = iArr[0] + 1;
+                                }
+                            }
+                        } catch (Throwable th) {
+                            if (cursorQuery == null) {
+                                throw th;
+                            }
+                            try {
+                                cursorQuery.close();
+                                throw th;
+                            } catch (Throwable th2) {
+                                th.addSuppressed(th2);
+                                throw th;
+                            }
+                            for (String str2 : arrayList) {
+                                if (sCancelFolderCopy) {
+                                    return;
+                                } else {
+                                    countFolderFiles(contentResolver, uri, str2, i + 1, iArr);
+                                }
+                            }
+                        }
+                    }
+                }
+                if (cursorQuery != null) {
+                    cursorQuery.close();
+                }
+            } catch (Throwable unused) {
+            }
+            while (r9.hasNext()) {
+                if (sCancelFolderCopy) {
+                    return;
+                } else {
+                    countFolderFiles(contentResolver, uri, str2, i + 1, iArr);
+                }
+            }
+        } catch (Throwable unused2) {
+        }
+    }
+
+    private static void copyFolderChildren(ContentResolver contentResolver, Uri uri, String str, File file) {
+        copyFolderChildren(contentResolver, uri, str, file, 0, new int[]{0});
+    }
+
+    private static void copyFolderChildren(ContentResolver contentResolver, Uri uri, String str, File file, int i, int[] iArr) {
+        int i2;
+        if (sCancelFolderCopy || contentResolver == null || uri == null || str == null || file == null || i > 20 || iArr[0] > 20000) {
+            return;
+        }
+        if (!file.exists()) {
+            file.mkdirs();
+        }
+        try {
+            Uri uriBuildChildDocumentsUriUsingTree = DocumentsContract.buildChildDocumentsUriUsingTree(uri, str);
+            String[] strArr = {"document_id", "_display_name", "mime_type"};
+            ArrayList<String[]> arrayList = new ArrayList();
+            try {
+                Cursor cursorQuery = contentResolver.query(uriBuildChildDocumentsUriUsingTree, strArr, null, null, null);
+                if (cursorQuery != null) {
+                    while (!sCancelFolderCopy && cursorQuery.moveToNext()) {
+                        try {
+                            try {
+                                String string = null;
+                                String string2 = cursorQuery.isNull(0) ? null : cursorQuery.getString(0);
+                                String string3 = cursorQuery.isNull(1) ? null : cursorQuery.getString(1);
+                                if (!cursorQuery.isNull(2)) {
+                                    string = cursorQuery.getString(2);
+                                }
+                                if (string2 != null && string3 != null && !string3.isEmpty()) {
+                                    String[] strArr2 = new String[REQUEST_MOD_PERMISSIONS];
+                                    strArr2[0] = string2;
+                                    strArr2[1] = string3;
+                                    if (string == null) {
+                                        string = "";
+                                    }
+                                    strArr2[2] = string;
+                                    arrayList.add(strArr2);
+                                }
+                            } catch (Throwable th) {
+                                Log.w("HorizonActivity", "Skipped malformed cursor row", th);
+                            }
+                        } catch (Throwable th2) {
+                            if (cursorQuery == null) {
+                                throw th2;
+                            }
+                            try {
+                                cursorQuery.close();
+                                throw th2;
+                            } catch (Throwable th3) {
+                                th2.addSuppressed(th3);
+                                throw th2;
+                            }
+                        }
+                    }
+                }
+                if (cursorQuery != null) {
+                    cursorQuery.close();
+                }
+                byte[] bArr = new byte[65536];
+                for (String[] strArr3 : arrayList) {
+                    if (sCancelFolderCopy) {
+                        return;
+                    }
+                    String str2 = strArr3[0];
+                    String str3 = strArr3[1];
+                    String str4 = strArr3[2];
+                    String strTrim = str3.replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]", "_").trim();
+                    if (!strTrim.isEmpty() && !".".equals(strTrim)) {
+                        if ("..".equals(strTrim)) {
+                            continue;
+                        } else if ("vnd.android.document/directory".equals(str4)) {
+                            try {
+                                File file2 = new File(file, strTrim);
+                                if (!file2.exists()) {
+                                    file2.mkdirs();
+                                }
+                                try {
+                                    copyFolderChildren(contentResolver, uri, str2, file2, i + 1, iArr);
+                                } catch (Throwable th4) {
+                                    th = th4;
+                                    Log.w("HorizonActivity", "Failed copying subfolder " + strTrim, th);
+                                }
+                            } catch (Throwable th5) {
+                                th = th5;
+                            }
+                        } else {
+                            int i3 = iArr[0] + 1;
+                            iArr[0] = i3;
+                            if (i3 > 20000) {
+                                return;
+                            }
+                            sCopyCurrentFile = strTrim;
+                            File file3 = new File(file, strTrim);
+                            try {
+                                InputStream inputStreamOpenInputStream = contentResolver.openInputStream(DocumentsContract.buildDocumentUriUsingTree(uri, str2));
+                                if (inputStreamOpenInputStream != null) {
+                                    try {
+                                        FileOutputStream fileOutputStream = new FileOutputStream(file3);
+                                        while (!sCancelFolderCopy && (i2 = inputStreamOpenInputStream.read(bArr)) != -1) {
+                                            try {
+                                                fileOutputStream.write(bArr, 0, i2);
+                                            } catch (Throwable th6) {
+                                                try {
+                                                    fileOutputStream.close();
+                                                } catch (Throwable th7) {
+                                                    th6.addSuppressed(th7);
+                                                }
+                                                throw th6;
+                                            }
+                                        }
+                                        fileOutputStream.flush();
+                                        fileOutputStream.close();
+                                    } catch (Throwable th8) {
+                                        if (inputStreamOpenInputStream == null) {
+                                            throw th8;
+                                        }
+                                        try {
+                                            inputStreamOpenInputStream.close();
+                                            throw th8;
+                                        } catch (Throwable th9) {
+                                            th8.addSuppressed(th9);
+                                            throw th8;
+                                        }
+                                        sCopyFilesDone = iArr[0];
+                                    }
+                                } else if ("session.lock".equalsIgnoreCase(strTrim) && !file3.exists()) {
+                                    new FileOutputStream(file3).close();
+                                }
+                                if (inputStreamOpenInputStream != null) {
+                                    inputStreamOpenInputStream.close();
+                                }
+                            } catch (Throwable th10) {
+                                Log.w("HorizonActivity", "Skipped unreadable file " + strTrim, th10);
+                            }
+                            sCopyFilesDone = iArr[0];
+                        }
+                    }
+                }
+            } catch (Throwable th11) {
+                Log.w("HorizonActivity", "Failed querying children for " + str, th11);
+            }
+        } catch (Throwable th12) {
+            Log.w("HorizonActivity", "Failed to build children URI for " + str, th12);
+        }
+    }
+
+    public static void installApk(final Context context, final String str) {
+        if (context == null || str == null || str.isEmpty()) {
+            return;
+        }
+        if (context.getApplicationContext() != null) {
+            context = context.getApplicationContext();
+        }
+        try {
+            if (!context.getPackageManager().canRequestPackageInstalls()) {
+                Intent intent = new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri.parse("package:" + context.getPackageName()));
+                intent.addFlags(268435456);
+                context.startActivity(intent);
+                return;
+            }
+        } catch (Throwable th) {
+            Log.w("HorizonActivity", "Failed checking unknown-sources permission", th);
+        }
+        new Thread(new Runnable() { // from class: dev.horizon.android.HorizonActivity.7
+            /* JADX WARN: Code duplicated, block: B:106:? A[RETURN, SYNTHETIC] */
+            /* JADX WARN: Code duplicated, block: B:66:0x010d A[ADDED_TO_REGION] */
+            /* JADX WARN: Code duplicated, block: B:69:0x0116 A[Catch: all -> 0x0121, TRY_ENTER, TRY_LEAVE, TryCatch #1 {all -> 0x0121, blocks: (B:36:0x00d7, B:69:0x0116), top: B:82:0x0023 }] */
+            /* JADX WARN: Code duplicated, block: B:87:0x0108 A[EXC_TOP_SPLITTER, SYNTHETIC] */
+            @Override // java.lang.Runnable
+            public void run() {
+                BroadcastReceiver broadcastReceiver;
+                File file = new File(str);
+                if (!file.exists() || !file.isFile()) {
+                    return;
+                }
+                long length = file.length();
+                if (length <= 0) {
+                    return;
+                }
+                boolean z = false;
+                PackageInstaller.Session session = null;
+                try {
+                    try {
+                        PackageInstaller packageInstaller = context.getPackageManager().getPackageInstaller();
+                        PackageInstaller.SessionParams sessionParams = new PackageInstaller.SessionParams(1);
+                        sessionParams.setAppPackageName(context.getPackageName());
+                        sessionParams.setSize(length);
+                        if (Build.VERSION.SDK_INT >= 31) {
+                            sessionParams.setRequireUserAction(2);
+                        }
+                        int iCreateSession = packageInstaller.createSession(sessionParams);
+                        PackageInstaller.Session sessionOpenSession = packageInstaller.openSession(iCreateSession);
+                        try {
+                            FileInputStream fileInputStream = new FileInputStream(file);
+                            try {
+                                OutputStream outputStreamOpenWrite = sessionOpenSession.openWrite("horizon_update.apk", 0L, length);
+                                try {
+                                    byte[] bArr = new byte[65536];
+                                    while (true) {
+                                        int i = fileInputStream.read(bArr);
+                                        if (i == -1) {
+                                            break;
+                                        } else {
+                                            outputStreamOpenWrite.write(bArr, 0, i);
+                                        }
+                                        try {
+                                            fileInputStream.close();
+                                            throw th;
+                                        } catch (Throwable th2) {
+                                            th.addSuppressed(th2);
+                                            throw th;
+                                        }
+                                    }
+                                    sessionOpenSession.fsync(outputStreamOpenWrite);
+                                    if (outputStreamOpenWrite != null) {
+                                        outputStreamOpenWrite.close();
+                                    }
+                                    fileInputStream.close();
+                                    String str2 = context.getPackageName() + ".ACTION_INSTALL_COMMIT_" + iCreateSession;
+                                    broadcastReceiver = new BroadcastReceiver() { // from class: dev.horizon.android.HorizonActivity.7.1
+                                        @Override // android.content.BroadcastReceiver
+                                        public void onReceive(Context context2, Intent intent2) {
+                                            Intent intent3;
+                                            if (intent2 == null) {
+                                                return;
+                                            }
+                                            int intExtra = intent2.getIntExtra("android.content.pm.extra.STATUS", 1);
+                                            if (intExtra == -1) {
+                                                if (Build.VERSION.SDK_INT >= 33) {
+                                                    intent3 = (Intent) intent2.getParcelableExtra("android.intent.extra.INTENT", Intent.class);
+                                                } else {
+                                                    intent3 = (Intent) intent2.getParcelableExtra("android.intent.extra.INTENT");
+                                                }
+                                                if (intent3 != null) {
+                                                    intent3.addFlags(268435456);
+                                                    try {
+                                                        context.startActivity(intent3);
+                                                        return;
+                                                    } catch (Throwable th3) {
+                                                        Log.e("HorizonActivity", "Failed to open install confirmation", th3);
+                                                    }
+                                                }
+                                            } else if (intExtra == 0) {
+                                                Log.i("HorizonActivity", "APK update installed successfully");
+                                            } else {
+                                                Log.w("HorizonActivity", "APK install status " + intExtra + ": " + intent2.getStringExtra("android.content.pm.extra.STATUS_MESSAGE"));
+                                            }
+                                            try {
+                                                context.unregisterReceiver(this);
+                                            } catch (Throwable unused) {
+                                            }
+                                        }
+                                    };
+                                    try {
+                                        IntentFilter intentFilter = new IntentFilter(str2);
+                                        if (Build.VERSION.SDK_INT >= 33) {
+                                            context.registerReceiver(broadcastReceiver, intentFilter, 4);
+                                        } else {
+                                            context.registerReceiver(broadcastReceiver, intentFilter);
+                                        }
+                                        try {
+                                            Intent intent2 = new Intent(str2);
+                                            intent2.setPackage(context.getPackageName());
+                                            sessionOpenSession.commit(PendingIntent.getBroadcast(context, iCreateSession, intent2, Build.VERSION.SDK_INT >= 31 ? 167772160 : 134217728).getIntentSender());
+                                            if (sessionOpenSession != null) {
+                                                sessionOpenSession.close();
+                                            }
+                                        } catch (Throwable th3) {
+                                            th = th3;
+                                            session = sessionOpenSession;
+                                            z = true;
+                                            try {
+                                                Log.e("HorizonActivity", "Failed to launch package installer", th);
+                                                if (session != null) {
+                                                    try {
+                                                        session.abandon();
+                                                    } catch (Throwable unused) {
+                                                    }
+                                                }
+                                                if (z) {
+                                                    try {
+                                                        context.unregisterReceiver(broadcastReceiver);
+                                                    } catch (Throwable unused2) {
+                                                    }
+                                                }
+                                                if (session != null) {
+                                                    session.close();
+                                                }
+                                            } catch (Throwable th4) {
+                                                if (session != null) {
+                                                    try {
+                                                        session.close();
+                                                    } catch (Throwable unused3) {
+                                                    }
+                                                }
+                                                throw th4;
+                                            }
+                                        }
+                                    } catch (Throwable th5) {
+                                        th = th5;
+                                        session = sessionOpenSession;
+                                        Log.e("HorizonActivity", "Failed to launch package installer", th);
+                                        if (session != null) {
+                                            session.abandon();
+                                        }
+                                        if (z) {
+                                            context.unregisterReceiver(broadcastReceiver);
+                                        }
+                                        if (session != null) {
+                                            session.close();
+                                        }
+                                    }
+                                } catch (Throwable th6) {
+                                    if (outputStreamOpenWrite == null) {
+                                        throw th6;
+                                    }
+                                    try {
+                                        outputStreamOpenWrite.close();
+                                        throw th6;
+                                    } catch (Throwable th7) {
+                                        th6.addSuppressed(th7);
+                                        throw th6;
+                                    }
+                                    th = th;
+                                    broadcastReceiver = null;
+                                    session = sessionOpenSession;
+                                    Log.e("HorizonActivity", "Failed to launch package installer", th);
+                                    if (session != null) {
+                                        session.abandon();
+                                    }
+                                    if (z && broadcastReceiver != null) {
+                                        context.unregisterReceiver(broadcastReceiver);
+                                    }
+                                    if (session != null) {
+                                        session.close();
+                                    }
+                                }
+                            } catch (Throwable th8) {
+                                fileInputStream.close();
+                                throw th8;
+                            }
+                        } catch (Throwable th9) {
+                            th = th9;
+                            broadcastReceiver = null;
+                        }
+                    } catch (Throwable unused4) {
+                    }
+                } catch (Throwable th10) {
+                    th = th10;
+                    broadcastReceiver = null;
+                }
+            }
+        }, "ApkInstaller").start();
+    }
+}
+--- nostalgia-dex-classes/sources/dev/horizon/android/NativeMods.java ---
+package dev.horizon.android;
+
+import android.content.Context;
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.OpenOption;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/* JADX INFO: loaded from: /home/runner/work/volt-plus/volt-plus/nostalgia-apk-inspect/classes.dex */
+final class NativeMods {
+    static final String LIBRARY = "libhorizon_android.so";
+    private static final int TRIES = 2;
+
+    private NativeMods() {
+    }
+
+    private static File dir(Context context) {
+        return new File(context.getFilesDir(), "native");
+    }
+
+    static File chosen(Context context, String str) {
+        int i;
+        File fileDir = dir(context);
+        String str2 = read(new File(fileDir, "current"));
+        if (str2 != null && str2.matches("[A-Za-z0-9_-]{1,128}")) {
+            File file = new File(fileDir, str2);
+            File file2 = new File(file, LIBRARY);
+            try {
+                if (!Files.isSymbolicLink(file.toPath()) && !Files.isSymbolicLink(file2.toPath()) && file2.isFile() && file2.getCanonicalPath().startsWith(fileDir.getCanonicalPath() + File.separator) && str != null && str.equals(read(new File(file, "for")))) {
+                    File file3 = new File(fileDir, "starts");
+                    try {
+                        i = Integer.parseInt(String.valueOf(read(file3)));
+                    } catch (NumberFormatException unused) {
+                        i = 0;
+                    }
+                    if (i >= TRIES) {
+                        setAside(fileDir, "The build with native mods closed twice before it showed, so Horizon started without it.");
+                        return null;
+                    }
+                    write(file3, Integer.toString(i + 1));
+                    return file2;
+                }
+            } catch (IOException unused2) {
+            }
+        }
+        return null;
+    }
+
+    static void started(Context context) {
+        new File(dir(context), "starts").delete();
+    }
+
+    static Map<String, List<String>> permissions(File file) {
+        File parentFile;
+        String str;
+        LinkedHashMap linkedHashMap = new LinkedHashMap();
+        if (file != null && (parentFile = file.getParentFile()) != null && (str = read(new File(parentFile, "build.json"))) != null) {
+            try {
+                JSONArray jSONArrayOptJSONArray = new JSONObject(str).optJSONArray("mods");
+                for (int i = 0; jSONArrayOptJSONArray != null && i < jSONArrayOptJSONArray.length(); i++) {
+                    JSONObject jSONObjectOptJSONObject = jSONArrayOptJSONArray.optJSONObject(i);
+                    JSONArray jSONArrayOptJSONArray2 = jSONObjectOptJSONObject == null ? null : jSONObjectOptJSONObject.optJSONArray("permissions");
+                    for (int i2 = 0; jSONArrayOptJSONArray2 != null && i2 < jSONArrayOptJSONArray2.length(); i2++) {
+                        String strOptString = jSONArrayOptJSONArray2.optString(i2);
+                        if (!linkedHashMap.containsKey(strOptString)) {
+                            linkedHashMap.put(strOptString, new ArrayList());
+                        }
+                        ((List) linkedHashMap.get(strOptString)).add(jSONObjectOptJSONObject.optString("id"));
+                    }
+                }
+            } catch (JSONException unused) {
+            }
+        }
+        return linkedHashMap;
+    }
+
+    static boolean permissionsDeclined(File file) {
+        if (file == null || file.getParentFile() == null) {
+            return false;
+        }
+        return new File(file.getParentFile(), "permissions-declined").exists();
+    }
+
+    static void declinePermissions(File file) {
+        if (file == null || file.getParentFile() == null) {
+            return;
+        }
+        write(new File(file.getParentFile(), "permissions-declined"), "");
+    }
+
+    static void failed(Context context, String str) {
+        setAside(dir(context), "The build with native mods could not be loaded (" + str + "), so Horizon started without it.");
+    }
+
+    static void setAside(Context context, String str) {
+        setAside(dir(context), str);
+    }
+
+    private static void setAside(File file, String str) {
+        new File(file, "current").delete();
+        new File(file, "starts").delete();
+        write(new File(file, "notice"), str);
+    }
+
+    private static String read(File file) {
+        try {
+            return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8).trim();
+        } catch (IOException unused) {
+            return null;
+        }
+    }
+
+    private static void write(File file, String str) {
+        try {
+            file.getParentFile().mkdirs();
+            Files.write(file.toPath(), str.getBytes(StandardCharsets.UTF_8), new OpenOption[0]);
+        } catch (IOException unused) {
+        }
+    }
+}
+--- nostalgia-dex-classes/sources/dev/horizon/android/HorizonDocumentsProvider.java ---
+package dev.horizon.android;
+
+import android.database.Cursor;
+import android.database.MatrixCursor;
+import android.os.CancellationSignal;
+import android.os.ParcelFileDescriptor;
+import android.provider.DocumentsContract;
+import android.provider.DocumentsProvider;
+import java.io.FileNotFoundException;
+import java.util.ArrayList;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/* JADX INFO: loaded from: /home/runner/work/volt-plus/volt-plus/nostalgia-apk-inspect/classes.dex */
+public final class HorizonDocumentsProvider extends DocumentsProvider {
+    private static final String[] ROOT_COLUMNS = {"root_id", "document_id", "title", "flags", "mime_types", "icon"};
+    private static final String[] DOCUMENT_COLUMNS = {"document_id", "_display_name", "mime_type", "flags", "_size", "last_modified"};
+
+    private static native String nativeCall(String str, String str2, String str3, String str4) throws FileNotFoundException;
+
+    private static native int nativeOpen(String str, String str2, String str3) throws FileNotFoundException;
+
+    @Override // android.content.ContentProvider
+    public boolean onCreate() {
+        System.loadLibrary("horizon_android");
+        return true;
+    }
+
+    private String call(String str, String str2, String str3) throws FileNotFoundException {
+        return nativeCall(getContext().getFilesDir().getAbsolutePath(), str, str2, str3);
+    }
+
+    private Cursor query(String str, String str2, String[] strArr, String[] strArr2) throws FileNotFoundException {
+        if (strArr == null) {
+            strArr = strArr2;
+        }
+        MatrixCursor matrixCursor = new MatrixCursor(strArr);
+        try {
+            JSONArray jSONArray = new JSONArray(call(str, str2, ""));
+            for (int i = 0; i < jSONArray.length(); i++) {
+                JSONObject jSONObject = jSONArray.getJSONObject(i);
+                MatrixCursor.RowBuilder rowBuilderNewRow = matrixCursor.newRow();
+                for (String str3 : strArr) {
+                    Object objOpt = jSONObject.opt(str3);
+                    if ("icon".equals(str3)) {
+                        objOpt = Integer.valueOf(getContext().getApplicationInfo().icon);
+                    }
+                    if (objOpt == JSONObject.NULL) {
+                        objOpt = null;
+                    }
+                    rowBuilderNewRow.add(objOpt);
+                }
+            }
+            return matrixCursor;
+        } catch (JSONException unused) {
+            matrixCursor.close();
+            throw new FileNotFoundException("Invalid Horizon document response");
+        }
+    }
+
+    private String changed(String str, String str2, String str3) throws FileNotFoundException {
+        String strCall = call(str, str2, str3);
+        getContext().getContentResolver().notifyChange(DocumentsContract.buildRootsUri(getContext().getPackageName() + ".documents"), null);
+        String strSubstring = str2.lastIndexOf(47) < 0 ? "horizon" : str2.substring(0, str2.lastIndexOf(47));
+        if (!"create".equals(str) && !"mkdir".equals(str)) {
+            str2 = strSubstring;
+        }
+        getContext().getContentResolver().notifyChange(DocumentsContract.buildChildDocumentsUri(getContext().getPackageName() + ".documents", str2), null);
+        try {
+            return new JSONArray("[" + strCall + "]").optString(0, null);
+        } catch (JSONException unused) {
+            throw new FileNotFoundException("Invalid document ID");
+        }
+    }
+
+    @Override // android.provider.DocumentsProvider
+    public Cursor queryRoots(String[] strArr) throws FileNotFoundException {
+        return query("roots", "", strArr, ROOT_COLUMNS);
+    }
+
+    @Override // android.provider.DocumentsProvider
+    public Cursor queryDocument(String str, String[] strArr) throws FileNotFoundException {
+        return query("document", str, strArr, DOCUMENT_COLUMNS);
+    }
+
+    @Override // android.provider.DocumentsProvider
+    public Cursor queryChildDocuments(String str, String[] strArr, String str2) throws FileNotFoundException {
+        Cursor cursorQuery = query("children", str, strArr, DOCUMENT_COLUMNS);
+        cursorQuery.setNotificationUri(getContext().getContentResolver(), DocumentsContract.buildChildDocumentsUri(getContext().getPackageName() + ".documents", str));
+        return cursorQuery;
+    }
+
+    @Override // android.provider.DocumentsProvider
+    public boolean isChildDocument(String str, String str2) {
+        try {
+            return "true".equals(call("child", str, str2));
+        } catch (FileNotFoundException unused) {
+            return false;
+        }
+    }
+
+    @Override // android.provider.DocumentsProvider
+    public DocumentsContract.Path findDocumentPath(String str, String str2) throws FileNotFoundException {
+        try {
+            JSONArray jSONArray = new JSONArray(call("path", str2, str == null ? "" : str));
+            ArrayList arrayList = new ArrayList();
+            for (int i = 0; i < jSONArray.length(); i++) {
+                arrayList.add(jSONArray.getString(i));
+            }
+            return new DocumentsContract.Path(str == null ? "horizon" : null, arrayList);
+        } catch (JSONException unused) {
+            throw new FileNotFoundException("Invalid document path");
+        }
+    }
+
+    @Override // android.provider.DocumentsProvider
+    public ParcelFileDescriptor openDocument(String str, String str2, CancellationSignal cancellationSignal) throws FileNotFoundException {
+        if (cancellationSignal != null) {
+            cancellationSignal.throwIfCanceled();
+        }
+        return ParcelFileDescriptor.adoptFd(nativeOpen(getContext().getFilesDir().getAbsolutePath(), str, str2));
+    }
+
+    @Override // android.provider.DocumentsProvider
+    public String createDocument(String str, String str2, String str3) throws FileNotFoundException {
+        return changed("vnd.android.document/directory".equals(str2) ? "mkdir" : "create", str, str3);
+    }
+
+    @Override // android.provider.DocumentsProvider
+    public String renameDocument(String str, String str2) throws FileNotFoundException {
+        return changed("rename", str, str2);
+    }
+
+    @Override // android.provider.DocumentsProvider
+    public void deleteDocument(String str) throws FileNotFoundException {
+        changed("delete", str, "");
+    }
+
+    @Override // android.provider.DocumentsProvider
+    public String copyDocument(String str, String str2) throws FileNotFoundException {
+        return changed("copy", str, str2);
+    }
+
+    @Override // android.provider.DocumentsProvider
+    public String moveDocument(String str, String str2, String str3) throws FileNotFoundException {
+        return changed("move", str, str3);
+    }
+
+    @Override // android.provider.DocumentsProvider
+    public void removeDocument(String str, String str2) throws FileNotFoundException {
+        deleteDocument(str);
+    }
+}
+jadx_status=0
