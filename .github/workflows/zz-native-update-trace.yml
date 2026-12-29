@@ -6,80 +6,35 @@ permissions:
 jobs:
   trace:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: arena/c63d6d4f-volt-plus
           persist-credentials: true
-      - name: Download pinned APK
+      - name: Download pinned APK and tools
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq binutils-aarch64-linux-gnu >/dev/null
           curl --fail --location --retry 3 -o nostalgia.apk https://github.com/JunXmas/nos-releases/releases/download/android-v1.0.5/nostalgia-android-1.0.5.apk
           echo 'bd37c5d7eaa020813d029bc4c04726e074ac88940bc93a9d98b64e616c33eb76  nostalgia.apk' | sha256sum --check -
           unzip -q -o nostalgia.apk lib/arm64-v8a/libhorizon_android.so -d native
-      - name: Trace update string xref
+      - name: Bounded native entry and updater disassembly
         run: |
-          python3 -m pip install --quiet capstone pyelftools
-          python3 - <<'PY'
-          from pathlib import Path
-          from collections import deque
-          from elftools.elf.elffile import ELFFile
-          from capstone import Cs, CS_ARCH_ARM64, CS_MODE_ARM
-          p=Path('native/lib/arm64-v8a/libhorizon_android.so')
-          data=p.read_bytes()
-          with p.open('rb') as f:
-              elf=ELFFile(f)
-              loads=[s for s in elf.iter_segments() if s.header.p_type=='PT_LOAD']
-              def vaddr(off):
-                  for s in loads:
-                      h=s.header
-                      if h.p_offset <= off < h.p_offset+h.p_filesz:
-                          return h.p_vaddr+off-h.p_offset
-                  return None
-              needles=[
-                  b'Update check failed: ', b'Checking for updates...',
-                  b'JunXmas/nos-releases', b'horizon-update.apk',
-                  b'UpdateChecker', b'Downloaded APK failed SHA-256 integrity check',
-                  b'NOS_EDITION', b'HORIZON_HOME',
-              ]
-              targets={}
-              lines=[]
-              for needle in needles:
-                  start=0
-                  while True:
-                      off=data.find(needle,start)
-                      if off<0: break
-                      va=vaddr(off)
-                      lines.append(f'STRING {needle!r} file={off:#x} va={va and hex(va)}')
-                      if va is not None: targets.setdefault(va,[]).append(needle)
-                      start=off+1
-              text=elf.get_section_by_name('.text')
-              code=text.data(); base=text.header.sh_addr
-              md=Cs(CS_ARCH_ARM64,CS_MODE_ARM); md.detail=False
-              history=deque(maxlen=80); following=0; pages={}
-              def imm(s): return int(s.strip().lstrip('#'),0)
-              for ins in md.disasm(code,base):
-                  history.append(ins)
-                  if following:
-                      lines.append(f'  {ins.address:x}: {ins.mnemonic} {ins.op_str}')
-                      following-=1
-                  ops=[x.strip() for x in ins.op_str.split(',')]
-                  if ins.mnemonic=='adrp' and len(ops)>=2:
-                      try: pages[ops[0]]=imm(ops[1])
-                      except ValueError: pass
-                  if ins.mnemonic!='add' or len(ops)<3 or ops[1] not in pages: continue
-                  try: address=pages[ops[1]]+imm(ops[2])
-                  except ValueError: continue
-                  if address not in targets: continue
-                  lines.append(f'XREF target={address:#x} at={ins.address:#x} names={targets[address]!r}')
-                  lines.extend(f'  {x.address:#x}: {x.mnemonic} {x.op_str}' for x in history)
-                  following=80
-              Path('nostalgia-update-xref.txt').write_text('\n'.join(lines)+'\n')
-          PY
-      - name: Record trace
+          {
+            echo '=== dynamic entry symbols ==='
+            nm -D --defined-only native/lib/arm64-v8a/libhorizon_android.so | grep -E 'ANativeActivity|android_main|horizon_on_create|Java_dev_horizon_android_HorizonActivity' || true
+            echo '=== exact string offsets ==='
+            strings -a -t x native/lib/arm64-v8a/libhorizon_android.so | grep -E 'Update check failed|Checking for updates|JunXmas/nos-releases|horizon-update.apk|UpdateChecker|NOS_EDITION|HORIZON_HOME' || true
+            for range in 0x165240c:0x1653570 0x1a0e078:0x1a0e300 0x1a10500:0x1a11538 0x1a11538:0x1a11800 0x2241800:0x2241a00 0x21f9834:0x21f9a80; do
+              echo "=== $range ==="
+              aarch64-linux-gnu-objdump -d --start-address=${range%%:*} --stop-address=${range##*:} native/lib/arm64-v8a/libhorizon_android.so
+            done
+          } > nostalgia-update-xref.txt 2>&1
+      - name: Record bounded trace
         run: |
           git config user.name 'arena-ai-coding-agent[bot]'
           git config user.email '298482267+arena-ai-coding-agent[bot]@users.noreply.github.com'
           git add nostalgia-update-xref.txt
-          git commit -m 'ci: temporary updater xref v2' || true
+          git commit -m 'ci: bounded updater trace v3' || true
           git push origin HEAD:arena/c63d6d4f-volt-plus
