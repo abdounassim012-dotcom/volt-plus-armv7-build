@@ -179,7 +179,7 @@ pub fn verify_native_library(path: &Path) -> Result<()> {
 /// True when this exact supplied runtime and its engine data are prepared. The
 /// native runtime prepares its own edition-specific resources after handoff.
 pub fn ready(home: &Path) -> bool {
-    if !home.join("engine-data.zip").is_file() || !native_library_path(home).is_file() {
+    if !home.join("engine-data.zip").is_file() || verify_native_library(&native_library_path(home)).is_err() {
         return false;
     }
     let Ok(bytes) = fs::read(home.join(SOURCE_FILE)) else {

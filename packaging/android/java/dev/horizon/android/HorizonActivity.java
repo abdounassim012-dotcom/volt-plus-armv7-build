@@ -411,6 +411,11 @@ public final class HorizonActivity extends android.app.NativeActivity {
     }
 
     public void restart() {
+        if (nostalgiaLaunchRequested) {
+            // Returning from the supplied runtime must not retrigger its handoff
+            // in the next process. The initial Volt launcher has this flag false.
+            NostalgiaLaunch.clear(this);
+        }
         runOnUiThread(
                 new Runnable() {
                     @Override
@@ -446,11 +451,11 @@ public final class HorizonActivity extends android.app.NativeActivity {
     @Override protected void onDestroy() {
         unregisterPlatformListeners();
         surfaceHolder = null;
+        MusicPlayer.get().stop();
+        super.onDestroy();
         if (nostalgiaLaunchRequested) {
             NostalgiaLaunch.clear(this);
         }
-        MusicPlayer.get().stop();
-        super.onDestroy();
     }
 
     @Override public void onWindowFocusChanged(boolean hasFocus) {

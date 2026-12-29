@@ -4,7 +4,9 @@ import android.content.Context;
 import java.io.File;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import org.json.JSONObject;
 
 /** One-shot, hash-pinned request shared with the Rust native-activity wrapper. */
 final class NostalgiaLaunch {
@@ -42,6 +44,16 @@ final class NostalgiaLaunch {
             if (!canonicalIsolated.getPath().startsWith(canonicalFiles.getPath() + File.separator)
                     || !canonicalLibrary.getPath().startsWith(
                             canonicalIsolated.getPath() + File.separator)) {
+                return null;
+            }
+            File request = new File(files, REQUEST_FILE);
+            JSONObject json = new JSONObject(
+                    new String(Files.readAllBytes(request.toPath()), StandardCharsets.UTF_8));
+            if (!"1.8.9".equals(json.optString("edition"))
+                    || !LIBRARY_SHA256.equals(json.optString("library_sha256"))
+                    || !canonicalFiles.equals(new File(json.optString("app_home")).getCanonicalFile())
+                    || !canonicalIsolated.equals(new File(json.optString("game_home")).getCanonicalFile())
+                    || !canonicalLibrary.equals(new File(json.optString("library")).getCanonicalFile())) {
                 return null;
             }
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
