@@ -87,6 +87,8 @@ pub(super) struct VoltRuntimeState {
     pub totem_pops_total: u32,
     /// Earliest tick the next totem may be swapped in (#148 and #6 share it).
     pub next_totem_swap_tick: u64,
+    /// Whether the last ping reading was over the warning threshold (#150).
+    pub ping_was_bad: bool,
     pub totem_pop_feed: VecDeque<(String, u64)>,
 
     /// Last tick's health, to see a hit land (#92..#94).
@@ -1924,6 +1926,18 @@ impl Game<'_> {
         self.tick_pvp_hits();
         self.tick_pvp_input();
         self.tick_auto_login();
+        // #150: one warning when the connection turns bad, not one per tick.
+        if self.settings.extras.volt.ping_warning.enabled
+            && self.ticks % 20 == 0
+            && let Some(ms) = self.debug_charts.ping.latest()
+        {
+            let bad = ms >= 250;
+            let was_bad = self.extras.volt.ping_was_bad;
+            if bad && !was_bad {
+                self.volt_push_toast(crate::lang::template("Ping {} ms", &[&ms.to_string()]));
+            }
+            self.extras.volt.ping_was_bad = bad;
+        }
         self.audio.muffle = self.settings.extras.volt.sound_muffler.clone();
         self.ui.chat.volt_chat = self.settings.extras.volt.chat_tweaks.clone();
         self.ui.chat.volt_mention = self.settings.extras.volt.chat_mention.clone();
@@ -3143,6 +3157,17 @@ impl Game<'_> {
         if v.armor_pieces.enabled {
             let worn = self.armor.iter().filter(|s| s.is_some()).count();
             pill(batch, &crate::lang::template("Armor {}/4", &[&worn.to_string()]), (190, 200, 240));
+        }
+        if v.server_info.enabled
+            && let Some(remote) = self.remote.as_ref()
+        {
+            let brand = remote.brand.trim();
+            if !brand.is_empty() && brand != "unknown" {
+                pill(batch, &crate::lang::template("Server {}", &[brand]), (200, 210, 240));
+            }
+            if let Some(ms) = self.debug_charts.ping.latest().filter(|&ms| ms > 0) {
+                pill(batch, &crate::lang::template("{} ms", &[&ms.to_string()]), (180, 230, 190));
+            }
         }
         if v.inventory_items.enabled {
             let stacks = self.inventory.iter().filter(|s| s.is_some()).count();

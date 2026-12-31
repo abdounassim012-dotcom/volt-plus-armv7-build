@@ -2519,5 +2519,11 @@
   "Outlines the player or mob you aim at inside 3.0m, in your color and thickness. Mod 20 draws outlines on every entity": "Outlines the player or mob you aim at inside 3.0m, in your color and thickness. Mod 20 draws outlines on every entity",
   "Box Thickness": "Box Thickness",
   "Line thickness of the target box in pixels": "Line thickness of the target box in pixels",
-  "{} px": "{} px"
+  "{} px": "{} px",
+  "Server Info Pill": "Server Info Pill",
+  "Shows the server's software brand and your ping, so you know what you are playing on": "Shows the server's software brand and your ping, so you know what you are playing on",
+  "Ping Warning": "Ping Warning",
+  "Warns once when your ping crosses 250 ms, so a lag spike is not a mystery": "Warns once when your ping crosses 250 ms, so a lag spike is not a mystery",
+  "Server {}": "Server {}",
+  "Ping {} ms": "Ping {} ms"
 }

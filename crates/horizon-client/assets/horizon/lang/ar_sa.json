@@ -2519,5 +2519,11 @@
   "Outlines the player or mob you aim at inside 3.0m, in your color and thickness. Mod 20 draws outlines on every entity": "يرسم إطاراً حول اللاعب أو الوحش الذي تصوّبه داخل 3.0م، بلونك وسماكتك. المود 20 يرسم الإطارات على كل الكيانات",
   "Box Thickness": "سماكة الإطار",
   "Line thickness of the target box in pixels": "سماكة خط إطار الهدف بالبكسل",
-  "{} px": "{} بكسل"
+  "{} px": "{} بكسل",
+  "Server Info Pill": "معلومات السرفر",
+  "Shows the server's software brand and your ping, so you know what you are playing on": "يظهر برنامج السرفر وزمن استجابتك لتعرف على ماذا تلعب",
+  "Ping Warning": "تنبيه الاستجابة",
+  "Warns once when your ping crosses 250 ms, so a lag spike is not a mystery": "ينبّه مرة واحدة عند تجاوز الاستجابة 250 مللي ثانية",
+  "Server {}": "السرفر {}",
+  "Ping {} ms": "الاستجابة {} مللي ثانية"
 }
