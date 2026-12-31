@@ -149,7 +149,13 @@ def main():
     compiler_target = 'armv7a-linux-androideabi' if args.abi == 'armeabi-v7a' else target
     legacy = args.abi in ('armeabi-v7a', 'x86')
     min_sdk = 26
-    features = ['--no-default-features', '--features', 'audio'] if legacy else []
+    # 32-bit ARM keeps the mod runtime: wasmtime builds for armv7 and runs components on
+    # Pulley, its interpreter, which it picks by itself when Cranelift has no backend for
+    # the target (crates/wasmtime/build.rs: default_target_pulley).
+    legacy_features = os.environ.get('VOLT_LEGACY_FEATURES') or (
+        'audio,mods' if args.abi == 'armeabi-v7a' else 'audio'
+    )
+    features = ['--no-default-features', '--features', legacy_features] if legacy else []
     manifests = [(['-p', 'horizon-android'], features)]
     environment = dict(os.environ)
     environment['PATH'] = os.pathsep.join([str(ndk / 'bin'), str(args.java_home / 'bin'), environment['PATH']])
@@ -162,6 +168,11 @@ def main():
     environment[f'CXX_{triple}'] = str(ndk / 'bin' / (compiler_target + str(min_sdk) + '-clang++' + ('.cmd' if os.name == 'nt' else '')))
     environment[f'AR_{triple}'] = str(ndk / 'bin' / ('llvm-ar' + suffix))
     environment[f'CARGO_TARGET_{triple.upper()}_LINKER'] = str(clang)
+    # Local: lld needs more RAM than this machine has for the cdylib link, so link with
+    # mold through a clang wrapper. Set here (not per-command) so every crate shares one
+    # fingerprint and nothing is rebuilt twice.
+    if args.abi == 'armeabi-v7a' and Path('/tmp/clang-mold').is_file():
+        environment[f'CARGO_TARGET_{triple.upper()}_LINKER'] = '/tmp/clang-mold'
     environment['CARGO_PROFILE_DEV_DEBUG'] = '0'
     environment['HORIZON_ANDROID_PUBLIC'] = '1' if public_tables else '0'
     try:

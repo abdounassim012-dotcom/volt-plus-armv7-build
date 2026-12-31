@@ -109,8 +109,12 @@ def write_json(path, data):
 
 
 def digest(path, algorithm):
+    # Python 3.10 has no hashlib.file_digest (3.11+), so hash in chunks.
+    h = hashlib.new(algorithm)
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream, algorithm).hexdigest()
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def free_port():

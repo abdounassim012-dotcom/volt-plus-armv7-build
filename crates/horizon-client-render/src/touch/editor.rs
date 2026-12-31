@@ -104,6 +104,9 @@ pub struct Editor {
     pub editing_button_label: bool,
     /// Buffer for the custom button name being typed.
     pub button_label_input: String,
+    /// A button was just added: its name field opens as soon as the input picker closes,
+    /// so the player types the name instead of keeping the automatic "BTN n".
+    pub pending_name_prompt: Option<usize>,
 }
 
 enum Drag {
@@ -165,6 +168,7 @@ impl TouchControls {
             duplicate_conflict_target: None,
             editing_button_label: false,
             button_label_input: String::new(),
+            pending_name_prompt: None,
         });
     }
     pub fn cancel_editor(&mut self) {

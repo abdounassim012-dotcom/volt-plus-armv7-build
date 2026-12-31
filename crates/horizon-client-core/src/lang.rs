@@ -72,6 +72,26 @@ impl ResourceSource for Bundled {
             "assets/horizon/lang/tr_tr.json" => {
                 include_str!("../../horizon-client/assets/horizon/lang/tr_tr.json")
             }
+            "assets/horizon/lang/ar_sa.json"
+            | "assets/horizon/lang/ar_eg.json"
+            | "assets/horizon/lang/ar_ma.json"
+            | "assets/horizon/lang/ar_dz.json"
+            | "assets/horizon/lang/ar_tn.json"
+            | "assets/horizon/lang/ar_ae.json"
+            | "assets/horizon/lang/ar_kw.json"
+            | "assets/horizon/lang/ar_qa.json"
+            | "assets/horizon/lang/ar_bh.json"
+            | "assets/horizon/lang/ar_om.json"
+            | "assets/horizon/lang/ar_jo.json"
+            | "assets/horizon/lang/ar_lb.json"
+            | "assets/horizon/lang/ar_sy.json"
+            | "assets/horizon/lang/ar_iq.json"
+            | "assets/horizon/lang/ar_ye.json"
+            | "assets/horizon/lang/ar_ly.json"
+            | "assets/horizon/lang/ar_sd.json"
+            | "assets/horizon/lang/ar" => {
+                include_str!("../../horizon-client/assets/horizon/lang/ar_sa.json")
+            }
             "assets/horizon/lang/es_es.json"
             | "assets/horizon/lang/es_ar.json"
             | "assets/horizon/lang/es_cl.json"

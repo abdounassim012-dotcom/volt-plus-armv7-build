@@ -124,6 +124,10 @@ pub struct Font {
     /// The atlas rects of the sheets under `textures/font`.
     sheets: HashMap<String, Rect>,
     missing: Glyph,
+    /// Arabic fallback, built the first time an Arabic character is drawn: the stock font
+    /// has no Arabic at all (26.3's `include/unifont.json` lists no providers), and
+    /// `bidi::shape` emits joined presentation forms the bitmap sheets do not cover.
+    arabic: RefCell<Option<Box<TrueType>>>,
     white: Rect,
     root: PathBuf,
     /// Atlas size and the reserved dynamic region (y, height).
@@ -402,6 +406,30 @@ fn load_true_type(root: &Path, p: &serde_json::Value) -> Option<TrueType> {
         shift: (shift.0 * oversample, shift.1 * oversample),
     })
 }
+/// Whether `c` is Arabic script, the presentation forms `bidi::shape` emits included.
+fn is_arabic(c: char) -> bool {
+    matches!(
+        c as u32,
+        0x0600..=0x06FF | 0x0750..=0x077F | 0x08A0..=0x08FF | 0xFB50..=0xFDFF | 0xFE70..=0xFEFC
+    )
+}
+
+/// The bundled Arabic font: Noto Naskh Arabic covers the Arabic block and Presentation
+/// Forms-B (U+FE70..FEFC), which is exactly what the shaped text asks for.
+fn arabic_font() -> TrueType {
+    let font =
+        ab_glyph::FontVec::try_from_vec(include_bytes!("../assets/fonts/NotoNaskhArabic.ttf").to_vec())
+            .expect("bundled Arabic font");
+    TrueType {
+        font,
+        ids: HashMap::new(),
+        // 32 px to the em at 4x oversampling: advances land on the 8 px bitmap grid.
+        scale: ab_glyph::PxScale::from(32.0),
+        oversample: 4.0,
+        shift: (0.0, 0.0),
+    }
+}
+
 impl TrueType {
     /// The advance in GUI pixels: hinted FreeType advances are whole
     /// oversampled pixels.
@@ -594,6 +622,7 @@ impl Font {
                 offset: 1.0,
             },
             white,
+            arabic: RefCell::new(None),
             root: root.to_owned(),
             atlas,
             region,
@@ -706,9 +735,35 @@ impl Font {
         if let Some(g) = set.glyphs.get(&c) {
             return *g;
         }
-        let glyph = self.resolve(set, region, c).unwrap_or(self.missing);
+        let glyph = match self.resolve(set, region, c) {
+            Some(g) => g,
+            None if is_arabic(c) => self.arabic_glyph(region, c).unwrap_or(self.missing),
+            None => self.missing,
+        };
         set.glyphs.insert(c, glyph);
         glyph
+    }
+    /// A character from the bundled Arabic font, rasterized at the bitmap font's size.
+    /// `bidi::shape` already turned the letters into their joined presentation forms, so
+    /// nothing is shaped here.
+    fn arabic_glyph(&self, region: &mut Region, c: char) -> Option<Glyph> {
+        let mut slot = self.arabic.borrow_mut();
+        let ttf = slot.get_or_insert_with(|| Box::new(arabic_font()));
+        let id = ttf.font.glyph_id(c);
+        if id.0 == 0 {
+            return None;
+        }
+        let (glyph, bitmap) = ttf.glyph(id);
+        match bitmap {
+            Some((w, h, rgba)) => {
+                let (x, y) = region.place(w, h, rgba, self.atlas, self.region)?;
+                Some(Glyph {
+                    rect: Some(glyph_rect(x, y, w, h, self.atlas)),
+                    ..glyph
+                })
+            }
+            None => Some(glyph),
+        }
     }
     fn resolve(&self, set: &mut FontSet, region: &mut Region, c: char) -> Option<Glyph> {
         let (uniform, japanese) = (self.uniform, self.japanese);

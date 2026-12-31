@@ -8262,7 +8262,13 @@ pub fn draw_hud_editor(
         let dw = (w - 16.0).clamp(350.0, 640.0);
         let dh = (h - 12.0).clamp(300.0, 424.0);
         let dx = (w - dw) * 0.5;
-        let dy = (h - dh) * 0.5;
+        // While a button name is being typed the on-screen keyboard covers the bottom of a
+        // small screen, so the panel sits at the top instead of centred.
+        let dy = if ed.editing_button_label {
+            6.0
+        } else {
+            (h - dh) * 0.5
+        };
 
         // Material Design 3 Expressive Tonal Surface Palette synchronized with active theme
         let st_outer = theme.bg_solid;
@@ -10275,6 +10281,15 @@ pub fn touch_hud_editor(
                                                     tc.settings.save_async();
                                                 }
                                                 ed.picker_step = PickerStep::None;
+                                                if let Some(idx) = ed.pending_name_prompt.take() {
+                                                    ed.selected_custom = Some(idx);
+                                                    ed.selected = None;
+                                                    ed.button_label_input.clear();
+                                                    ed.props_open = true;
+                                                    ed.editing_button_label = true;
+                                                    ed.keyboard_request = true;
+                                                    ed.status_msg = Some("Type the button's name, then press Enter.".into());
+                                                }
                                                 ed.status_msg = Some(format!(
                                                     "Assigned key '{lbl}' to Event Slot #{}.",
                                                     event_slot + 1
@@ -10605,6 +10620,15 @@ pub fn touch_hud_editor(
                     }
                     if inside([dx + 24.0 + cw, dy + 180.0, cw, 36.0]) || !inside([dx, dy, dw, dh]) {
                         ed.picker_step = PickerStep::None;
+                        if let Some(idx) = ed.pending_name_prompt.take() {
+                            ed.selected_custom = Some(idx);
+                            ed.selected = None;
+                            ed.button_label_input.clear();
+                            ed.props_open = true;
+                            ed.editing_button_label = true;
+                            ed.keyboard_request = true;
+                            ed.status_msg = Some("Type the button's name, then press Enter.".into());
+                        }
                         tc.clicked = true;
                         return false;
                     }
@@ -10682,6 +10706,15 @@ pub fn touch_hud_editor(
                                 tc.settings.save_async();
                             }
                             ed.picker_step = PickerStep::None;
+                            if let Some(idx) = ed.pending_name_prompt.take() {
+                                ed.selected_custom = Some(idx);
+                                ed.selected = None;
+                                ed.button_label_input.clear();
+                                ed.props_open = true;
+                                ed.editing_button_label = true;
+                                ed.keyboard_request = true;
+                                ed.status_msg = Some("Type the button's name, then press Enter.".into());
+                            }
                             ed.status_msg = Some(format!(
                                 "Assigned '{lbl}' to Event Slot #{}.",
                                 event_slot + 1
@@ -10701,7 +10734,12 @@ pub fn touch_hud_editor(
             let dw = (w - 16.0).clamp(350.0, 640.0);
             let dh = (h - 12.0).clamp(300.0, 424.0);
             let dx = (w - dw) * 0.5;
-            let dy = (h - dh) * 0.5;
+            // Same as the drawing: at the top while the keyboard is up for a button name.
+            let dy = if ed.editing_button_label {
+                6.0
+            } else {
+                (h - dh) * 0.5
+            };
 
             // Close via top-left [X] button, top-right [✓ Done] button, or outside tap
             if inside([dx + 12.0, dy + 9.0, 26.0, 26.0])
@@ -11365,6 +11403,7 @@ pub fn touch_hud_editor(
                                 tc.settings.save_async();
                                 ed.selected_custom = Some(idx);
                                 ed.selected = None;
+                                ed.pending_name_prompt = Some(idx);
                             }
                             if ed.selected_custom.is_some() {
                                 ed.picker_step = PickerStep::AskInputType { event_slot: slot };
@@ -11683,6 +11722,7 @@ pub fn touch_hud_editor(
                                 ed.selected_custom = Some(idx);
                                 ed.selected = None;
                                 ed.props_open = true;
+                                ed.pending_name_prompt = Some(idx);
                                 ed.props_tab = 2;
                                 if !is_goy {
                                     ed.picker_step = PickerStep::AskInputType { event_slot: 0 };

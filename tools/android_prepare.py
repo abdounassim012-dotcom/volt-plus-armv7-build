@@ -178,7 +178,11 @@ def package_resources(version, private):
                 archive.write(path, path.relative_to(resources).as_posix())
     temporary.replace(bundle)
     with bundle.open('rb') as stream:
-        digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+        # Python 3.10 has no hashlib.file_digest (3.11+).
+        h = hashlib.sha256()
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            h.update(chunk)
+        digest = h.hexdigest()
     config = {'version': version, 'url': f'http://127.0.0.1:8123/{bundle.name}', 'sha256': digest, 'size': bundle.stat().st_size}
     (serve / 'bootstrap.json').write_text(json.dumps(config, indent=2))
     print(f'Private resource bundle: {bundle}\nStart: python -m http.server 8123 --bind 127.0.0.1 --directory "{serve}"', flush=True)

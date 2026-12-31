@@ -96,3 +96,14 @@ inherits = "release"
 lto = false
 codegen-units = 16
 incremental = true
+
+# horizon-client is one huge crate; on a 2 GB machine rustc's peak with 16 codegen
+# units is killed by the OOM killer, so split its codegen into many small units.
+# Same optimisation level, lower peak memory.
+[profile.fast.package.horizon-client]
+codegen-units = 256
+
+# The Android cdylib links everything; same reason as above.
+[profile.fast.package.horizon-android]
+codegen-units = 1
+opt-level = 0
