@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Hardware-accelerated background music player for Volt+.
+ * Hardware-accelerated background music player for Zemix.
  * Runs on its own looper thread so playback, redirect/mirror resolution, and
  * progressive stream buffering never block the Vulkan game render thread.
  */

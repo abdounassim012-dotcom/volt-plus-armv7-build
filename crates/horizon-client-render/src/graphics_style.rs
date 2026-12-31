@@ -62,7 +62,7 @@ pub const STYLE: Style = Style {
     header_height: 16.0,
     band: 33.0,
     title_color: u32::MAX,
-    // Volt Plus: lighter Volt Graphics violet section headings & muted text.
+    // Zemix: lighter Volt Graphics violet section headings & muted text.
     header_color: opaque(180, 164, 255),
     description_color: opaque(196, 194, 214),
     cost_colors: [

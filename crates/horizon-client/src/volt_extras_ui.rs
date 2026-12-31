@@ -1,5 +1,5 @@
 //! UI metadata, Modrinth icon fetching, and per-mod settings rows/actions
-//! for all 147 built-in Volt+ Extras mods inside the Control Hub.
+//! for all 147 built-in Zemix Extras mods inside the Control Hub.
 use crate::extras::{
     VOLT_MODS, VoltExtras, VoltModCategory, VoltModKeybind, VoltQuickAction, volt_mod_enabled,
 };

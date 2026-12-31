@@ -113,7 +113,7 @@ def populate_from_run(run_id: str, repo: str, out_dir: Path, manifest: dict, run
                 "status": "ready",
                 "tag_name": f"v{version}",
                 "version": version,
-                "name": f"Volt Launcher Plus {version}",
+                "name": f"Zemix {version}",
                 "published_at": run_meta.get("createdAt") or "",
                 "commit": sha,
                 "notes": (
@@ -139,7 +139,7 @@ def populate_from_run(run_id: str, repo: str, out_dir: Path, manifest: dict, run
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True)
-    parser.add_argument("--run-id", help="Exact Volt Plus APK workflow run ID to bundle")
+    parser.add_argument("--run-id", help="Exact Zemix APK workflow run ID to bundle")
     parser.add_argument("--site", type=Path, default=Path("_site"))
     args = parser.parse_args()
 
@@ -159,7 +159,7 @@ def main() -> int:
         "status": "pending_deploy",
         "tag_name": "v1.1.4",
         "version": "1.1.4",
-        "name": "Volt Plus Release",
+        "name": "Zemix Release",
         "published_at": "",
         "notes": "Official signed Release APK builds (64-bit arm64-v8a, 32-bit armeabi-v7a, and Universal).",
         "assets": {},

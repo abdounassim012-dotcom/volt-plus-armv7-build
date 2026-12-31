@@ -1900,7 +1900,7 @@ impl Launcher {
         ui.rounded(12.0, 8.0, 198.0, 40.0, 20.0, my3_surface());
         ui.border(12.0, 8.0, 198.0, 40.0, 20.0, my3_border());
         ui.text(Face::SemiBold, 19.0, 24.0, 14.0, my3_text(), "V+");
-        ui.text(Face::SemiBold, 12.5, 55.0, 11.0, my3_text(), "Volt launcher plus");
+        ui.text(Face::SemiBold, 12.5, 55.0, 11.0, my3_text(), "Zemix");
         ui.text(Face::Regular, 9.0, 55.0, 28.0, my3_muted(), &format!("Android {}", crate::backend::VERSION));
         let account_rect = [12.0, 54.0, 100.0, 36.0];
         ui.rounded(account_rect[0], account_rect[1], account_rect[2], account_rect[3], 18.0, my3_surface());
@@ -7185,7 +7185,7 @@ impl Launcher {
             title_x,
             head_y + 2.0,
             my3_text(),
-            "Volt Plus Update",
+            "Zemix Update",
         );
         let badge_text = format!(
             "v{}  →  v{}",
@@ -8440,7 +8440,7 @@ impl Launcher {
                     ),
                     (
                         "Keep screen from turning off",
-                        "Prevent the display from sleeping while Volt Plus is open",
+                        "Prevent the display from sleeping while Zemix is open",
                         SettingControl::Toggle(c.screen.keep_screen_on, Action::KeepScreenOn),
                     ),
                     (
@@ -8606,7 +8606,7 @@ impl Launcher {
                     ),
                     (
                         "Enable Discord Rich Presence",
-                        "Show detailed Volt+ status on Discord (mode, server, dimension, players, biome & health)",
+                        "Show detailed Zemix status on Discord (mode, server, dimension, players, biome & health)",
                         SettingControl::Toggle(
                             opts.extras.discord_presence,
                             Action::ToggleDiscordPresence,
@@ -10294,7 +10294,7 @@ impl Launcher {
 
                 let (sub_text, sub_color) = match &status {
                     crate::updater::UpdateStatus::Checking => (
-                        "Checking GitHub Releases for the latest Volt Plus update...".to_owned(),
+                        "Checking GitHub Releases for the latest Zemix update...".to_owned(),
                         my3_muted(),
                     ),
                     crate::updater::UpdateStatus::Available(info) => (
@@ -10326,7 +10326,7 @@ impl Launcher {
                         my3_accent(),
                     ),
                     crate::updater::UpdateStatus::Downloaded { version, .. } => (
-                        format!("Volt Plus v{version} downloaded — tap Install Now"),
+                        format!("Zemix v{version} downloaded — tap Install Now"),
                         my3_accent(),
                     ),
                     crate::updater::UpdateStatus::Error(err) => (
@@ -11224,19 +11224,19 @@ impl Launcher {
             Some(Action::GameFiles) => {
                 self.catalog.status = if crate::platform::open_documents(crate::document_store::ROOT) {
                     "Game files opened. Worlds, mods, packs, shaders, screenshots and reports are available here."
-                } else { "Open system Files > Volt Plus." }.into();
+                } else { "Open system Files > Zemix." }.into();
             }
             Some(Action::ScreenshotFiles) => {
                 let id = crate::document_store::folder_id(self.catalog.config.profile, "screenshots");
                 self.catalog.status = if crate::platform::open_documents(&id) {
                     "Screenshots directory opened in Android Files."
-                } else { "Open system Files > Volt Plus > Screenshots." }.into();
+                } else { "Open system Files > Zemix > Screenshots." }.into();
             }
             Some(Action::WorldFiles) => {
                 let id = crate::document_store::folder_id(self.catalog.config.profile, "worlds");
                 self.catalog.status = if crate::platform::open_documents(&id) {
                     "Copy a complete world folder to back up or import. Finish copying before Play; never replace an existing world silently."
-                } else { "Open system Files > Volt Plus > Worlds. Copy complete world folders while the game is closed." }.into();
+                } else { "Open system Files > Zemix > Worlds. Copy complete world folders while the game is closed." }.into();
             }
             Some(Action::WorkerLimit) => self.open_chooser(chooser::Kind::WorkerLimit),
             Some(Action::ChooseWorkerLimit(limit)) => {
@@ -12086,7 +12086,7 @@ impl Launcher {
                 self.catalog.status = if crate::platform::open_documents("reports") {
                     "Opened Reports folder in system Files.".into()
                 } else {
-                    "Reports are saved under Volt Plus > Reports.".into()
+                    "Reports are saved under Zemix > Reports.".into()
                 };
             }
             Some(Action::ToggleLauncherAnimations) => {
@@ -13702,7 +13702,7 @@ impl Launcher {
         match step {
             0 => (
                 Icon::HorizonLogo,
-                "Welcome to Volt Launcher Plus",
+                "Welcome to Zemix",
                 "Here is a quick interactive tour of every tab and option on your dashboard. Tap anywhere to continue, or tap Skip anytime.",
                 [8.0, 4.0, 206.0, 48.0],
             ),
@@ -13757,7 +13757,7 @@ impl Launcher {
             9 => (
                 Icon::Installed,
                 "Installed & File Manager",
-                "Toggle installed mods, packs, shaders, and bundled Volt+ extras, or manage files directly in the built-in File Manager.",
+                "Toggle installed mods, packs, shaders, and bundled Zemix extras, or manage files directly in the built-in File Manager.",
                 content_rect,
             ),
             10 => (
@@ -13789,7 +13789,7 @@ impl Launcher {
                 (
                     Icon::Check,
                     "You Are Ready to Play!",
-                    "That covers every tab and option on your Volt+ dashboard. Tap anywhere to close this guide and jump into Minecraft 26.3.",
+                    "That covers every tab and option on your Zemix dashboard. Tap anywhere to close this guide and jump into Minecraft 26.3.",
                     [
                         play_rect[0] - 6.0,
                         play_rect[1] - 6.0,

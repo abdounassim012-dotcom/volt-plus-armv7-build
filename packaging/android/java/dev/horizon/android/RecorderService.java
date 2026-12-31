@@ -158,7 +158,7 @@ public final class RecorderService extends Service {
     }
 
     private void startForegroundNotice() {
-        String title = "Volt Plus is recording";
+        String title = "Zemix is recording";
         String text = "Tap the overlay to stop";
         Notification.Builder builder;
         if (Build.VERSION.SDK_INT >= 26) {

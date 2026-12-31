@@ -521,7 +521,7 @@ pub struct Frame<'a> {
     pub outline_after_terrain: bool,
     /// `BlockOutlineRenderState.highContrast`: a thick black outline under a bright one.
     pub outline_high_contrast: bool,
-    /// Optional Volt+ Extras `Blocks Outline` customization (color, width, backing).
+    /// Optional Zemix Extras `Blocks Outline` customization (color, width, backing).
     pub outline_style: Option<OutlineStyle>,
     /// `lines` with a colour and pixel width (`gizmos::camera_relative`):
     /// the fishing line and debug gizmos, depth tested, then gizmos drawn

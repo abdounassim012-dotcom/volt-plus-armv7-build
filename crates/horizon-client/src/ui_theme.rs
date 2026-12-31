@@ -475,7 +475,7 @@ static HORIZON_LOGO_RUNS: [(u8, u8, u8, u8, u8); 998] = [
 fn icon_hit(icon: Icon, u: f32, v: f32) -> bool {
     match icon {
         Icon::HorizonLogo => {
-            // Volt+ "V+" mark: bold V on the left, crisp + on the right.
+            // Zemix "V+" mark: bold V on the left, crisp + on the right.
             let v_left = seg_dist(u, v, 0.14, 0.24, 0.34, 0.78) <= 0.085;
             let v_right = seg_dist(u, v, 0.34, 0.78, 0.54, 0.24) <= 0.085;
             let plus_h = seg_dist(u, v, 0.60, 0.50, 0.88, 0.50) <= 0.075;
@@ -3903,7 +3903,7 @@ fn wordmark(atlas: &HudAtlas, batch: &mut HudBatch) {
     let top = (ui.h - block) / 2.0;
     let cx = ui.w / 2.0;
 
-    // Crisp Volt+ V+ emblem badge centered symmetrically above the wordmark
+    // Crisp Zemix V+ emblem badge centered symmetrically above the wordmark
     let mark_s = (size * 0.78).clamp(34.0, 62.0);
     let mark_cy = (top - mark_s * 0.74).max(mark_s * 0.62);
     let badge_w = mark_s * 1.32;
@@ -3937,7 +3937,7 @@ fn wordmark(atlas: &HudAtlas, batch: &mut HudBatch) {
     ui.text(Face::SemiBold, mark_font, mark_tx, mark_ty, BOOT_TEXT, "V");
     ui.text(Face::SemiBold, mark_font, mark_tx + v_w, mark_ty, accent, "+");
 
-    ui.text_centered(Face::SemiBold, size, cx, top, BOOT_TEXT, "Volt+");
+    ui.text_centered(Face::SemiBold, size, cx, top, BOOT_TEXT, "Zemix");
     let sub_y = top + size * 1.45 + small * 0.6;
     ui.text_centered(
         Face::Mono,
@@ -3945,7 +3945,7 @@ fn wordmark(atlas: &HudAtlas, batch: &mut HudBatch) {
         cx,
         sub_y,
         BOOT_LOG,
-        "Volt Launcher Plus",
+        "Zemix",
     );
 
     // Symmetrical centered startup progress bar below the tagline

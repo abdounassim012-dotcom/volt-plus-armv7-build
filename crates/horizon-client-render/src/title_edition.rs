@@ -3,7 +3,7 @@
 //! Vanilla's `textures/gui/title/edition.png` reads "JAVA EDITION". Horizon
 //! never ships Mojang's art, so the banner is rebuilt at load time from the
 //! player's own texture: "EDITION" is kept column for column, and V, O, L, T
-//! and "+" are Volt Plus's own glyphs (MIT, the rectangles below), drawn the
+//! and "+" are Zemix's own glyphs (MIT, the rectangles below), drawn the
 //! way the texture's letters are built (a face with darker sides and a light
 //! bottom edge, a dark extrusion under it, a black outline and a soft rim) in
 //! the shades sampled from the texture itself. Only vanilla 26.3's exact
@@ -35,7 +35,7 @@ const GLYPH_COUNT: usize = 5;
 /// The first face column, as "JAVA"'s.
 const FIRST_FACE: usize = 4;
 
-/// Volt Plus's V, O, L, T and "+": face rectangles `[x0, y0, x1, y1)` in texels
+/// Zemix's V, O, L, T and "+": face rectangles `[x0, y0, x1, y1)` in texels
 /// from the face's top-left, 36 wide and 39 tall, with 10-11 texel stems and
 /// 9-11 texel bars, stepped so the letters block up like the texture's own.
 const V: &[[usize; 4]] = &[

@@ -1845,7 +1845,7 @@ impl Default for OptionsUi {
         }
     }
 }
-/// Volt Plus: all Volt+ Settings screens share the brighter Volt Graphics frosted slate &
+/// Zemix: all Zemix Settings screens share the brighter Volt Graphics frosted slate &
 /// violet theme (ABGR layout matching `crate::hud::rgba(r, g, b, a)`), while `Page::Main`
 /// remains classic vanilla.
 const fn volt_rgba(r: u8, g: u8, b: u8, a: u8) -> u32 {
@@ -4273,7 +4273,7 @@ impl OptionsUi {
         }
     }
 
-    /// Volt Graphics chrome on Volt+ Settings sub-pages: a thin violet rule under
+    /// Volt Graphics chrome on Zemix Settings sub-pages: a thin violet rule under
     /// the title, a subtle white rule above the footer, and a violet rail down the left edge.
     fn draw_warm_chrome(&self, batch: &mut HudBatch, atlas: &HudAtlas) {
         let page = self.page();

@@ -104,7 +104,7 @@ def main():
     parser.add_argument('--rust-only', action='store_true', help='Build the Rust host without touching shared APK staging')
     parser.add_argument('--release-candidate', action='store_true', help='Build a non-debuggable candidate and audit privacy; this does not authorize redistribution of bundled game resources')
     parser.add_argument('--public', action='store_true', help='Distribution APK: generated tables only; original resources download from Mojang')
-    parser.add_argument('--debug-apk', action='store_true', help='Debuggable side-by-side testing copy of the Volt Plus APK (vp.net.voltplus.debug / Volt Plus Debug)')
+    parser.add_argument('--debug-apk', action='store_true', help='Debuggable side-by-side testing copy of the Zemix APK (vp.net.voltplus.debug / Zemix Debug)')
     parser.add_argument('--release-version-code', type=int, help='Version code for the standard package (must exceed the installed version)')
     parser.add_argument('--dev-build', help='Public, non-debuggable dev channel label (separate .dev package)')
     parser.add_argument('--dev-version-code', type=int, help='Monotonically increasing dev channel version code')
@@ -240,7 +240,7 @@ def main():
     if not key.exists():
         print('WARNING: packaging/android/volt-dev.keystore is missing; generating a '
               'throwaway key, so this APK will NOT install over an earlier build', flush=True)
-        run([args.java_home / 'bin' / ('keytool' + suffix), '-genkeypair', '-keystore', key, '-storepass', 'voltdev', '-keypass', 'voltdev', '-alias', 'voltdev', '-keyalg', 'RSA', '-validity', '10950', '-dname', 'CN=Volt Plus Development, O=Volt Plus, C=MA'])
+        run([args.java_home / 'bin' / ('keytool' + suffix), '-genkeypair', '-keystore', key, '-storepass', 'voltdev', '-keypass', 'voltdev', '-alias', 'voltdev', '-keyalg', 'RSA', '-validity', '10950', '-dname', 'CN=Zemix Development, O=Zemix, C=MA'])
     gradle = args.gradle
     if gradle is None:
         candidates = list((Path.home() / '.gradle/wrapper/dists/gradle-8.14-all').glob('*/gradle-8.14/bin/gradle' + ('.bat' if os.name == 'nt' else '')))
@@ -250,7 +250,7 @@ def main():
     environment['ANDROID_HOME'] = str(args.sdk)
     variant = 'release' if args.release_candidate else 'debug'
     if args.debug_apk:
-        dev_properties = ['-PappId=vp.net.voltplus.debug', '-PappLabel=Volt Plus Debug']
+        dev_properties = ['-PappId=vp.net.voltplus.debug', '-PappLabel=Zemix Debug']
         if args.dev_build:
             dev_properties += ['-PdevBuild=' + args.dev_build, '-PdevVersionCode=' + str(args.dev_version_code)]
     else:

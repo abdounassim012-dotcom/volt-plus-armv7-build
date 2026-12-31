@@ -1,5 +1,5 @@
-//! Built-in Volt+ Extras mods (all 92 mods), off by default and controlled
-//! from the `Volt+ Extras` tab in the Control Hub.
+//! Built-in Zemix Extras mods (all 92 mods), off by default and controlled
+//! from the `Zemix Extras` tab in the Control Hub.
 use super::{Dim, Game, Screen};
 use horizon_client::{
     brewing,
@@ -59,7 +59,7 @@ pub(super) struct DamagePopup {
     pub created_tick: u64,
 }
 
-/// Runtime state for all 92 built-in Volt+ Extras mods.
+/// Runtime state for all 92 built-in Zemix Extras mods.
 #[derive(Default)]
 pub(super) struct VoltRuntimeState {
     pub freecam_active: bool,
@@ -1038,7 +1038,7 @@ impl Game<'_> {
             if cfg.show_chat_feed {
                 self.ui.chat.add(
                     &self.gui.atlas,
-                    Text::literal(format!("[Volt+] {who} popped a Totem of Undying!")),
+                    Text::literal(format!("[Zemix] {who} popped a Totem of Undying!")),
                     None,
                     ChatSource::Client,
                     self.ticks,
@@ -2756,7 +2756,7 @@ impl Game<'_> {
     }
 
     // =========================================================================
-    // 8. Screen Projection & Full Volt+ Extras HUD Drawing
+    // 8. Screen Projection & Full Zemix Extras HUD Drawing
     // =========================================================================
 
     fn world_to_screen(&self, pos: [f64; 3], wi: i32, hi: i32) -> Option<[f32; 2]> {
