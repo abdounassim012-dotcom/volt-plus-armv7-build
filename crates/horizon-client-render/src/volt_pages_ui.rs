@@ -331,9 +331,9 @@ impl VoltModsUi {
             }
         }
         let header = if q.is_empty() {
-            format!("Mods / {}", self.tab.label())
+            horizon_client_core::lang::template("Mods / {}", &[self.tab.label()])
         } else {
-            format!("Mods / Search: {}", query.trim())
+            horizon_client_core::lang::template("Mods / Search: {}", &[query.trim()])
         };
         (header, out)
     }
@@ -448,7 +448,7 @@ impl VoltModsUi {
         batch.text(atlas, " Mods", geom.side_x + side_dx + vw, geom.brand_y + 1.0, pal.accent_hi, true);
         batch.text(
             atlas,
-            &format!("{} installed", s.mods.installed.len()),
+            &horizon_client_core::lang::template("{} installed", &[&s.mods.installed.len().to_string()]),
             geom.side_x + side_dx,
             geom.brand_y + 12.0,
             pal.text_dim,
@@ -727,7 +727,11 @@ impl VoltModsUi {
                     sr.w - 4.0,
                     with_alpha(pal.text_primary, content_alpha),
                 );
-                crate::widgets::record(&format!("{}: settings", installed.title), sr.array(), true);
+                crate::widgets::record(
+                    &horizon_client_core::lang::template("{}: settings", &[&installed.title]),
+                    sr.array(),
+                    true,
+                );
                 crate::widgets::widget_cursor(s_hover, true);
             }
 
@@ -1377,7 +1381,10 @@ impl VoltHorizonUi {
                     HorizonRow::Entry(e) => out.push((hdr.take(), e)),
                 }
             }
-            return (format!("Zemix / {}", self.tab.label()), out);
+            return (
+                horizon_client_core::lang::template("Volt+ / {}", &[self.tab.label()]),
+                out,
+            );
         }
         let mut seen = Vec::new();
         let mut out = Vec::new();
@@ -1396,7 +1403,7 @@ impl VoltHorizonUi {
                 }
             }
         }
-        (format!("Zemix / Search: {}", query.trim()), out)
+        (horizon_client_core::lang::template("Volt+ / Search: {}", &[query.trim()]), out)
     }
 
     fn build_list_rows(

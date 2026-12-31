@@ -216,7 +216,7 @@ fn base_mod_setting_rows(v: &VoltExtras, idx: u8) -> Vec<SettingRow> {
                 r_tog("Instant Client Crystal Break", "Remove attacked End Crystals client-side immediately", c.instant_break),
                 r_tog("Respect Weakness Effect", "Skip client removal when Weakness prevents damage", c.respect_weakness),
                 r_tog("Fast Crystal & Obsidian Place", "Clear use delay while holding crystals or obsidian", c.fast_place),
-                r_val("Sync Restore Timeout", "Restore crystal if server does not confirm break", format!("{} ms", c.timeout_ms)),
+                r_val("Sync Restore Timeout", "Restore crystal if server does not confirm break", crate::lang::template("{} ms", &[&c.timeout_ms.to_string()])),
             ]
         }
         2 => {
@@ -523,7 +523,7 @@ fn base_mod_setting_rows(v: &VoltExtras, idx: u8) -> Vec<SettingRow> {
             vec![
                 r_tog("Highlight Max Enchants", "Highlight top-tier villager books", c.highlight_max_enchants),
                 r_tog("Highlight Cheap Trades", "Highlight low emerald cost offers", c.highlight_cheap_trades),
-                r_val("Max Emerald Threshold", "Price ceiling for cheap trade badge", format!("{} em", c.cheap_emerald_max)),
+                r_val("Max Emerald Threshold", "Price ceiling for cheap trade badge", crate::lang::template("{} em", &[&c.cheap_emerald_max.to_string()])),
             ]
         }
         34 => {
@@ -845,7 +845,7 @@ fn base_mod_setting_rows(v: &VoltExtras, idx: u8) -> Vec<SettingRow> {
             let c = &v.offhand_torch;
             vec![
                 r_tog("Auto-Place in Dark", "Place offhand torch when standing in dark caves", c.auto_place_dark),
-                r_val("Light Threshold", "Trigger placement below light level", format!("L{}", c.light_threshold)),
+                r_val("Light Threshold", "Trigger placement below light level", crate::lang::template("L{}", &[&c.light_threshold.to_string()])),
                 r_tog("Low Torches Alert", "Warn when offhand torches drop below 8", c.notify_low_torches),
             ]
         }
@@ -990,7 +990,10 @@ fn base_mod_setting_rows(v: &VoltExtras, idx: u8) -> Vec<SettingRow> {
             let color_badge = if b.rainbow {
                 "Rainbow • Edit".to_owned()
             } else {
-                format!("{} • Edit", crate::extras::BlocksOutlineConfig::hex_string(b.color_rgb))
+                crate::lang::template(
+                    "{} • Edit",
+                    &[&crate::extras::BlocksOutlineConfig::hex_string(b.color_rgb)],
+                )
             };
             let fill_badge = if b.fill_match_outline {
                 "Match Outline".to_owned()

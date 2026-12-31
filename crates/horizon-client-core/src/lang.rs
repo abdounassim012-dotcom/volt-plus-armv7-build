@@ -280,6 +280,28 @@ pub fn code() -> String {
     current().map_or_else(|| DEFAULT.to_owned(), |l| l.code.clone())
 }
 /// Language.getOrDefault: the translation, or the key itself.
+/// A line built around `{}` placeholders: the pack's text for the template,
+/// with the arguments filled in order. English is the template itself, so a
+/// caller builds its line the same way in every language.
+pub fn template(template: &str, args: &[&str]) -> String {
+    let text = if translated() {
+        get(template)
+    } else {
+        template.to_owned()
+    };
+    let mut out = String::with_capacity(text.len() + 16);
+    let mut rest = text.as_str();
+    let mut index = 0;
+    while let Some(at) = rest.find("{}") {
+        out.push_str(&rest[..at]);
+        out.push_str(args.get(index).copied().unwrap_or(""));
+        index += 1;
+        rest = &rest[at + 2..];
+    }
+    out.push_str(rest);
+    out
+}
+
 pub fn get(key: &str) -> String {
     current()
         .and_then(|l| l.get(key).map(str::to_owned))
