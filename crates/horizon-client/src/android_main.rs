@@ -16,6 +16,9 @@ mod launcher;
 #[allow(dead_code)]
 #[path = "../../../launcher/src/account.rs"]
 mod account;
+
+// #146 Auto Login lives in its own module so the native and Android roots share it.
+mod autologin;
 #[rustfmt::skip]
 #[allow(dead_code)]
 #[path = "../../../launcher/src/browser.rs"]
