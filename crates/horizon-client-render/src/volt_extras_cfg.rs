@@ -1936,6 +1936,9 @@ impl Default for CooldownHudConfig {
     }
 }
 
+/// `Eq` is a marker here: the f32 thickness is compared by `PartialEq`.
+impl Eq for ReachBoxConfig {}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct ReachBoxConfig {
     pub enabled: bool,
