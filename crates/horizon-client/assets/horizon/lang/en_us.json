@@ -2514,5 +2514,10 @@
   "Trades a little response time for lower power draw and less heat": "Trades a little response time for lower power draw and less heat",
   "Stops waiting for the display every frame: less stall, no tear-free sync": "Stops waiting for the display every frame: less stall, no tear-free sync",
   "Auto Totem": "Auto Totem",
-  "Puts the next totem into your offhand when one pops. The same swap as the option inside Item Scroller & Quick Inv, on its own card": "Puts the next totem into your offhand when one pops. The same swap as the option inside Item Scroller & Quick Inv, on its own card"
+  "Puts the next totem into your offhand when one pops. The same swap as the option inside Item Scroller & Quick Inv, on its own card": "Puts the next totem into your offhand when one pops. The same swap as the option inside Item Scroller & Quick Inv, on its own card",
+  "Hitbox Viewer & Reach Box": "Hitbox Viewer & Reach Box",
+  "Outlines the player or mob you aim at inside 3.0m, in your color and thickness. Mod 20 draws outlines on every entity": "Outlines the player or mob you aim at inside 3.0m, in your color and thickness. Mod 20 draws outlines on every entity",
+  "Box Thickness": "Box Thickness",
+  "Line thickness of the target box in pixels": "Line thickness of the target box in pixels",
+  "{} px": "{} px"
 }

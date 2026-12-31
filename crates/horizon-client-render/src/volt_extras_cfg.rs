@@ -1943,6 +1943,8 @@ pub struct ReachBoxConfig {
     pub draw_reach_ring: bool,
     pub color_on_crit: bool,
     pub color: ShieldColorPreset,
+    /// Line thickness of the target box, in pixels.
+    pub thickness: f32,
 }
 impl Default for ReachBoxConfig {
     fn default() -> Self {
@@ -1952,6 +1954,7 @@ impl Default for ReachBoxConfig {
             draw_reach_ring: true,
             color_on_crit: true,
             color: ShieldColorPreset::Cyan,
+            thickness: 2.2,
         }
     }
 }
@@ -2887,7 +2890,7 @@ pub const VOLT_MODS: [VoltModMeta; VOLT_MOD_COUNT] = [
     VoltModMeta { id: 51, key: "crit_ring", title: "Crit & Attack Cooldown Ring", summary: "Live crosshair attack cooldown bar & airborne CRIT READY indicator", badge: "CR", category: VoltModCategory::Pvp, modrinth_slugs: &["better-combat", "attack-indicator"], search_query: "Better Combat" },
     VoltModMeta { id: 52, key: "bow_charge", title: "Bow & Crossbow Charge HUD", summary: "Live draw % progress bar, full-charge chime & optional auto-release", badge: "BW", category: VoltModCategory::Pvp, modrinth_slugs: &["tipthescales", "crossbow-indicator"], search_query: "Bow" },
     VoltModMeta { id: 53, key: "cooldown_hud", title: "Pearl & Item Cooldown Pill", summary: "Floating countdown timers for Ender Pearls, Wind Charges & Chorus", badge: "CD", category: VoltModCategory::Pvp, modrinth_slugs: &["cooldown-hud", "ender-pearl-cooldown"], search_query: "Cooldown" },
-    VoltModMeta { id: 54, key: "reach_box", title: "PvP Target Reach Box", summary: "Highlights targeted entities inside 3.0m reach & changes color on crit", badge: "RB", category: VoltModCategory::Pvp, modrinth_slugs: &["hitboxes-plus", "accurate-block-placement"], search_query: "Hitboxes" },
+    VoltModMeta { id: 54, key: "reach_box", title: "Hitbox Viewer & Reach Box", summary: "Outlines the player or mob you aim at inside 3.0m, in your color and thickness. Mod 20 draws outlines on every entity", badge: "RB", category: VoltModCategory::Pvp, modrinth_slugs: &["hitboxes-plus", "accurate-block-placement"], search_query: "Hitbox Viewer" },
     VoltModMeta { id: 55, key: "potion_hud", title: "Compact Status Effects Bar", summary: "Sleek timed status effect pills with MM:SS countdown & expiry blink", badge: "PE", category: VoltModCategory::Hud, modrinth_slugs: &["status-effect-bars", "stylisheffects"], search_query: "Status Effect Bars" },
     VoltModMeta { id: 56, key: "durability_warn", title: "Durability Notifier & Chime", summary: "Audible chime + HUD alert when tool, shield or armor drops below %", badge: "DW", category: VoltModCategory::Hud, modrinth_slugs: &["durability-notifier", "durability-viewer"], search_query: "Durability Notifier" },
     VoltModMeta { id: 57, key: "biome_title", title: "Traveler's Titles (Biome Banner)", summary: "Smooth fade-in/out title banner when entering a new biome or dimension", badge: "BT", category: VoltModCategory::Hud, modrinth_slugs: &["travelers-titles", "biome-title"], search_query: "Traveler's Titles" },
@@ -3725,6 +3728,7 @@ impl VoltExtras {
             "reachbox.ring" => self.reach_box.draw_reach_ring = flag(value, self.reach_box.draw_reach_ring),
             "reachbox.crit" => self.reach_box.color_on_crit = flag(value, self.reach_box.color_on_crit),
             "reachbox.color" => self.reach_box.color = ShieldColorPreset::parse(value, self.reach_box.color),
+            "reachbox.thickness" => self.reach_box.thickness = value.trim().parse().unwrap_or(self.reach_box.thickness),
 
             "minimap.enabled" | "minimap.size" | "minimap.zoom" | "minimap.mobs" | "minimap.players" | "minimap.wp" | "minimap.corner" => {}
 
@@ -4376,7 +4380,7 @@ impl VoltExtras {
         }
         if self.reach_box != ReachBoxConfig::default() {
             let x = &self.reach_box;
-            let _ = writeln!(s, "volt.reachbox.enabled:{}\nvolt.reachbox.box:{}\nvolt.reachbox.ring:{}\nvolt.reachbox.crit:{}\nvolt.reachbox.color:{}", bool_s(x.enabled), bool_s(x.draw_target_box), bool_s(x.draw_reach_ring), bool_s(x.color_on_crit), x.color.name());
+            let _ = writeln!(s, "volt.reachbox.enabled:{}\nvolt.reachbox.box:{}\nvolt.reachbox.ring:{}\nvolt.reachbox.crit:{}\nvolt.reachbox.color:{}\nvolt.reachbox.thickness:{}", bool_s(x.enabled), bool_s(x.draw_target_box), bool_s(x.draw_reach_ring), bool_s(x.color_on_crit), x.color.name(), x.thickness);
         }
         if self.potion_hud != PotionHudConfig::default() {
             let x = &self.potion_hud;

@@ -712,6 +712,11 @@ fn base_mod_setting_rows(v: &VoltExtras, idx: u8) -> Vec<SettingRow> {
                 r_tog("3.0m Reach Ring", "Draw ground reach circle around target", c.draw_reach_ring),
                 r_tog("Recolor on Crit Ready", "Turn box gold/orange when airborne crit armed", c.color_on_crit),
                 r_val("Box Color", "Wireframe highlight color", c.color.label().to_owned()),
+                r_val(
+                    "Box Thickness",
+                    "Line thickness of the target box in pixels",
+                    crate::lang::template("{} px", &[&format!("{:.1}", c.thickness)]),
+                ),
             ]
         }
         55 => {
@@ -1531,6 +1536,14 @@ pub fn click_mod_setting_row(v: &mut VoltExtras, idx: u8, row: usize) -> Option<
         (54, 1) => v.reach_box.draw_reach_ring = !v.reach_box.draw_reach_ring,
         (54, 2) => v.reach_box.color_on_crit = !v.reach_box.color_on_crit,
         (54, 3) => v.reach_box.color = v.reach_box.color.next_any(),
+        (54, 4) => {
+            const STEPS: [f32; 5] = [1.0, 1.5, 2.2, 3.0, 4.0];
+            let i = STEPS
+                .iter()
+                .position(|s| *s == v.reach_box.thickness)
+                .unwrap_or(2);
+            v.reach_box.thickness = STEPS[(i + 1) % STEPS.len()];
+        }
 
         (55, 0) => v.potion_hud.show_timers = !v.potion_hud.show_timers,
         (55, 1) => v.potion_hud.blink_under_10s = !v.potion_hud.blink_under_10s,

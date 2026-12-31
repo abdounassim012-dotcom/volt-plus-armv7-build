@@ -2632,14 +2632,16 @@ impl Game<'_> {
         {
             let max_reach = if self.creative { 5.0 } else { 3.0 };
             let in_reach = dist <= max_reach;
-            let col = if in_reach { 0xFF52_F28A } else { 0xFFFF_5252 };
+            let [cr, cg, cb] = v.reach_box.color.rgb();
+            let chosen = 0xFF00_0000 | (u32::from(cr) << 16) | (u32::from(cg) << 8) | u32::from(cb);
+            let col = if in_reach { chosen } else { 0xFFFF_5252 };
             let hw = f64::from(m.kind.width) * 0.5;
             let hh = f64::from(m.kind.height);
             g.cuboid_on_top(
                 [m.position.x - hw, m.position.y, m.position.z - hw],
                 [m.position.x + hw, m.position.y + hh, m.position.z + hw],
                 col,
-                2.2,
+                v.reach_box.thickness.clamp(0.5, 8.0),
             );
         }
 

@@ -2514,5 +2514,10 @@
   "Trades a little response time for lower power draw and less heat": "يقايض قليلاً من الاستجابة باستهلاك أقل وحرارة أقل",
   "Stops waiting for the display every frame: less stall, no tear-free sync": "يتوقف عن انتظار الشاشة كل إطار: توقف أقل وبلا مزامنة كاملة",
   "Auto Totem": "توتم تلقائي",
-  "Puts the next totem into your offhand when one pops. The same swap as the option inside Item Scroller & Quick Inv, on its own card": "يضع التوتم التالي في يدك الثانية عند انفجار توتم. نفس التبديل الموجود داخل Item Scroller & Quick Inv، لكن في بطاقة مستقلة"
+  "Puts the next totem into your offhand when one pops. The same swap as the option inside Item Scroller & Quick Inv, on its own card": "يضع التوتم التالي في يدك الثانية عند انفجار توتم. نفس التبديل الموجود داخل Item Scroller & Quick Inv، لكن في بطاقة مستقلة",
+  "Hitbox Viewer & Reach Box": "عارض الهيتبوكس ومدى الضرب",
+  "Outlines the player or mob you aim at inside 3.0m, in your color and thickness. Mod 20 draws outlines on every entity": "يرسم إطاراً حول اللاعب أو الوحش الذي تصوّبه داخل 3.0م، بلونك وسماكتك. المود 20 يرسم الإطارات على كل الكيانات",
+  "Box Thickness": "سماكة الإطار",
+  "Line thickness of the target box in pixels": "سماكة خط إطار الهدف بالبكسل",
+  "{} px": "{} بكسل"
 }
