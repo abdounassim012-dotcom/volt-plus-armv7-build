@@ -961,7 +961,7 @@ impl Game<'_> {
                 .saturating_duration_since(Instant::now())
                 .as_secs_f32()
                 .ceil() as u32;
-            Some(format!("In {}s...", secs.max(1)))
+            Some(crate::lang::template("In {}s...", &[&secs.max(1).to_string()]))
         } else if self.extras.volt.timelapse_active {
             Some("Active".to_owned())
         } else {
@@ -1032,7 +1032,7 @@ impl Game<'_> {
                 .iter()
                 .find(|m| m.id as i32 == entity_id)
                 .map(|m| m.kind.id.strip_prefix("minecraft:").unwrap_or(&m.kind.id).to_owned())
-                .unwrap_or_else(|| format!("Entity #{entity_id}"))
+                .unwrap_or_else(|| crate::lang::template("Entity #{}", &[&entity_id.to_string()]))
         };
         if cfg.enabled && ((own && cfg.track_self) || (!own && cfg.track_enemies)) {
             if cfg.show_chat_feed {
@@ -1092,7 +1092,7 @@ impl Game<'_> {
             let x = p.position.x.round() as i32;
             let y = p.position.y.round() as i32;
             let z = p.position.z.round() as i32;
-            let label = format!("Death ({x},{y},{z})");
+            let label = crate::lang::template("Death ({},{},{})", &[&x.to_string(), &y.to_string(), &z.to_string()]);
             self.extras
                 .volt
                 .death_history
@@ -1104,7 +1104,7 @@ impl Game<'_> {
             if (ar.enabled && ar.log_death_coords) || (dh.enabled && dh.auto_log_chat) {
                 self.ui.chat.add(
                     &self.gui.atlas,
-                    Text::literal(format!("You died at {x}, {y}, {z} ({:?})", self.dim)),
+                    Text::literal(crate::lang::template("You died at {}, {}, {} ({})", &[&x.to_string(), &y.to_string(), &z.to_string(), &format!("{:?}", self.dim)])),
                     None,
                     ChatSource::Client,
                     self.ticks,
@@ -1190,8 +1190,8 @@ impl Game<'_> {
             VoltQuickAction::QuickOffhandTotem => self.volt_quick_offhand_totem(),
             VoltQuickAction::AddWaypointHere => {
                 let count = self.extras.volt.waypoints.len() + 1;
-                self.volt_add_waypoint(&format!("WP #{count}"), false);
-                self.volt_push_toast(format!("Waypoint #{count} saved"));
+                self.volt_add_waypoint(&crate::lang::template("WP #{}", &[&count.to_string()]), false);
+                self.volt_push_toast(crate::lang::template("Waypoint #{} saved", &[&count.to_string()]));
             }
             VoltQuickAction::ClearDeathWaypoints => {
                 self.extras.volt.waypoints.retain(|w| !w.is_death);
@@ -1255,7 +1255,7 @@ impl Game<'_> {
             VoltQuickAction::DeleteWaypoint(idx) => {
                 if idx < self.extras.volt.waypoints.len() {
                     let removed = self.extras.volt.waypoints.remove(idx);
-                    self.volt_push_toast(format!("Deleted {}", removed.name));
+                    self.volt_push_toast(crate::lang::template("Deleted {}", &[&removed.name]));
                 }
             }
             VoltQuickAction::ClearAllWaypoints => {
@@ -1313,7 +1313,7 @@ impl Game<'_> {
                 }) {
                     self.settings.extras.volt.litematica_grid.enabled = true;
                     self.extras.volt.ruler_a = Some(hit);
-                    self.volt_push_toast(format!("Ruler A: {},{},{}", hit[0], hit[1], hit[2]));
+                    self.volt_push_toast(crate::lang::template("Ruler A: {},{},{}", &[&hit[0].to_string(), &hit[1].to_string(), &hit[2].to_string()]));
                 }
             }
             VoltQuickAction::SetRulerPointB => {
@@ -1328,7 +1328,7 @@ impl Game<'_> {
                 }) {
                     self.settings.extras.volt.litematica_grid.enabled = true;
                     self.extras.volt.ruler_b = Some(hit);
-                    self.volt_push_toast(format!("Ruler B: {},{},{}", hit[0], hit[1], hit[2]));
+                    self.volt_push_toast(crate::lang::template("Ruler B: {},{},{}", &[&hit[0].to_string(), &hit[1].to_string(), &hit[2].to_string()]));
                 }
             }
             VoltQuickAction::ClearRuler => {
@@ -1589,7 +1589,7 @@ impl Game<'_> {
         }
         self.extras.volt.drop_confirm_pending = Some((s.to_owned(), Instant::now()));
         let short = s.strip_prefix("minecraft:").unwrap_or(s);
-        self.volt_push_toast(format!("Press Drop again to drop {short}"));
+        self.volt_push_toast(crate::lang::template("Press Drop again to drop {}", &[&short]));
         false
     }
 
@@ -1865,6 +1865,12 @@ impl Game<'_> {
         Self::switch_f32(&mut s.extras.volt.longer_toasts, &mut s.notification_display_time, 2.0);
         Self::switch_bool(&mut s.extras.volt.cave_culling_on, &mut s.horizon.cave_culling, true);
         Self::switch_u8(&mut s.extras.volt.hide_chat, &mut s.chat_visibility, 0);
+        // #147: a ceiling instead of no particles at all.
+        self.particles.cap = if s.extras.volt.particle_cap.enabled {
+            512
+        } else {
+            usize::MAX
+        };
         let e = &mut self.settings.extras;
         let (zoom, bright, map) = (
             e.volt.zoom_mod.enabled,
@@ -2054,7 +2060,7 @@ impl Game<'_> {
                 self.inventory[self.selected] = self.inventory[src_idx].take();
                 if self.settings.extras.volt.hotbar_restock.show_toast {
                     let short = prev_name.strip_prefix("minecraft:").unwrap_or(&prev_name);
-                    self.volt_push_toast(format!("Restocked {short}"));
+                    self.volt_push_toast(crate::lang::template("Restocked {}", &[&short]));
                 }
             }
             self.extras.volt.last_held_slot = self.selected;
@@ -2828,7 +2834,7 @@ impl Game<'_> {
             let since = self.ticks.saturating_sub(self.extras.volt.last_combat_tick);
             let window = u64::from(v.combat_timer.window_secs.max(1)) * 20;
             if since < window {
-                let txt = format!("Combat {}s", seconds(since));
+                let txt = crate::lang::template("Combat {}s", &[&seconds(since).to_string()]);
                 let tw = HudBatch::text_width(atlas, &txt);
                 let (bx, by) = Self::corner_xy(v.combat_timer.corner, wi, hi, tw + 12.0, 16.0, 0.0);
                 batch.fill(atlas, bx, by, tw + 12.0, 16.0, rgba(18, 18, 24, 185));
@@ -2876,9 +2882,9 @@ impl Game<'_> {
         if v.sprint_reset.enabled {
             let since = self.ticks.saturating_sub(self.extras.volt.sprint_reset_tick);
             let txt = if since < 20 {
-                format!("Reset {}  {:.1}s", self.extras.volt.sprint_resets, since as f32 / 20.0)
+                crate::lang::template("Reset {}  {}s", &[&self.extras.volt.sprint_resets.to_string(), &format!("{:.1}", since as f32 / 20.0)])
             } else {
-                format!("Resets {}", self.extras.volt.sprint_resets)
+                crate::lang::template("Resets {}", &[&self.extras.volt.sprint_resets.to_string()])
             };
             let tw = HudBatch::text_width(atlas, &txt);
             let (bx, by) = Self::corner_xy(v.sprint_reset.corner, wi, hi, tw + 12.0, 16.0, 0.0);
@@ -2922,7 +2928,7 @@ impl Game<'_> {
                 }
             }
             if count > 0 {
-                let txt = format!("Players {count}  {closest:.0}m");
+                let txt = crate::lang::template("Players {}  {}m", &[&count.to_string(), &format!("{:.0}", closest)]);
                 let tw = HudBatch::text_width(atlas, &txt);
                 let (bx, by) =
                     Self::corner_xy(v.nearby_players.corner, wi, hi, tw + 12.0, 16.0, 0.0);
@@ -2971,7 +2977,7 @@ impl Game<'_> {
         {
             let absorption = p.health.absorption();
             if absorption > 0.0 {
-                let txt = format!("Absorb {absorption:.0}");
+                let txt = crate::lang::template("Absorb {}", &[&format!("{:.0}", absorption)]);
                 let tw = HudBatch::text_width(atlas, &txt);
                 let (bx, by) = Self::corner_xy(v.absorption_hud.corner, wi, hi, tw + 12.0, 16.0, 0.0);
                 batch.fill(atlas, bx, by, tw + 12.0, 16.0, rgba(18, 18, 24, 185));
@@ -3088,19 +3094,19 @@ impl Game<'_> {
         if v.health_number.enabled
             && let Some(p) = self.player.as_ref()
         {
-            pill(batch, &format!("HP {:.1}", p.health.health()), (255, 120, 120));
+            pill(batch, &crate::lang::template("HP {}", &[&format!("{:.1}", p.health.health())]), (255, 120, 120));
         }
         if v.burn_timer.enabled
             && let Some(p) = self.player.as_ref()
             && p.fire_ticks > 0
         {
-            pill(batch, &format!("Burn {}s", p.fire_ticks / 20), (255, 170, 70));
+            pill(batch, &crate::lang::template("Burn {}s", &[&p.fire_ticks / 20.to_string()]), (255, 170, 70));
         }
         if v.chunk_count.enabled {
-            pill(batch, &format!("Chunks {}", self.world.chunks.len()), (150, 200, 255));
+            pill(batch, &crate::lang::template("Chunks {}", &[&self.world.chunks.len().to_string()]), (150, 200, 255));
         }
         if v.particle_count.enabled {
-            pill(batch, &format!("Particles {}", self.particles.len()), (200, 160, 255));
+            pill(batch, &crate::lang::template("Particles {}", &[&self.particles.len().to_string()]), (200, 160, 255));
         }
         if v.hotbar_item_name.enabled
             && let Some(name) = held(self.stack_in(self.selected))
@@ -3110,22 +3116,22 @@ impl Game<'_> {
         if v.offhand_item_name.enabled
             && let Some(name) = held(self.offhand.as_ref())
         {
-            pill(batch, &format!("Offhand {name}"), (215, 215, 230));
+            pill(batch, &crate::lang::template("Offhand {}", &[&name]), (215, 215, 230));
         }
         if v.free_slots.enabled {
             let free = self.inventory.iter().filter(|s| s.is_none()).count();
-            pill(batch, &format!("Free {free}/{}", self.inventory.len()), (170, 235, 190));
+            pill(batch, &crate::lang::template("Free {}/{}", &[&free.to_string(), &self.inventory.len().to_string()]), (170, 235, 190));
         }
         if v.slot_number.enabled {
-            pill(batch, &format!("Slot {}", self.selected + 1), (230, 230, 240));
+            pill(batch, &crate::lang::template("Slot {}", &[&self.selected + 1.to_string()]), (230, 230, 240));
         }
         if v.armor_pieces.enabled {
             let worn = self.armor.iter().filter(|s| s.is_some()).count();
-            pill(batch, &format!("Armor {worn}/4"), (190, 200, 240));
+            pill(batch, &crate::lang::template("Armor {}/4", &[&worn.to_string()]), (190, 200, 240));
         }
         if v.inventory_items.enabled {
             let stacks = self.inventory.iter().filter(|s| s.is_some()).count();
-            pill(batch, &format!("Items {stacks}"), (230, 220, 180));
+            pill(batch, &crate::lang::template("Items {}", &[&stacks.to_string()]), (230, 220, 180));
         }
     }
 
@@ -3354,7 +3360,7 @@ impl Game<'_> {
             {
                 count += s.count;
             }
-            let txt = format!("Totem:{count}");
+            let txt = crate::lang::template("Totem:{}", &[&count.to_string()]);
             let tw = HudBatch::text_width(atlas, &txt);
             let (bx, by) = Self::corner_xy(tcfg.corner, wi, hi, tw + 10.0, 15.0, 0.0);
             batch.fill(atlas, bx, by, tw + 10.0, 15.0, rgba(18, 18, 24, 180));
@@ -3383,7 +3389,7 @@ impl Game<'_> {
                 batch.fill(atlas, 0.0, hi as f32 - 6.0, wi as f32, 6.0, c);
                 batch.fill(atlas, 0.0, 0.0, 6.0, hi as f32, c);
                 batch.fill(atlas, wi as f32 - 6.0, 0.0, 6.0, hi as f32, c);
-                let msg = format!("LOW HP ({hp:.1})");
+                let msg = crate::lang::template("LOW HP ({})", &[&format!("{:.1}", hp)]);
                 let tw = HudBatch::text_width(atlas, &msg);
                 batch.text(
                     atlas,
@@ -3402,7 +3408,7 @@ impl Game<'_> {
                 if self.ticks.saturating_sub(*tick) > 140 {
                     continue;
                 }
-                let line = format!("POP: {who}");
+                let line = crate::lang::template("POP: {}", &[&who]);
                 let tw = HudBatch::text_width(atlas, &line);
                 let (x, y) = Self::corner_xy(fcfg.corner, wi, hi, tw + 8.0, 12.0, 20.0 + i as f32 * 13.0);
                 batch.fill(atlas, x, y, tw + 8.0, 12.0, rgba(24, 16, 12, 180));
@@ -3422,9 +3428,9 @@ impl Game<'_> {
             let by = (hi as f32) * 0.5 - 24.0;
             let spd = (p.velocity.x * p.velocity.x + p.velocity.z * p.velocity.z).sqrt() * 20.0;
             let mut parts: Vec<String> = Vec::new();
-            parts.push(format!("ELY {:.1}b/s", spd));
+            parts.push(crate::lang::template("ELY {}b/s", &[&format!("{:.1}", spd)]));
             if ecfg.show_altitude {
-                parts.push(format!("Y:{:.0}", p.position.y));
+                parts.push(crate::lang::template("Y:{}", &[&format!("{:.0}", p.position.y)]));
             }
             if ecfg.show_pitch_gauge {
                 parts.push(format!("{:.0}°", self.pitch));
@@ -3448,7 +3454,7 @@ impl Game<'_> {
                 let next = (fall - 3.0).clamp(0.0, 5.0) * 2.0;
                 let rest = (fall - 8.0).max(0.0);
                 let smash_dmg = 6.0 + first + next + rest;
-                let lbl = format!("MACE {:.1}m (+{:.0} DMG)", fall, smash_dmg);
+                let lbl = crate::lang::template("MACE {}m (+{} DMG)", &[&format!("{:.1}", fall), &format!("{:.0}", smash_dmg)]);
                 let tw = HudBatch::text_width(atlas, &lbl);
                 let x = (wi as f32 - tw) * 0.5;
                 let y = (hi as f32) * 0.5 + 22.0;
@@ -3718,7 +3724,7 @@ impl Game<'_> {
                 } else {
                     "E (+X)"
                 };
-                lines.push(format!("Facing: {dir}"));
+                lines.push(crate::lang::template("Facing: {}", &[&dir]));
             }
             if ccfg.show_biome {
                 let bx = p.position.x.floor() as i32;
@@ -3806,7 +3812,7 @@ impl Game<'_> {
                 parts.push(format!("{h12}:{mm:02}{ampm}"));
             }
             if tcfg.show_day {
-                parts.push(format!("Day {day}"));
+                parts.push(crate::lang::template("Day {}", &[&day.to_string()]));
             }
             if tcfg.show_light_level {
                 let l = self.world.light(
@@ -3814,7 +3820,7 @@ impl Game<'_> {
                     p.position.y.floor() as i32,
                     p.position.z.floor() as i32,
                 );
-                parts.push(format!("L:{}", (l & 15).max(l >> 4)));
+                parts.push(crate::lang::template("L:{}", &[&(l & 15).max(l >> 4).to_string()]));
             }
             if !parts.is_empty() {
                 let line = parts.join(" · ");
@@ -3883,7 +3889,7 @@ impl Game<'_> {
             let is_slime = self.dim == Dim::Overworld && bits == 0;
             let mut parts: Vec<String> = Vec::new();
             if mcfg.show_mob_count {
-                parts.push(format!("Mobs: {}", self.mobs.len()));
+                parts.push(crate::lang::template("Mobs: {}", &[&self.mobs.len().to_string()]));
             }
             if mcfg.show_slime_chunk && is_slime {
                 parts.push("SLIME CHUNK".to_owned());
@@ -3912,9 +3918,9 @@ impl Game<'_> {
         let rcfg = &self.settings.extras.volt.respawn_status;
         if rcfg.enabled && rcfg.show_spawn_coords {
             let line = if let Some(rc) = self.respawn_config.as_ref() {
-                format!("Spawn: {}, {}, {} ({:?})", rc.pos[0], rc.pos[1], rc.pos[2], rc.dim)
+                crate::lang::template("Spawn: {}, {}, {} ({})", &[&rc.pos[0].to_string(), &rc.pos[1].to_string(), &rc.pos[2].to_string(), &format!("{:?}", rc.dim)])
             } else if let Some(sp) = self.spawn {
-                format!("World Spawn: {:.0}, {:.0}, {:.0}", sp.x, sp.y, sp.z)
+                crate::lang::template("World Spawn: {}, {}, {}", &[&format!("{:.0}", sp.x), &format!("{:.0}", sp.y), &format!("{:.0}", sp.z)])
             } else {
                 "Spawn: Unset".to_owned()
             };
@@ -4157,7 +4163,7 @@ impl Game<'_> {
                 .is_some_and(|s| &*s.item == "minecraft:obsidian" || &*s.item == "minecraft:flint_and_steel")
         {
             let txt = if self.dim == Dim::Nether {
-                format!("Link OW: {:.0}, {:.0}", p.position.x * 8.0, p.position.z * 8.0)
+                crate::lang::template("Link OW: {}, {}", &[&format!("{:.0}", p.position.x * 8.0), &format!("{:.0}", p.position.z * 8.0)])
             } else {
                 format!(
                     "Link Nether: {:.0}, {:.0}",
@@ -4312,7 +4318,7 @@ impl Game<'_> {
                 }
             }
             if let Some((item, pct)) = worst {
-                let msg = format!("LOW DURABILITY: {item} ({pct}%)");
+                let msg = crate::lang::template("LOW DURABILITY: {} ({}%)", &[&item, &pct.to_string()]);
                 let tw = HudBatch::text_width(atlas, &msg);
                 let x = (wi as f32 - tw) * 0.5;
                 let y_off = center_from_bottom.max(74.0);
@@ -4332,7 +4338,7 @@ impl Game<'_> {
                 .xp_session_start
                 .map_or(1.0, |s| s.elapsed().as_secs_f32().max(1.0));
             let rate = (self.extras.volt.xp_gained_session as f32 / secs) * 60.0;
-            let mut txt = format!("Lvl {}", self.experience.level);
+            let mut txt = crate::lang::template("Lvl {}", &[&self.experience.level.to_string()]);
             if xp_cfg.show_next_level_xp {
                 txt.push_str(&format!(" • +{:.0} XP/m", rate));
             }
@@ -4415,7 +4421,7 @@ impl Game<'_> {
                 ));
             }
             if ss_cfg.show_kills {
-                parts.push(format!("Kills:{}", self.extras.volt.session_mob_kills));
+                parts.push(crate::lang::template("Kills:{}", &[&self.extras.volt.session_mob_kills.to_string()]));
             }
             let txt = parts.join(" · ");
             let tw = HudBatch::text_width(atlas, &txt);
@@ -4432,7 +4438,7 @@ impl Game<'_> {
             let dy = (a[1] - b[1]).abs() + 1;
             let dz = (a[2] - b[2]).abs() + 1;
             let vol = i64::from(dx) * i64::from(dy) * i64::from(dz);
-            let txt = format!("Ruler: {dx}×{dy}×{dz} ({vol} blocks)");
+            let txt = crate::lang::template("Ruler: {}×{}×{} ({} blocks)", &[&dx.to_string(), &dy.to_string(), &dz.to_string(), &vol.to_string()]);
             let tw = HudBatch::text_width(atlas, &txt);
             let x = (wi as f32 - tw) * 0.5;
             batch.fill(atlas, x - 6.0, 48.0, tw + 12.0, 13.0, rgba(16, 22, 28, 195));

@@ -1077,6 +1077,9 @@ pub struct ParticleEngine {
     /// The Particles option (`ParticleStatus`): 0 all, 1 decreased, 2 minimal,
     /// 3 off (Volt: nothing spawns at all).
     pub particle_level: u8,
+    /// How many particles may be alive at once (`MAX_PARTICLES` unless a mod
+    /// lowers it): the ceiling, not the option.
+    pub cap: usize,
     /// FireworkParticles.Starter instances.
     starters: Vec<Starter>,
     /// Local sounds requested by particles (dripstone drips, firework bursts):
@@ -1113,6 +1116,7 @@ impl ParticleEngine {
             starters: Vec::new(),
             camera: [0.0; 3],
             particle_level: 0,
+            cap: usize::MAX,
             sounds: Vec::new(),
             made: Default::default(),
             item_sprites: HashMap::new(),
@@ -1569,6 +1573,10 @@ impl ParticleEngine {
     pub fn create(&mut self, options: &ParticleOptions, p: [f64; 3], v: [f64; 3]) {
         // The Off level spawns nothing, whoever asks (`add`, a flash, an emitter).
         if self.particle_level >= 3 {
+            return;
+        }
+        // A lowered ceiling stops the work before the particle is built.
+        if self.particles.len() + self.pending.len() >= self.cap.min(MAX_PARTICLES) {
             return;
         }
         let seed = self.seeds.next_long();
