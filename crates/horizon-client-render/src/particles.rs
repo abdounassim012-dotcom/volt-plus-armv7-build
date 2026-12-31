@@ -1074,7 +1074,8 @@ pub struct ParticleEngine {
     emitters: Vec<(ParticleOptions, [f64; 3], f64, f64, u32)>,
     /// Camera position for the 32-block spawn limiter.
     pub camera: [f64; 3],
-    /// The Particles option (`ParticleStatus`): 0 all, 1 decreased, 2 minimal.
+    /// The Particles option (`ParticleStatus`): 0 all, 1 decreased, 2 minimal,
+    /// 3 off (Volt: nothing spawns at all).
     pub particle_level: u8,
     /// FireworkParticles.Starter instances.
     starters: Vec<Starter>,
@@ -1302,6 +1303,10 @@ impl ParticleEngine {
         let d2 = (p[0] - c[0]).powi(2) + (p[1] - c[1]).powi(2) + (p[2] - c[2]).powi(2);
         if let Some(requested) = &mut self.requested {
             requested.push((options.clone(), p, v));
+            return;
+        }
+        // The Off level spawns nothing: no distance check, no option roll.
+        if self.particle_level >= 3 {
             return;
         }
         let minimal = self.calculate_particle_level(always_show) == 2;
@@ -1562,6 +1567,10 @@ impl ParticleEngine {
     /// `ParticleEngine.createParticle`: always spawned, but `ParticleEngine.add`
     /// drops a spore blossom air particle once `ParticleLimit.SPORE_BLOSSOM` is full.
     pub fn create(&mut self, options: &ParticleOptions, p: [f64; 3], v: [f64; 3]) {
+        // The Off level spawns nothing, whoever asks (`add`, a flash, an emitter).
+        if self.particle_level >= 3 {
+            return;
+        }
         let seed = self.seeds.next_long();
         if let Some(particle) = self.make(options, p, v, seed) {
             *self.made.entry(options.ty.name()).or_default() += 1;
@@ -3308,6 +3317,15 @@ impl ParticleEngine {
         }
     }
     pub fn tick(&mut self, level: &ParticleLevel) {
+        // Off: drop what is already alive and skip the tick, so switching it on
+        // clears the screen at once instead of waiting for them to expire.
+        if self.particle_level >= 3 {
+            self.particles.clear();
+            self.pending.clear();
+            self.emitters.clear();
+            self.starters.clear();
+            return;
+        }
         self.tick_starters();
         for (options, feet, width, height, life) in std::mem::take(&mut self.emitters) {
             self.emit(&options, feet, width, height);

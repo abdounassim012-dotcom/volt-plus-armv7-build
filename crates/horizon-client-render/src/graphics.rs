@@ -784,7 +784,7 @@ pub fn apply_block_detail(
 pub fn apply_preset(preset: Preset, s: &mut crate::settings::Settings) {
     let (rd, sim, clouds, particles, shadows, blend, mipmaps, entity, leaves, weather_r) =
         match preset {
-            Preset::Performance => (8, 6, "false", 2, false, 0, 0, 0.5, false, 3),
+            Preset::Performance => (8, 6, "false", 3, false, 0, 0, 0.5, false, 3),
             Preset::Balanced => (12, 8, "fast", 1, true, 1, 2, 0.75, true, 5),
             Preset::Quality => (16, 12, "true", 0, true, 2, 4, 1.0, true, 10),
             Preset::Ultra => (24, 12, "true", 0, true, 3, 4, 1.5, true, 10),

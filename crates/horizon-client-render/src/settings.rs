@@ -120,7 +120,7 @@ pub struct Settings {
     /// "false", "fast" or "true" (renderClouds).
     pub clouds: String,
     pub cloud_range: i32,
-    /// 0 all, 1 decreased, 2 minimal.
+    /// 0 all, 1 decreased, 2 minimal, 3 off (nothing spawns at all).
     pub particles: u8,
     pub entity_distance: f32,
     pub entity_shadows: bool,
@@ -228,7 +228,7 @@ impl Default for Settings {
             smooth_lighting: true,
             clouds: "true".into(),
             cloud_range: 128,
-            particles: 0,
+            particles: 3,
             entity_distance: 1.0,
             entity_shadows: true,
             biome_blend: 2,

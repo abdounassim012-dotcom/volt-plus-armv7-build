@@ -877,7 +877,8 @@ impl Opt {
                 "options.particles.all",
                 "options.particles.decreased",
                 "options.particles.minimal",
-            ][usize::from(s.particles.min(2))]),
+                "options.off",
+            ][usize::from(s.particles.min(3))]),
             Opt::EntityShadows => on_off(s.entity_shadows),
             Opt::Vignette => on_off(s.vignette),
             Opt::Autosave => on_off(s.autosave_indicator),
@@ -1236,7 +1237,7 @@ impl Opt {
                 let i = order.iter().position(|c| *c == s.clouds).unwrap_or(2) as u8;
                 s.clouds = order[usize::from(next(i, 3))].into();
             }
-            Opt::Particles => s.particles = next(s.particles, 3),
+            Opt::Particles => s.particles = next(s.particles, 4),
             Opt::EntityShadows => s.entity_shadows = !s.entity_shadows,
             Opt::Vignette => s.vignette = !s.vignette,
             Opt::Autosave => s.autosave_indicator = !s.autosave_indicator,

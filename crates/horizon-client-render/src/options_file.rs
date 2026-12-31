@@ -158,7 +158,7 @@ static TABLE: LazyLock<Vec<Def>> = LazyLock::new(|| {
         n("inactivityFpsLimit", INACTIVITY, if cfg!(target_os = "android") { 0 } else { 1 }),
         i("mipmapLevels", 0, 4, 4),
         id("narrator", 4, 0),
-        id("particles", 3, 0),
+        id("particles", 4, 3),
         b("reducedDebugInfo", false),
         def("renderClouds", O(Clouds), V::Int(2)),
         i("cloudRange", 2, 128, 128),
