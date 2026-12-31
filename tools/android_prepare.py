@@ -52,6 +52,26 @@ def parallel_download(files):
             pass
 
 
+# Assets the phone build leaves out of the download: the background music tracks
+# (the launcher plays its own music) and every language pack but Arabic and English.
+# Sound effects, music discs and textures stay. The app's own downloader applies the
+# same list (crates/horizon-client/src/official_install.rs, `skipped_asset`), so the
+# two paths agree and a skipped asset is never fetched by either.
+SKIPPED_PREFIXES = ('minecraft/sounds/music/',)
+KEPT_LANGUAGES = ('en_us', 'ar_sa')
+
+
+def skipped_asset(name):
+    if name.startswith(SKIPPED_PREFIXES):
+        return True
+    if name.startswith('minecraft/lang/'):
+        code = name[len('minecraft/lang/'):]
+        if code.endswith('.json'):
+            code = code[:-len('.json')]
+        return code not in KEPT_LANGUAGES
+    return False
+
+
 def download_game(version, directory):
     pins = json.loads((ROOT / 'research-lock.json').read_text())['minecraft']
     if version != pins['version']:
@@ -100,11 +120,21 @@ def download_game(version, directory):
     index = manifest['assetIndex']
     index_path = relative(directory / 'assets/indexes', f"{index['id']}.json")
     lab.download(index['url'], index_path, index['sha1'])
-    objects = json.loads(index_path.read_text())['objects']
-    for value in objects.values():
+    index_doc = json.loads(index_path.read_text())
+    total_objects = len(index_doc['objects'])
+    kept = {}
+    for name, value in index_doc['objects'].items():
+        if skipped_asset(name):
+            continue
+        kept[name] = value
         checksum = value['hash']
-        name = f'{checksum[:2]}/{checksum}'
-        files.append((f'https://resources.download.minecraft.net/{name}', directory / 'assets/objects' / name, checksum))
+        object_name = f'{checksum[:2]}/{checksum}'
+        files.append((f'https://resources.download.minecraft.net/{object_name}', directory / 'assets/objects' / object_name, checksum))
+    # The index on disk lists exactly what was installed, so nothing looks for a
+    # skipped object later. Its Mojang hash was checked above, before this rewrite.
+    index_doc['objects'] = kept
+    index_path.write_text(json.dumps(index_doc))
+    print(f'Assets kept: {len(kept)} of {total_objects} files', flush=True)
     print(f'Downloading Minecraft {version}: {len(files)} verified files', flush=True)
     parallel_download(files)
     return manifest, versions / f'{version}-server.jar'

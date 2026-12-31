@@ -340,6 +340,24 @@ fn validate_manifest(bytes: &[u8], checksum: &str, version: &str, pins: &Value) 
     Ok(manifest)
 }
 
+/// Assets this build leaves out of the download: the background music tracks (the
+/// launcher plays its own music) and every language pack but Arabic and English.
+/// Sound effects, music discs and textures stay. The same list is applied to the
+/// prepared index, so a skipped asset has no entry there and nothing ever tries to
+/// open it: the game simply has no music and offers the languages that are here.
+fn skipped_asset(name: &str) -> bool {
+    if name.starts_with("minecraft/sounds/music/") {
+        return true;
+    }
+    match name.strip_prefix("minecraft/lang/") {
+        Some(rest) => {
+            let code = rest.strip_suffix(".json").unwrap_or(rest);
+            !matches!(code, "en_us" | "ar_sa")
+        }
+        None => false,
+    }
+}
+
 pub fn install_with_progress(home: &Path, progress: impl Fn(InstallProgress) + Sync) -> Result<()> {
     install_controlled(home, |p| { progress(p); true })
 }
@@ -401,6 +419,9 @@ pub fn install_controlled(home: &Path, progress: impl Fn(InstallProgress) -> boo
         if !cfg!(feature = "audio")
             && (name.starts_with("minecraft/sounds/") || name == "minecraft/sounds.json")
         {
+            continue;
+        }
+        if skipped_asset(name) {
             continue;
         }
         relative(name)?;
@@ -506,8 +527,15 @@ pub fn install_controlled(home: &Path, progress: impl Fn(InstallProgress) -> boo
         fs::write(stage.join("android-downloads-v2.json"), b"{\"schema\":2}")?;
         // Android can evict cache files under storage pressure. The verified
         // index was already decoded above; finalization must not reopen it.
-        fs::write(stage.join("asset-index.json"), serde_json::to_vec(&index)?)
-            .map_err(|error| format!("Could not save prepared asset index: {error}"))?;
+        let mut prepared_index = index.clone();
+        if let Some(objects) = prepared_index["objects"].as_object_mut() {
+            objects.retain(|name, _| !skipped_asset(name));
+        }
+        fs::write(
+            stage.join("asset-index.json"),
+            serde_json::to_vec(&prepared_index)?,
+        )
+        .map_err(|error| format!("Could not save prepared asset index: {error}"))?;
         if !stage.join("horizon-resources.json").is_file() {
             return Err("APK has no engine data for this version".into());
         }

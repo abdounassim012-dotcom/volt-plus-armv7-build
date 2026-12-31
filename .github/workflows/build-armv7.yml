@@ -43,10 +43,11 @@ jobs:
 
       - name: Add swap (the horizon-android link peaks near 2 GB per rustc)
         run: |
-          sudo fallocate -l 4G /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile >/dev/null
-          sudo swapon /swapfile
+          sudo rm -f /swapfile || true
+          sudo fallocate -l 4G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=4096 || true
+          sudo chmod 600 /swapfile || true
+          sudo mkswap /swapfile >/dev/null || true
+          sudo swapon /swapfile || true
           free -m
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
@@ -229,10 +230,11 @@ jobs:
 
       - name: Add swap
         run: |
-          sudo fallocate -l 4G /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile >/dev/null
-          sudo swapon /swapfile
+          sudo rm -f /swapfile || true
+          sudo fallocate -l 4G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=4096 || true
+          sudo chmod 600 /swapfile || true
+          sudo mkswap /swapfile >/dev/null || true
+          sudo swapon /swapfile || true
           free -m
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
