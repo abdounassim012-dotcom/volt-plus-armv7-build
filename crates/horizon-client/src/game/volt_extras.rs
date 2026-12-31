@@ -59,7 +59,7 @@ pub(super) struct DamagePopup {
     pub created_tick: u64,
 }
 
-/// Runtime state for all 92 built-in Zemix Extras mods.
+/// Runtime state for all 149 built-in Zemix Extras mods.
 #[derive(Default)]
 pub(super) struct VoltRuntimeState {
     pub freecam_active: bool,
@@ -85,6 +85,8 @@ pub(super) struct VoltRuntimeState {
     pub last_reach_blocks: Option<f32>,
 
     pub totem_pops_total: u32,
+    /// Earliest tick the next totem may be swapped in (#148 and #6 share it).
+    pub next_totem_swap_tick: u64,
     pub totem_pop_feed: VecDeque<(String, u64)>,
 
     /// Last tick's health, to see a hit land (#92..#94).
@@ -1055,8 +1057,12 @@ impl Game<'_> {
         }
         if own {
             self.extras.volt.totem_pops_total = self.extras.volt.totem_pops_total.saturating_add(1);
-            if self.settings.extras.volt.item_scroller.enabled
-                && self.settings.extras.volt.item_scroller.quick_offhand_totem
+            // #148 is the same swap on its own card; #6's option still works for
+            // anyone who already had it on.
+            let standalone = self.settings.extras.volt.auto_totem.enabled;
+            if standalone
+                || (self.settings.extras.volt.item_scroller.enabled
+                    && self.settings.extras.volt.item_scroller.quick_offhand_totem)
             {
                 self.volt_quick_offhand_totem();
             }
@@ -1147,6 +1153,12 @@ impl Game<'_> {
     }
 
     pub(super) fn volt_quick_offhand_totem(&mut self) {
+        // One swap at a time: a fight can pop several totems in a few ticks, and
+        // both this card and #6's option come through here.
+        const COOLDOWN_TICKS: u64 = 10;
+        if self.ticks < self.extras.volt.next_totem_swap_tick {
+            return;
+        }
         if self
             .offhand
             .as_ref()
@@ -1161,6 +1173,7 @@ impl Game<'_> {
             let prev = self.offhand.take();
             self.offhand = self.inventory[idx].take();
             self.inventory[idx] = prev;
+            self.extras.volt.next_totem_swap_tick = self.ticks.saturating_add(COOLDOWN_TICKS);
             self.volt_push_toast("Totem -> Offhand");
         }
     }

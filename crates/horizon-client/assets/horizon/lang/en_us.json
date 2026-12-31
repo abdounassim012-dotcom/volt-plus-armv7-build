@@ -2512,5 +2512,7 @@
   "Particle Cap": "Particle Cap",
   "Keeps at most 512 particles alive: the effects stay, the cost does not": "Keeps at most 512 particles alive: the effects stay, the cost does not",
   "Trades a little response time for lower power draw and less heat": "Trades a little response time for lower power draw and less heat",
-  "Stops waiting for the display every frame: less stall, no tear-free sync": "Stops waiting for the display every frame: less stall, no tear-free sync"
+  "Stops waiting for the display every frame: less stall, no tear-free sync": "Stops waiting for the display every frame: less stall, no tear-free sync",
+  "Auto Totem": "Auto Totem",
+  "Puts the next totem into your offhand when one pops. The same swap as the option inside Item Scroller & Quick Inv, on its own card": "Puts the next totem into your offhand when one pops. The same swap as the option inside Item Scroller & Quick Inv, on its own card"
 }

@@ -3,7 +3,7 @@
 use crate::extras::Corner;
 use std::fmt::Write as _;
 
-pub const VOLT_MOD_COUNT: usize = 148;
+pub const VOLT_MOD_COUNT: usize = 149;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VoltKeybindMode {
@@ -2654,6 +2654,7 @@ pub struct VoltExtras {
     /// #146: the passwords it types, one per server address (see `autologin`).
     pub auto_logins: Vec<(String, String)>,
     pub particle_cap: SwitchModConfig,
+    pub auto_totem: SwitchModConfig,
     pub binds: VoltModKeybinds,
 }
 
@@ -2980,6 +2981,7 @@ pub const VOLT_MODS: [VoltModMeta; VOLT_MOD_COUNT] = [
     VoltModMeta { id: 145, key: "inventory_items", title: "Items Carried", summary: "How many stacks you are carrying in total", badge: "II", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Items Carried" },
     VoltModMeta { id: 146, key: "auto_login", title: "Auto Login", summary: "Sends /login or /register on a server that asks for a password, one saved password per server", badge: "AL", category: VoltModCategory::Utility, modrinth_slugs: &[], search_query: "Auto Login" },
     VoltModMeta { id: 147, key: "particle_cap", title: "Particle Cap", summary: "Keeps at most 512 particles alive: the effects stay, the cost does not", badge: "PC", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Particle Cap" },
+    VoltModMeta { id: 148, key: "auto_totem", title: "Auto Totem", summary: "Puts the next totem into your offhand when one pops. The same swap as the option inside Item Scroller & Quick Inv, on its own card", badge: "AT", category: VoltModCategory::Pvp, modrinth_slugs: &[], search_query: "Auto Totem" },
 ];
 
 pub fn volt_mod_enabled(v: &VoltExtras, idx: u8) -> bool {
@@ -3132,6 +3134,7 @@ pub fn volt_mod_enabled(v: &VoltExtras, idx: u8) -> bool {
         145 => v.inventory_items.enabled,
         146 => v.auto_login.enabled,
         147 => v.particle_cap.enabled,
+        148 => v.auto_totem.enabled,
         _ => false,
     }
 }
@@ -3286,6 +3289,7 @@ pub fn set_volt_mod_enabled(v: &mut VoltExtras, idx: u8, on: bool) {
         145 => v.inventory_items.enabled = on,
         146 => v.auto_login.enabled = on,
         147 => v.particle_cap.enabled = on,
+        148 => v.auto_totem.enabled = on,
         _ => {}
     }
 }
@@ -4008,6 +4012,9 @@ impl VoltExtras {
             "particle_cap.enabled" => self.particle_cap.enabled = flag(value, self.particle_cap.enabled),
             "particle_cap.saved" => self.particle_cap.saved_q = value.trim().parse().unwrap_or(self.particle_cap.saved_q),
             "particle_cap.captured" => self.particle_cap.captured = flag(value, self.particle_cap.captured),
+            "auto_totem.enabled" => self.auto_totem.enabled = flag(value, self.auto_totem.enabled),
+            "auto_totem.saved" => self.auto_totem.saved_q = value.trim().parse().unwrap_or(self.auto_totem.saved_q),
+            "auto_totem.captured" => self.auto_totem.captured = flag(value, self.auto_totem.captured),
             "camover.enabled" | "camover.strafe" | "camover.turn" | "camover.elytra" | "camover.fov" => {}
 
             "wsound.enabled" => self.weather_sound.enabled = flag(value, self.weather_sound.enabled),
@@ -4678,6 +4685,10 @@ impl VoltExtras {
         if self.particle_cap != SwitchModConfig::default() {
             let x = &self.particle_cap;
             let _ = writeln!(s, "volt.particle_cap.enabled:{}\nvolt.particle_cap.saved:{}\nvolt.particle_cap.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.auto_totem != SwitchModConfig::default() {
+            let x = &self.auto_totem;
+            let _ = writeln!(s, "volt.auto_totem.enabled:{}\nvolt.auto_totem.saved:{}\nvolt.auto_totem.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
         }
         for (server, password) in &self.auto_logins {
             let _ = writeln!(s, "volt.autologin.entry.{}:{}", server, password);

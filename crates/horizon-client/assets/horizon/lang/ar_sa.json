@@ -2512,5 +2512,7 @@
   "Particle Cap": "حد الجزيئات",
   "Keeps at most 512 particles alive: the effects stay, the cost does not": "يبقي 512 جزيئاً كحد أقصى: التأثيرات تبقى والتكلفة لا",
   "Trades a little response time for lower power draw and less heat": "يقايض قليلاً من الاستجابة باستهلاك أقل وحرارة أقل",
-  "Stops waiting for the display every frame: less stall, no tear-free sync": "يتوقف عن انتظار الشاشة كل إطار: توقف أقل وبلا مزامنة كاملة"
+  "Stops waiting for the display every frame: less stall, no tear-free sync": "يتوقف عن انتظار الشاشة كل إطار: توقف أقل وبلا مزامنة كاملة",
+  "Auto Totem": "توتم تلقائي",
+  "Puts the next totem into your offhand when one pops. The same swap as the option inside Item Scroller & Quick Inv, on its own card": "يضع التوتم التالي في يدك الثانية عند انفجار توتم. نفس التبديل الموجود داخل Item Scroller & Quick Inv، لكن في بطاقة مستقلة"
 }
