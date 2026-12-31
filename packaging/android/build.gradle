@@ -21,11 +21,15 @@ android {
         ndk { abiFilters providers.gradleProperty('abi').get() }
     }
     signingConfigs {
+        // One committed development key for every build, so a new APK installs as an
+        // update over the previous one instead of being refused as a different signer.
+        // See KEYSTORE.md: this file must never change, or every installed copy has to
+        // be removed before it can be replaced again.
         development {
-            storeFile file('../../.local/android/debug.keystore')
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
+            storeFile file('volt-dev.keystore')
+            storePassword 'voltdev'
+            keyAlias 'voltdev'
+            keyPassword 'voltdev'
             enableV1Signing true
             enableV2Signing true
             enableV3Signing true

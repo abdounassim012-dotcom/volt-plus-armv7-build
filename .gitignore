@@ -59,3 +59,8 @@
 
 # Local PR description draft.
 /PR_DESCRIPTION.txt
+
+# The development signing key is committed on purpose: every build must carry the
+# same signature so an APK installs as an update over the previous one (see
+# packaging/android/KEYSTORE.md).
+!packaging/android/volt-dev.keystore

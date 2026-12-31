@@ -232,9 +232,15 @@ def main():
         (assets / 'bedrock-controls.zip').unlink(missing_ok=True)
     else:
         shutil.copyfile(controls, assets / 'bedrock-controls.zip')
-    key = ROOT / '.local/android/debug.keystore'
+    # The development key is committed (packaging/android/volt-dev.keystore) so every
+    # build has the same signature and installs as an update over the previous one.
+    # Generating a fresh key here is what used to make each APK uninstallable over the
+    # last: only do it if the committed key has gone missing, and say so loudly.
+    key = ROOT / 'packaging/android/volt-dev.keystore'
     if not key.exists():
-        run([args.java_home / 'bin' / ('keytool' + suffix), '-genkeypair', '-keystore', key, '-storepass', 'android', '-keypass', 'android', '-alias', 'androiddebugkey', '-keyalg', 'RSA', '-validity', '3650', '-dname', 'CN=Horizon Android Development'])
+        print('WARNING: packaging/android/volt-dev.keystore is missing; generating a '
+              'throwaway key, so this APK will NOT install over an earlier build', flush=True)
+        run([args.java_home / 'bin' / ('keytool' + suffix), '-genkeypair', '-keystore', key, '-storepass', 'voltdev', '-keypass', 'voltdev', '-alias', 'voltdev', '-keyalg', 'RSA', '-validity', '10950', '-dname', 'CN=Volt Plus Development, O=Volt Plus, C=MA'])
     gradle = args.gradle
     if gradle is None:
         candidates = list((Path.home() / '.gradle/wrapper/dists/gradle-8.14-all').glob('*/gradle-8.14/bin/gradle' + ('.bat' if os.name == 'nt' else '')))
