@@ -1936,7 +1936,7 @@ impl Default for CooldownHudConfig {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct ReachBoxConfig {
     pub enabled: bool,
     pub draw_target_box: bool,
