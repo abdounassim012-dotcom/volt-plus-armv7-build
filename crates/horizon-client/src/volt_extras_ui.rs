@@ -1,5 +1,5 @@
 //! UI metadata, Modrinth icon fetching, and per-mod settings rows/actions
-//! for all 80 built-in Volt+ Extras mods inside the Control Hub.
+//! for all 92 built-in Volt+ Extras mods inside the Control Hub.
 use crate::extras::{
     VOLT_MODS, VoltExtras, VoltModCategory, VoltModKeybind, VoltQuickAction, volt_mod_enabled,
 };
@@ -909,7 +909,7 @@ fn base_mod_setting_rows(v: &VoltExtras, idx: u8) -> Vec<SettingRow> {
             let c = &v.zoom_mod;
             vec![
                 r_tog("Smooth Zoom Easing", "Ease the field of view in and out instead of snapping", c.smooth),
-                r_tog("Scale Sensitivity", "Slow turning while zoomed in, like the spyglass", c.sensitivity),
+                r_tog("Scale Sensitivity", "Slow turning while zoomed in, like the spyglass", c.scale_sensitivity),
             ]
         }
         78 => vec![
@@ -920,6 +920,69 @@ fn base_mod_setting_rows(v: &VoltExtras, idx: u8) -> Vec<SettingRow> {
             vec![
                 r_tog("Rotate With Player", "Forward up instead of north up", c.rotate),
                 r_tog("Round Map", "Draw the map round instead of square", c.round),
+            ]
+        }
+        80 => vec![],
+        81 => vec![],
+        82 => vec![],
+        83 => vec![],
+        84 => vec![],
+        85 => vec![],
+        86 => vec![],
+        87 => vec![],
+        88 => vec![],
+        89 => vec![],
+        90 => vec![],
+        91 => vec![],
+        92 => {
+            let c = &v.combat_timer;
+            vec![
+                r_val("HUD Corner", "Corner for the combat pill", c.corner.label().to_owned()),
+                r_val("Fight Window", "Seconds before the fight counts as over", format!("{}s", c.window_secs)),
+            ]
+        }
+        93 => {
+            let c = &v.damage_taken;
+            vec![
+                r_tog("Show Amount", "Print what the hit took off you", c.show_amount),
+            ]
+        }
+        94 => {
+            let c = &v.damage_log;
+            vec![
+                r_val("HUD Corner", "Corner for the damage list", c.corner.label().to_owned()),
+                r_val("Hits Kept", "How many hits the list remembers", format!("{}", c.keep)),
+            ]
+        }
+        95 => {
+            let c = &v.absorption_hud;
+            vec![
+                r_val("HUD Corner", "Corner for the absorption pill", c.corner.label().to_owned()),
+            ]
+        }
+        96 => {
+            let c = &v.sprint_reset;
+            vec![
+                r_val("HUD Corner", "Corner for the sprint reset pill", c.corner.label().to_owned()),
+            ]
+        }
+        97 => {
+            let c = &v.jump_reset;
+            vec![
+                r_val("HUD Corner", "Corner for the jump reset cue", c.corner.label().to_owned()),
+            ]
+        }
+        98 => {
+            let c = &v.nearby_players;
+            vec![
+                r_val("HUD Corner", "Corner for the player count", c.corner.label().to_owned()),
+                r_val("Fight Range", "Blocks a player counts as nearby within", format!("{}m", c.range)),
+            ]
+        }
+        99 => {
+            let c = &v.pickup_log;
+            vec![
+                r_val("HUD Corner", "Corner for the pickup list", c.corner.label().to_owned()),
             ]
         }
         _ => {
@@ -1699,10 +1762,44 @@ pub fn click_mod_setting_row(v: &mut VoltExtras, idx: u8, row: usize) -> Option<
         }
 
         (77, 0) => v.zoom_mod.smooth = !v.zoom_mod.smooth,
-        (77, 1) => v.zoom_mod.sensitivity = !v.zoom_mod.sensitivity,
+        (77, 1) => v.zoom_mod.scale_sensitivity = !v.zoom_mod.scale_sensitivity,
 
         (79, 0) => v.minimap_mod.rotate = !v.minimap_mod.rotate,
         (79, 1) => v.minimap_mod.round = !v.minimap_mod.round,
+
+        (92, 0) => v.combat_timer.corner = v.combat_timer.corner.next(),
+        (92, 1) => {
+            v.combat_timer.window_secs = match v.combat_timer.window_secs {
+                5 => 10,
+                10 => 15,
+                15 => 30,
+                _ => 5,
+            };
+        }
+        (93, 0) => v.damage_taken.show_amount = !v.damage_taken.show_amount,
+        (94, 0) => v.damage_log.corner = v.damage_log.corner.next(),
+        (94, 1) => {
+            v.damage_log.keep = match v.damage_log.keep {
+                3 => 5,
+                5 => 8,
+                8 => 10,
+                _ => 3,
+            };
+        }
+        (95, 0) => v.absorption_hud.corner = v.absorption_hud.corner.next(),
+
+        (96, 0) => v.sprint_reset.corner = v.sprint_reset.corner.next(),
+        (97, 0) => v.jump_reset.corner = v.jump_reset.corner.next(),
+        (98, 0) => v.nearby_players.corner = v.nearby_players.corner.next(),
+        (98, 1) => {
+            v.nearby_players.range = match v.nearby_players.range {
+                16 => 24,
+                24 => 32,
+                32 => 48,
+                _ => 16,
+            };
+        }
+        (99, 0) => v.pickup_log.corner = v.pickup_log.corner.next(),
         _ => {}
     }
     None

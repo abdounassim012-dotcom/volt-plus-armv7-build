@@ -68,9 +68,9 @@ pub struct TouchUi {
     pub music_search_tab: bool,
     /// Whether the in-game Music search field is currently focused for Android OSK input.
     pub music_editing_search: bool,
-    /// Built-in Volt+ Extras mods state (all 84 built-in client mods).
+    /// Built-in Volt+ Extras mods state (all 92 built-in client mods).
     pub volt_extras: crate::extras::VoltExtras,
-    /// Which Volt+ Extras mod (`0..84`) is currently opened for per-mod configuration (`None` = list).
+    /// Which Volt+ Extras mod (`0..92`) is currently opened for per-mod configuration (`None` = list).
     pub volt_extras_config_mod: Option<u8>,
     /// Active Volt+ Extras category filter tab (`0=All, 1=PvP, 2=HUD, 3=Camera, 4=World, 5=Utility`).
     pub volt_extras_cat: u8,

@@ -1,4 +1,4 @@
-//! Built-in Volt+ Extras mods (all 80 mods), off by default and controlled
+//! Built-in Volt+ Extras mods (all 92 mods), off by default and controlled
 //! from the `Volt+ Extras` tab in the Control Hub.
 use super::{Dim, Game, Screen};
 use horizon_client::{
@@ -9,8 +9,8 @@ use horizon_client::{
     extras::{
         AppleSkinConfig, Corner, CrosshairStyle, ShieldColorPreset,
         ShieldDisplayMode, TimelapsePathMode, UkuAnchor, UkuDurability, UkuSide, UkuStyle,
-        VOLT_MOD_COUNT, VOLT_MODS, VoltKeybindMode, VoltQuickAction, set_volt_mod_enabled,
-        volt_mod_enabled,
+        SwitchModConfig, VOLT_MOD_COUNT, VOLT_MODS, VoltKeybindMode, VoltQuickAction,
+        set_volt_mod_enabled, volt_mod_enabled,
     },
     gizmos::Gizmos,
     hud::{HudAtlas, HudBatch, rgba},
@@ -59,7 +59,7 @@ pub(super) struct DamagePopup {
     pub created_tick: u64,
 }
 
-/// Runtime state for all 80 built-in Volt+ Extras mods.
+/// Runtime state for all 92 built-in Volt+ Extras mods.
 #[derive(Default)]
 pub(super) struct VoltRuntimeState {
     pub freecam_active: bool,
@@ -86,6 +86,27 @@ pub(super) struct VoltRuntimeState {
 
     pub totem_pops_total: u32,
     pub totem_pop_feed: VecDeque<(String, u64)>,
+
+    /// Last tick's health, to see a hit land (#92..#94).
+    pub last_health: Option<f32>,
+    /// The last hit given or taken, for the combat timer.
+    pub last_combat_tick: u64,
+    /// The last hit taken: its amount and the tick it landed.
+    pub damage_flash: Option<(f32, u64)>,
+    /// The last few hits taken, newest first.
+    pub damage_log: VecDeque<(f32, u64)>,
+    /// W and Space as they were last tick, for the tap timers (#96, #97).
+    pub was_forward: bool,
+    pub was_jump: bool,
+    /// When W was last released, and when a tap last reset the sprint.
+    pub forward_released_tick: u64,
+    pub sprint_reset_tick: u64,
+    pub sprint_resets: u32,
+    /// When a jump while sprinting last happened.
+    pub jump_reset_tick: u64,
+    /// Item counts last tick, and what was picked up since (#99).
+    pub last_counts: HashMap<String, u32>,
+    pub pickup_log: VecDeque<(String, u32, u64)>,
 
     pub last_player_pos: Option<[f64; 3]>,
     pub speed_bps: f64,
@@ -1634,16 +1655,163 @@ impl Game<'_> {
         }
     }
 
+    /// One switch over a setting the game already has: while the mod is on, the
+    /// setting holds the mod's value; turning it off puts back what the player had.
+    fn switch_bool(cfg: &mut SwitchModConfig, setting: &mut bool, on: bool) {
+        if cfg.enabled {
+            if !cfg.captured {
+                cfg.saved_q = i32::from(*setting);
+                cfg.captured = true;
+            }
+            *setting = on;
+        } else if cfg.captured {
+            *setting = cfg.saved_q != 0;
+            cfg.captured = false;
+        }
+    }
+    fn switch_int(cfg: &mut SwitchModConfig, setting: &mut i32, on: i32) {
+        if cfg.enabled {
+            if !cfg.captured {
+                cfg.saved_q = *setting;
+                cfg.captured = true;
+            }
+            *setting = on;
+        } else if cfg.captured {
+            *setting = cfg.saved_q;
+            cfg.captured = false;
+        }
+    }
+    fn switch_f32(cfg: &mut SwitchModConfig, setting: &mut f32, on: f32) {
+        if cfg.enabled {
+            if !cfg.captured {
+                cfg.saved_q = (*setting * 1000.0).round() as i32;
+                cfg.captured = true;
+            }
+            *setting = on;
+        } else if cfg.captured {
+            *setting = cfg.saved_q as f32 / 1000.0;
+            cfg.captured = false;
+        }
+    }
+
+        /// #96, #97, #99: taps, jumps and pickups, all read off state the game already
+    /// keeps each tick, so nothing here hooks an input or inventory event.
+    fn tick_pvp_input(&mut self) {
+        let v = &self.settings.extras.volt;
+        let (sprint_on, jump_on, pickup_on) = (
+            v.sprint_reset.enabled,
+            v.jump_reset.enabled,
+            v.pickup_log.enabled,
+        );
+        let forward = self.keys.contains(&KeyCode::KeyW);
+        let jump = self.keys.contains(&KeyCode::Space);
+        let sprinting = self.player.as_ref().is_some_and(|p| p.sprinting);
+        // A W release followed by a press inside the reset window is a sprint reset.
+        if sprint_on {
+            if self.extras.volt.was_forward && !forward {
+                self.extras.volt.forward_released_tick = self.ticks;
+            }
+            if !self.extras.volt.was_forward
+                && forward
+                && self
+                    .ticks
+                    .saturating_sub(self.extras.volt.forward_released_tick)
+                    <= 7
+            {
+                self.extras.volt.sprint_reset_tick = self.ticks;
+                self.extras.volt.sprint_resets = self.extras.volt.sprint_resets.saturating_add(1);
+            }
+        }
+        if jump_on && !self.extras.volt.was_jump && jump && sprinting {
+            self.extras.volt.jump_reset_tick = self.ticks;
+        }
+        self.extras.volt.was_forward = forward;
+        self.extras.volt.was_jump = jump;
+        if !pickup_on {
+            return;
+        }
+        let mut counts: HashMap<String, u32> = HashMap::new();
+        for slot in &self.inventory {
+            if let Some(stack) = slot {
+                *counts.entry(stack.item.to_string()).or_insert(0) += stack.count;
+            }
+        }
+        for (item, count) in &counts {
+            let before = self.extras.volt.last_counts.get(item).copied().unwrap_or(0);
+            if *count > before {
+                let name = item.strip_prefix("minecraft:").unwrap_or(item).replace('_', " ");
+                self.extras.volt
+                    .pickup_log
+                    .push_front((name, count - before, self.ticks));
+            }
+        }
+        while self.extras.volt.pickup_log.len() > 4 {
+            self.extras.volt.pickup_log.pop_back();
+        }
+        self.extras.volt.last_counts = counts;
+    }
+
+    /// #92..#94: the hits a player gives and takes, read off the health bar, so
+    /// nothing has to hook the damage path.
+    fn tick_pvp_hits(&mut self) {
+        let v = &self.settings.extras.volt;
+        if !(v.combat_timer.enabled || v.damage_taken.enabled || v.damage_log.enabled) {
+            self.extras.volt.last_health = None;
+            return;
+        }
+        let Some(hp) = self.player.as_ref().map(|p| p.health.health()) else {
+            return;
+        };
+        let previous = self.extras.volt.last_health.replace(hp);
+        let Some(previous) = previous else {
+            return;
+        };
+        let lost = previous - hp;
+        if lost <= 0.01 {
+            return;
+        }
+        self.extras.volt.last_combat_tick = self.ticks;
+        self.extras.volt.damage_flash = Some((lost, self.ticks));
+        if self.settings.extras.volt.damage_log.enabled {
+            let keep = usize::from(self.settings.extras.volt.damage_log.keep.max(1));
+            self.extras.volt.damage_log.push_front((lost, self.ticks));
+            while self.extras.volt.damage_log.len() > keep {
+                self.extras.volt.damage_log.pop_back();
+            }
+        }
+    }
+
     /// #77..#79: mods that are one switch over a Horizon Extras feature. The mod
     /// owns the feature while it is on, so the Hub and the Extras page agree.
     fn sync_switch_mods(&mut self) {
+        let s = &mut self.settings;
+        Self::switch_bool(&mut s.extras.volt.no_vignette, &mut s.vignette, false);
+        Self::switch_bool(&mut s.extras.volt.no_shadows, &mut s.entity_shadows, false);
+        Self::switch_f32(&mut s.extras.volt.no_chunk_fade, &mut s.chunk_fade, 0.0);
+        Self::switch_bool(&mut s.extras.volt.clear_water, &mut s.improved_transparency, true);
+        Self::switch_bool(&mut s.extras.volt.solid_leaves, &mut s.cutout_leaves, false);
+        Self::switch_int(&mut s.extras.volt.no_biome_blend, &mut s.biome_blend, 0);
+        Self::switch_f32(&mut s.extras.volt.pvp_fov, &mut s.fov, 80.0);
+        Self::switch_int(&mut s.extras.volt.no_mipmaps, &mut s.mipmap_levels, 0);
+        Self::switch_bool(
+            &mut s.extras.volt.dynamic_lights_mod,
+            &mut s.extras.dynamic_lights,
+            true,
+        );
+        Self::switch_bool(
+            &mut s.extras.volt.own_name_tag_mod,
+            &mut s.extras.own_name_tag,
+            true,
+        );
+        Self::switch_bool(&mut s.extras.volt.no_auto_jump, &mut s.auto_jump, false);
+        Self::switch_bool(&mut s.extras.volt.toggle_sneak, &mut s.toggle_crouch, true);
         let e = &mut self.settings.extras;
         let (zoom, bright, map) = (
             e.volt.zoom_mod.enabled,
             e.volt.fullbright_mod.enabled,
             e.volt.minimap_mod.enabled,
         );
-        let (smooth, sens) = (e.volt.zoom_mod.smooth, e.volt.zoom_mod.sensitivity);
+        let (smooth, sens) = (e.volt.zoom_mod.smooth, e.volt.zoom_mod.scale_sensitivity);
         let (rotate, round) = (e.volt.minimap_mod.rotate, e.volt.minimap_mod.round);
         if e.zoom != zoom {
             e.zoom = zoom;
@@ -1674,6 +1842,8 @@ impl Game<'_> {
 
     pub(super) fn volt_extras_tick(&mut self) {
         self.sync_switch_mods();
+        self.tick_pvp_hits();
+        self.tick_pvp_input();
         self.audio.muffle = self.settings.extras.volt.sound_muffler.clone();
         self.ui.chat.volt_chat = self.settings.extras.volt.chat_tweaks.clone();
         self.ui.chat.volt_mention = self.settings.extras.volt.chat_mention.clone();
@@ -2564,6 +2734,191 @@ impl Game<'_> {
         }
     }
 
+    /// #92..#95: the PvP pills. Each one is a small panel in its corner.
+    fn draw_pvp_pills_hud(&self, batch: &mut HudBatch, wi: i32, hi: i32) {
+        let atlas = &self.gui.atlas;
+        let v = &self.settings.extras.volt;
+        let seconds = |ticks: u64| ticks / 20;
+
+        // 93: the edge flash, and what the hit took.
+        if v.damage_taken.enabled
+            && let Some((amount, at)) = self.extras.volt.damage_flash
+        {
+            let age = self.ticks.saturating_sub(at);
+            if age < 10 {
+                let alpha = (200 - age as i32 * 18).clamp(0, 200) as u8;
+                let c = rgba(220, 30, 40, alpha);
+                batch.fill(atlas, 0.0, 0.0, wi as f32, 8.0, c);
+                batch.fill(atlas, 0.0, hi as f32 - 8.0, wi as f32, 8.0, c);
+                batch.fill(atlas, 0.0, 0.0, 8.0, hi as f32, c);
+                batch.fill(atlas, wi as f32 - 8.0, 0.0, 8.0, hi as f32, c);
+                if v.damage_taken.show_amount {
+                    let txt = format!("-{amount:.1}");
+                    let tw = HudBatch::text_width(atlas, &txt);
+                    let x = (wi as f32 - tw) * 0.5;
+                    batch.fill(atlas, x - 6.0, 14.0, tw + 12.0, 16.0, rgba(18, 18, 24, 170));
+                    batch.text(atlas, &txt, x, 18.0, rgba(255, 120, 120, 255), true);
+                }
+            }
+        }
+
+        // 92: how long since the last hit either way.
+        if v.combat_timer.enabled {
+            let since = self.ticks.saturating_sub(self.extras.volt.last_combat_tick);
+            let window = u64::from(v.combat_timer.window_secs.max(1)) * 20;
+            if since < window {
+                let txt = format!("Combat {}s", seconds(since));
+                let tw = HudBatch::text_width(atlas, &txt);
+                let (bx, by) = Self::corner_xy(v.combat_timer.corner, wi, hi, tw + 12.0, 16.0, 0.0);
+                batch.fill(atlas, bx, by, tw + 12.0, 16.0, rgba(18, 18, 24, 185));
+                let c = if since > window / 2 {
+                    rgba(255, 200, 90, 255)
+                } else {
+                    rgba(255, 120, 120, 255)
+                };
+                batch.text(atlas, &txt, bx + 6.0, by + 4.0, c, true);
+            }
+        }
+
+        // 94: the last hits taken, newest first.
+        if v.damage_log.enabled && !self.extras.volt.damage_log.is_empty() {
+            let rows: Vec<String> = self
+                .extras
+                .volt
+                .damage_log
+                .iter()
+                .map(|(amount, at)| {
+                    format!("-{amount:.1}  {}s", seconds(self.ticks.saturating_sub(*at)))
+                })
+                .collect();
+            let w = rows
+                .iter()
+                .map(|r| HudBatch::text_width(atlas, r))
+                .fold(0.0f32, f32::max)
+                + 12.0;
+            let h = rows.len() as f32 * 13.0 + 6.0;
+            let (bx, by) = Self::corner_xy(v.damage_log.corner, wi, hi, w, h, 0.0);
+            batch.fill(atlas, bx, by, w, h, rgba(18, 18, 24, 170));
+            for (i, row) in rows.iter().enumerate() {
+                batch.text(
+                    atlas,
+                    row,
+                    bx + 6.0,
+                    by + 4.0 + i as f32 * 13.0,
+                    rgba(255, 150, 150, 255),
+                    true,
+                );
+            }
+        }
+
+        // 96: sprint resets, and how long ago the last tap was.
+        if v.sprint_reset.enabled {
+            let since = self.ticks.saturating_sub(self.extras.volt.sprint_reset_tick);
+            let txt = if since < 20 {
+                format!("Reset {}  {:.1}s", self.extras.volt.sprint_resets, since as f32 / 20.0)
+            } else {
+                format!("Resets {}", self.extras.volt.sprint_resets)
+            };
+            let tw = HudBatch::text_width(atlas, &txt);
+            let (bx, by) = Self::corner_xy(v.sprint_reset.corner, wi, hi, tw + 12.0, 16.0, 0.0);
+            batch.fill(atlas, bx, by, tw + 12.0, 16.0, rgba(18, 18, 24, 185));
+            let c = if since < 20 {
+                rgba(120, 255, 150, 255)
+            } else {
+                rgba(220, 220, 230, 255)
+            };
+            batch.text(atlas, &txt, bx + 6.0, by + 4.0, c, true);
+        }
+
+        // 97: a jump while sprinting, flagged as it happens.
+        if v.jump_reset.enabled {
+            let since = self.ticks.saturating_sub(self.extras.volt.jump_reset_tick);
+            if since < 20 {
+                let txt = "Jump reset".to_string();
+                let tw = HudBatch::text_width(atlas, &txt);
+                let (bx, by) = Self::corner_xy(v.jump_reset.corner, wi, hi, tw + 12.0, 16.0, 20.0);
+                batch.fill(atlas, bx, by, tw + 12.0, 16.0, rgba(18, 18, 24, 185));
+                batch.text(atlas, &txt, bx + 6.0, by + 4.0, rgba(120, 200, 255, 255), true);
+            }
+        }
+
+        // 98: how many players are close enough to fight.
+        if v.nearby_players.enabled
+            && let Some(p) = self.player.as_ref()
+        {
+            let range = f64::from(v.nearby_players.range.max(1));
+            let here = [p.position.x, p.position.y, p.position.z];
+            let mut count = 0u32;
+            let mut closest = f64::INFINITY;
+            for o in &self.others {
+                let dx = o.position.x - here[0];
+                let dy = o.position.y - here[1];
+                let dz = o.position.z - here[2];
+                let d = (dx * dx + dy * dy + dz * dz).sqrt();
+                if d <= range {
+                    count += 1;
+                    closest = closest.min(d);
+                }
+            }
+            if count > 0 {
+                let txt = format!("Players {count}  {closest:.0}m");
+                let tw = HudBatch::text_width(atlas, &txt);
+                let (bx, by) =
+                    Self::corner_xy(v.nearby_players.corner, wi, hi, tw + 12.0, 16.0, 0.0);
+                batch.fill(atlas, bx, by, tw + 12.0, 16.0, rgba(18, 18, 24, 185));
+                let c = if count > 1 {
+                    rgba(255, 120, 120, 255)
+                } else {
+                    rgba(255, 210, 120, 255)
+                };
+                batch.text(atlas, &txt, bx + 6.0, by + 4.0, c, true);
+            }
+        }
+
+        // 99: what was picked up, newest first.
+        if v.pickup_log.enabled && !self.extras.volt.pickup_log.is_empty() {
+            let rows: Vec<String> = self
+                .extras
+                .volt
+                .pickup_log
+                .iter()
+                .map(|(name, count, _)| format!("+{count} {name}"))
+                .collect();
+            let w = rows
+                .iter()
+                .map(|r| HudBatch::text_width(atlas, r))
+                .fold(0.0f32, f32::max)
+                + 12.0;
+            let h = rows.len() as f32 * 13.0 + 6.0;
+            let (bx, by) = Self::corner_xy(v.pickup_log.corner, wi, hi, w, h, 0.0);
+            batch.fill(atlas, bx, by, w, h, rgba(18, 18, 24, 170));
+            for (i, row) in rows.iter().enumerate() {
+                batch.text(
+                    atlas,
+                    row,
+                    bx + 6.0,
+                    by + 4.0 + i as f32 * 13.0,
+                    rgba(150, 235, 160, 255),
+                    true,
+                );
+            }
+        }
+
+        // 95: absorption left.
+        if v.absorption_hud.enabled
+            && let Some(p) = self.player.as_ref()
+        {
+            let absorption = p.health.absorption();
+            if absorption > 0.0 {
+                let txt = format!("Absorb {absorption:.0}");
+                let tw = HudBatch::text_width(atlas, &txt);
+                let (bx, by) = Self::corner_xy(v.absorption_hud.corner, wi, hi, tw + 12.0, 16.0, 0.0);
+                batch.fill(atlas, bx, by, tw + 12.0, 16.0, rgba(18, 18, 24, 185));
+                batch.text(atlas, &txt, bx + 6.0, by + 4.0, rgba(255, 214, 92, 255), true);
+            }
+        }
+    }
+
     pub(super) fn draw_volt_extras_hud(&self, batch: &mut HudBatch, wi: i32, hi: i32) {
         self.draw_health_bars_and_popups_hud(batch, wi, hi);
         self.draw_tnt_and_drops_hud(batch, wi, hi);
@@ -2583,6 +2938,7 @@ impl Game<'_> {
         let next_center_y = self.draw_new_hud_panels(batch, wi, hi);
         self.draw_compass_hud(batch, wi, hi);
         self.draw_look_and_portal_hud(batch, wi, hi);
+        self.draw_pvp_pills_hud(batch, wi, hi);
         self.draw_quick_strip_and_toast(batch, wi, hi, next_center_y);
     }
 

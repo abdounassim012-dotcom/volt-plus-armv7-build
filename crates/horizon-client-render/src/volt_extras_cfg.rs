@@ -1,9 +1,9 @@
 //! Configuration structs, metadata, Modrinth project slugs, keybinds, and persistence
-//! for all 80 built-in Volt+ Extras mods (every mod defaults to `enabled: false`).
+//! for all 100 built-in Volt+ Extras mods (every mod defaults to `enabled: false`).
 use crate::extras::Corner;
 use std::fmt::Write as _;
 
-pub const VOLT_MOD_COUNT: usize = 80;
+pub const VOLT_MOD_COUNT: usize = 100;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VoltKeybindMode {
@@ -2584,28 +2584,29 @@ pub struct VoltExtras {
     pub zoom_mod: ZoomModConfig,
     pub fullbright_mod: FullbrightModConfig,
     pub minimap_mod: MinimapModConfig,
+    pub no_vignette: SwitchModConfig,
+    pub no_shadows: SwitchModConfig,
+    pub no_chunk_fade: SwitchModConfig,
+    pub clear_water: SwitchModConfig,
+    pub solid_leaves: SwitchModConfig,
+    pub no_biome_blend: SwitchModConfig,
+    pub pvp_fov: SwitchModConfig,
+    pub no_mipmaps: SwitchModConfig,
+    pub dynamic_lights_mod: SwitchModConfig,
+    pub own_name_tag_mod: SwitchModConfig,
+    pub no_auto_jump: SwitchModConfig,
+    pub toggle_sneak: SwitchModConfig,
+    pub combat_timer: CombatTimerConfig,
+    pub damage_taken: DamageTakenConfig,
+    pub damage_log: DamageLogConfig,
+    pub absorption_hud: AbsorptionConfig,
+    pub sprint_reset: SprintResetConfig,
+    pub jump_reset: JumpResetConfig,
+    pub nearby_players: NearbyPlayersConfig,
+    pub pickup_log: PickupLogConfig,
     pub binds: VoltModKeybinds,
 }
 
-/// #77 Zoom: the Extras zoom (`extras::Extras::zoom`), driven from the Hub, so it
-/// has the Hub's keybind, category and search entry like every other mod.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ZoomModConfig {
-    pub enabled: bool,
-    /// Ease through vanilla's field-of-view easing, as the spyglass does.
-    pub smooth: bool,
-    /// Divide mouse turning by the zoom.
-    pub sensitivity: bool,
-}
-impl Default for ZoomModConfig {
-    fn default() -> Self {
-        Self {
-            enabled: false,
-            smooth: true,
-            sensitivity: true,
-        }
-    }
-}
 
 /// #78 Fullbright: the Extras brightness override, driven from the Hub.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -2635,6 +2636,149 @@ impl Default for MinimapModConfig {
             round: true,
         }
     }
+}
+
+/// #92 Combat Timer: how long since the last hit you gave or took.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CombatTimerConfig {
+    pub enabled: bool,
+    pub corner: Corner,
+    /// Seconds a fight is considered over after the last hit.
+    pub window_secs: u8,
+}
+impl Default for CombatTimerConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            corner: Corner::TopLeft,
+            window_secs: 10,
+        }
+    }
+}
+
+/// #93 Damage Taken Flash: the edge of the screen flashes with what a hit cost you.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DamageTakenConfig {
+    pub enabled: bool,
+    /// Also print the amount next to the flash.
+    pub show_amount: bool,
+}
+impl Default for DamageTakenConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            show_amount: true,
+        }
+    }
+}
+
+/// #94 Damage Taken Log: the last few hits you took, newest first.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DamageLogConfig {
+    pub enabled: bool,
+    pub corner: Corner,
+    /// How many hits the list keeps.
+    pub keep: u8,
+}
+impl Default for DamageLogConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            corner: Corner::TopRight,
+            keep: 5,
+        }
+    }
+}
+
+/// #95 Absorption Readout: how much absorption (golden hearts) you have left.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AbsorptionConfig {
+    pub enabled: bool,
+    pub corner: Corner,
+}
+impl Default for AbsorptionConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            corner: Corner::BottomLeft,
+        }
+    }
+}
+
+/// #96 Sprint Reset Timer: counts the W taps that reset your sprint, and shows
+/// how long ago the last one was.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SprintResetConfig {
+    pub enabled: bool,
+    pub corner: Corner,
+}
+impl Default for SprintResetConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            corner: Corner::BottomLeft,
+        }
+    }
+}
+
+/// #97 Jump Reset Cue: flags a jump taken while sprinting, the moment it happens.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct JumpResetConfig {
+    pub enabled: bool,
+    pub corner: Corner,
+}
+impl Default for JumpResetConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            corner: Corner::BottomLeft,
+        }
+    }
+}
+
+/// #98 Nearby Player Count: how many other players are within reach of a fight.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NearbyPlayersConfig {
+    pub enabled: bool,
+    pub corner: Corner,
+    /// Blocks a player counts as nearby within.
+    pub range: u8,
+}
+impl Default for NearbyPlayersConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            corner: Corner::TopRight,
+            range: 24,
+        }
+    }
+}
+
+/// #99 Item Pickup Log: what you picked up, newest first.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PickupLogConfig {
+    pub enabled: bool,
+    pub corner: Corner,
+}
+impl Default for PickupLogConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            corner: Corner::BottomRight,
+        }
+    }
+}
+
+/// A mod that is one switch over a setting the game already has: while it is on
+/// the setting holds the mod's value, and turning it off puts back what the
+/// player had (`saved_q`, in thousandths, so bools and floats share one struct).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SwitchModConfig {
+    pub enabled: bool,
+    /// The setting's value before the mod took it over.
+    pub saved_q: i32,
+    /// Whether `saved_q` holds a value to put back.
+    pub captured: bool,
 }
 
 pub const VOLT_MODS: [VoltModMeta; VOLT_MOD_COUNT] = [
@@ -2718,6 +2862,26 @@ pub const VOLT_MODS: [VoltModMeta; VOLT_MOD_COUNT] = [
     VoltModMeta { id: 77, key: "zoom", title: "Zoom", summary: "Hold to zoom the view in, with smooth easing and optional sensitivity scaling", badge: "ZM", category: VoltModCategory::Camera, modrinth_slugs: &["zoomify", "just-zoom"], search_query: "Zoom" },
     VoltModMeta { id: 78, key: "fullbright", title: "Fullbright", summary: "See every block at full brightness, even in unlit caves", badge: "FB", category: VoltModCategory::Camera, modrinth_slugs: &["fullbright", "gamma-utils"], search_query: "Fullbright" },
     VoltModMeta { id: 79, key: "minimap", title: "Minimap", summary: "Corner map of the terrain around you, north up or turning with you", badge: "MM", category: VoltModCategory::Hud, modrinth_slugs: &["xaeros-minimap", "journeymap"], search_query: "Minimap" },
+    VoltModMeta { id: 80, key: "no_vignette", title: "No Vignette", summary: "Removes the dark corners vanilla draws: a cleaner view of the fight", badge: "NV", category: VoltModCategory::Camera, modrinth_slugs: &["no-vignette"], search_query: "No Vignette" },
+    VoltModMeta { id: 81, key: "no_shadows", title: "No Entity Shadows", summary: "Drops the round shadows under mobs and items: less clutter, less to draw", badge: "NS", category: VoltModCategory::Camera, modrinth_slugs: &["no-entity-shadows"], search_query: "Entity Shadows" },
+    VoltModMeta { id: 82, key: "no_chunk_fade", title: "No Chunk Fade", summary: "New terrain appears at once instead of fading in while you move", badge: "NF", category: VoltModCategory::Camera, modrinth_slugs: &["no-chunk-fade"], search_query: "Chunk Fade" },
+    VoltModMeta { id: 83, key: "clear_water", title: "Clear Water & Glass", summary: "Sorts water and glass so you can see through them while swimming", badge: "CW", category: VoltModCategory::Camera, modrinth_slugs: &["clear-water"], search_query: "Clear Water" },
+    VoltModMeta { id: 84, key: "solid_leaves", title: "Solid Leaves", summary: "Draws leaves solid so you can see players and arrows behind them", badge: "SL", category: VoltModCategory::Camera, modrinth_slugs: &["solid-leaves"], search_query: "Solid Leaves" },
+    VoltModMeta { id: 85, key: "no_biome_blend", title: "No Biome Blend", summary: "Stops blending grass and water colours across biomes: cheaper chunk builds", badge: "NB", category: VoltModCategory::World, modrinth_slugs: &["no-biome-blend"], search_query: "Biome Blend" },
+    VoltModMeta { id: 86, key: "pvp_fov", title: "PvP Field of View", summary: "Holds the field of view at a fixed, predictable angle while it is on", badge: "FV", category: VoltModCategory::Camera, modrinth_slugs: &["pvp-fov"], search_query: "Field of View" },
+    VoltModMeta { id: 87, key: "no_mipmaps", title: "No Mipmaps", summary: "Drops the smaller texture copies: crisper close blocks, a little shimmer far away", badge: "NM", category: VoltModCategory::Camera, modrinth_slugs: &["no-mipmaps"], search_query: "Mipmaps" },
+    VoltModMeta { id: 88, key: "dynlights", title: "Dynamic Lights", summary: "Torches and lava you hold, drop or stand near light the blocks around them", badge: "DL", category: VoltModCategory::World, modrinth_slugs: &["dynamic-lights"], search_query: "Dynamic Lights" },
+    VoltModMeta { id: 89, key: "ownnametag", title: "Own Name Tag", summary: "Shows your own name over your model in third person, as others see it", badge: "ON", category: VoltModCategory::Camera, modrinth_slugs: &["own-nametag"], search_query: "Own Name Tag" },
+    VoltModMeta { id: 90, key: "no_auto_jump", title: "No Auto-Jump", summary: "Stops the client jumping on its own at ledges and steps", badge: "AJ", category: VoltModCategory::Utility, modrinth_slugs: &["no-auto-jump"], search_query: "Auto Jump" },
+    VoltModMeta { id: 91, key: "toggle_sneak", title: "Toggle Sneak", summary: "One tap holds sneak until you tap again", badge: "TS", category: VoltModCategory::Utility, modrinth_slugs: &["toggle-sneak"], search_query: "Toggle Sneak" },
+    VoltModMeta { id: 92, key: "combat_timer", title: "Combat Timer", summary: "How many seconds since the last hit you gave or took", badge: "CT", category: VoltModCategory::Pvp, modrinth_slugs: &["combat-timer"], search_query: "Combat Timer" },
+    VoltModMeta { id: 93, key: "damage_taken", title: "Damage Taken Flash", summary: "Flashes the screen edge and prints what a hit took off you", badge: "DT", category: VoltModCategory::Pvp, modrinth_slugs: &["damage-tint"], search_query: "Damage Taken" },
+    VoltModMeta { id: 94, key: "damage_log", title: "Damage Taken Log", summary: "The last few hits you took, with amounts and seconds ago", badge: "DL", category: VoltModCategory::Pvp, modrinth_slugs: &["damage-log"], search_query: "Damage Log" },
+    VoltModMeta { id: 95, key: "absorption_hud", title: "Absorption Readout", summary: "Shows how much absorption (golden hearts) is left as a number", badge: "AB", category: VoltModCategory::Hud, modrinth_slugs: &["absorption-hud"], search_query: "Absorption" },
+    VoltModMeta { id: 96, key: "sprint_reset", title: "Sprint Reset Timer", summary: "Counts the W taps that reset your sprint and shows how long ago the last was", badge: "SR", category: VoltModCategory::Pvp, modrinth_slugs: &["sprint-reset"], search_query: "Sprint Reset" },
+    VoltModMeta { id: 97, key: "jump_reset", title: "Jump Reset Cue", summary: "Flags the moment you jump while sprinting, so a jump reset is not missed", badge: "JR", category: VoltModCategory::Pvp, modrinth_slugs: &["jump-reset"], search_query: "Jump Reset" },
+    VoltModMeta { id: 98, key: "nearby_players", title: "Nearby Player Count", summary: "How many other players are within fighting range, and how far the closest is", badge: "NP", category: VoltModCategory::Pvp, modrinth_slugs: &["nearby-players"], search_query: "Nearby Players" },
+    VoltModMeta { id: 99, key: "pickup_log", title: "Item Pickup Log", summary: "What you picked up mid-fight, newest first, so nothing is a surprise", badge: "PL", category: VoltModCategory::Utility, modrinth_slugs: &["pickup-log"], search_query: "Pickup Log" },
 ];
 
 pub fn volt_mod_enabled(v: &VoltExtras, idx: u8) -> bool {
@@ -2802,6 +2966,26 @@ pub fn volt_mod_enabled(v: &VoltExtras, idx: u8) -> bool {
         77 => v.zoom_mod.enabled,
         78 => v.fullbright_mod.enabled,
         79 => v.minimap_mod.enabled,
+        80 => v.no_vignette.enabled,
+        81 => v.no_shadows.enabled,
+        82 => v.no_chunk_fade.enabled,
+        83 => v.clear_water.enabled,
+        84 => v.solid_leaves.enabled,
+        85 => v.no_biome_blend.enabled,
+        86 => v.pvp_fov.enabled,
+        87 => v.no_mipmaps.enabled,
+        88 => v.dynamic_lights_mod.enabled,
+        89 => v.own_name_tag_mod.enabled,
+        90 => v.no_auto_jump.enabled,
+        91 => v.toggle_sneak.enabled,
+        92 => v.combat_timer.enabled,
+        93 => v.damage_taken.enabled,
+        94 => v.damage_log.enabled,
+        95 => v.absorption_hud.enabled,
+        96 => v.sprint_reset.enabled,
+        97 => v.jump_reset.enabled,
+        98 => v.nearby_players.enabled,
+        99 => v.pickup_log.enabled,
         _ => false,
     }
 }
@@ -2888,6 +3072,26 @@ pub fn set_volt_mod_enabled(v: &mut VoltExtras, idx: u8, on: bool) {
         77 => v.zoom_mod.enabled = on,
         78 => v.fullbright_mod.enabled = on,
         79 => v.minimap_mod.enabled = on,
+        80 => v.no_vignette.enabled = on,
+        81 => v.no_shadows.enabled = on,
+        82 => v.no_chunk_fade.enabled = on,
+        83 => v.clear_water.enabled = on,
+        84 => v.solid_leaves.enabled = on,
+        85 => v.no_biome_blend.enabled = on,
+        86 => v.pvp_fov.enabled = on,
+        87 => v.no_mipmaps.enabled = on,
+        88 => v.dynamic_lights_mod.enabled = on,
+        89 => v.own_name_tag_mod.enabled = on,
+        90 => v.no_auto_jump.enabled = on,
+        91 => v.toggle_sneak.enabled = on,
+        92 => v.combat_timer.enabled = on,
+        93 => v.damage_taken.enabled = on,
+        94 => v.damage_log.enabled = on,
+        95 => v.absorption_hud.enabled = on,
+        96 => v.sprint_reset.enabled = on,
+        97 => v.jump_reset.enabled = on,
+        98 => v.nearby_players.enabled = on,
+        99 => v.pickup_log.enabled = on,
         _ => {}
     }
 }
@@ -3369,7 +3573,7 @@ impl VoltExtras {
             "zoommod.enabled" => self.zoom_mod.enabled = flag(value, self.zoom_mod.enabled),
             "zoommod.smooth" => self.zoom_mod.smooth = flag(value, self.zoom_mod.smooth),
             "zoommod.sensitivity" => {
-                self.zoom_mod.sensitivity = flag(value, self.zoom_mod.sensitivity)
+                self.zoom_mod.scale_sensitivity = flag(value, self.zoom_mod.scale_sensitivity)
             }
             "fullbright.enabled" => {
                 self.fullbright_mod.enabled = flag(value, self.fullbright_mod.enabled)
@@ -3377,6 +3581,77 @@ impl VoltExtras {
             "minimap.enabled" => self.minimap_mod.enabled = flag(value, self.minimap_mod.enabled),
             "minimap.rotate" => self.minimap_mod.rotate = flag(value, self.minimap_mod.rotate),
             "minimap.round" => self.minimap_mod.round = flag(value, self.minimap_mod.round),
+            "no_vignette.enabled" => self.no_vignette.enabled = flag(value, self.no_vignette.enabled),
+            "no_vignette.saved" => self.no_vignette.saved_q = value.trim().parse().unwrap_or(self.no_vignette.saved_q),
+            "no_vignette.captured" => self.no_vignette.captured = flag(value, self.no_vignette.captured),
+            "no_shadows.enabled" => self.no_shadows.enabled = flag(value, self.no_shadows.enabled),
+            "no_shadows.saved" => self.no_shadows.saved_q = value.trim().parse().unwrap_or(self.no_shadows.saved_q),
+            "no_shadows.captured" => self.no_shadows.captured = flag(value, self.no_shadows.captured),
+            "no_chunk_fade.enabled" => self.no_chunk_fade.enabled = flag(value, self.no_chunk_fade.enabled),
+            "no_chunk_fade.saved" => self.no_chunk_fade.saved_q = value.trim().parse().unwrap_or(self.no_chunk_fade.saved_q),
+            "no_chunk_fade.captured" => self.no_chunk_fade.captured = flag(value, self.no_chunk_fade.captured),
+            "clear_water.enabled" => self.clear_water.enabled = flag(value, self.clear_water.enabled),
+            "clear_water.saved" => self.clear_water.saved_q = value.trim().parse().unwrap_or(self.clear_water.saved_q),
+            "clear_water.captured" => self.clear_water.captured = flag(value, self.clear_water.captured),
+            "solid_leaves.enabled" => self.solid_leaves.enabled = flag(value, self.solid_leaves.enabled),
+            "solid_leaves.saved" => self.solid_leaves.saved_q = value.trim().parse().unwrap_or(self.solid_leaves.saved_q),
+            "solid_leaves.captured" => self.solid_leaves.captured = flag(value, self.solid_leaves.captured),
+            "no_biome_blend.enabled" => self.no_biome_blend.enabled = flag(value, self.no_biome_blend.enabled),
+            "no_biome_blend.saved" => self.no_biome_blend.saved_q = value.trim().parse().unwrap_or(self.no_biome_blend.saved_q),
+            "no_biome_blend.captured" => self.no_biome_blend.captured = flag(value, self.no_biome_blend.captured),
+            "pvp_fov.enabled" => self.pvp_fov.enabled = flag(value, self.pvp_fov.enabled),
+            "pvp_fov.saved" => self.pvp_fov.saved_q = value.trim().parse().unwrap_or(self.pvp_fov.saved_q),
+            "pvp_fov.captured" => self.pvp_fov.captured = flag(value, self.pvp_fov.captured),
+            "no_mipmaps.enabled" => self.no_mipmaps.enabled = flag(value, self.no_mipmaps.enabled),
+            "no_mipmaps.saved" => self.no_mipmaps.saved_q = value.trim().parse().unwrap_or(self.no_mipmaps.saved_q),
+            "no_mipmaps.captured" => self.no_mipmaps.captured = flag(value, self.no_mipmaps.captured),
+            "dynlights.enabled" => self.dynamic_lights_mod.enabled = flag(value, self.dynamic_lights_mod.enabled),
+            "dynlights.saved" => self.dynamic_lights_mod.saved_q = value.trim().parse().unwrap_or(self.dynamic_lights_mod.saved_q),
+            "dynlights.captured" => self.dynamic_lights_mod.captured = flag(value, self.dynamic_lights_mod.captured),
+            "ownnametag.enabled" => self.own_name_tag_mod.enabled = flag(value, self.own_name_tag_mod.enabled),
+            "ownnametag.saved" => self.own_name_tag_mod.saved_q = value.trim().parse().unwrap_or(self.own_name_tag_mod.saved_q),
+            "ownnametag.captured" => self.own_name_tag_mod.captured = flag(value, self.own_name_tag_mod.captured),
+            "no_auto_jump.enabled" => self.no_auto_jump.enabled = flag(value, self.no_auto_jump.enabled),
+            "no_auto_jump.saved" => self.no_auto_jump.saved_q = value.trim().parse().unwrap_or(self.no_auto_jump.saved_q),
+            "no_auto_jump.captured" => self.no_auto_jump.captured = flag(value, self.no_auto_jump.captured),
+            "toggle_sneak.enabled" => self.toggle_sneak.enabled = flag(value, self.toggle_sneak.enabled),
+            "toggle_sneak.saved" => self.toggle_sneak.saved_q = value.trim().parse().unwrap_or(self.toggle_sneak.saved_q),
+            "toggle_sneak.captured" => self.toggle_sneak.captured = flag(value, self.toggle_sneak.captured),
+            "combat.enabled" => self.combat_timer.enabled = flag(value, self.combat_timer.enabled),
+            "combat.corner" => self.combat_timer.corner = Corner::parse(value, self.combat_timer.corner),
+            "combat.window" => {
+                self.combat_timer.window_secs = value.trim().parse().unwrap_or(self.combat_timer.window_secs)
+            }
+            "dmgflash.enabled" => self.damage_taken.enabled = flag(value, self.damage_taken.enabled),
+            "dmgflash.amount" => self.damage_taken.show_amount = flag(value, self.damage_taken.show_amount),
+            "dmglog.enabled" => self.damage_log.enabled = flag(value, self.damage_log.enabled),
+            "dmglog.corner" => self.damage_log.corner = Corner::parse(value, self.damage_log.corner),
+            "dmglog.keep" => self.damage_log.keep = value.trim().parse().unwrap_or(self.damage_log.keep),
+            "absorb.enabled" => self.absorption_hud.enabled = flag(value, self.absorption_hud.enabled),
+            "absorb.corner" => self.absorption_hud.corner = Corner::parse(value, self.absorption_hud.corner),
+            "sprintreset.enabled" => {
+                self.sprint_reset.enabled = flag(value, self.sprint_reset.enabled)
+            }
+            "sprintreset.corner" => {
+                self.sprint_reset.corner = Corner::parse(value, self.sprint_reset.corner)
+            }
+            "jumpreset.enabled" => self.jump_reset.enabled = flag(value, self.jump_reset.enabled),
+            "jumpreset.corner" => {
+                self.jump_reset.corner = Corner::parse(value, self.jump_reset.corner)
+            }
+            "nearby.enabled" => {
+                self.nearby_players.enabled = flag(value, self.nearby_players.enabled)
+            }
+            "nearby.corner" => {
+                self.nearby_players.corner = Corner::parse(value, self.nearby_players.corner)
+            }
+            "nearby.range" => {
+                self.nearby_players.range = value.trim().parse().unwrap_or(self.nearby_players.range)
+            }
+            "pickup.enabled" => self.pickup_log.enabled = flag(value, self.pickup_log.enabled),
+            "pickup.corner" => {
+                self.pickup_log.corner = Corner::parse(value, self.pickup_log.corner)
+            }
 
             "sstats.enabled" => self.session_stats.enabled = flag(value, self.session_stats.enabled),
             "sstats.kills" => self.session_stats.show_kills = flag(value, self.session_stats.show_kills),
@@ -3858,7 +4133,7 @@ impl VoltExtras {
         }
         if self.zoom_mod != ZoomModConfig::default() {
             let x = &self.zoom_mod;
-            let _ = writeln!(s, "volt.zoommod.enabled:{}\nvolt.zoommod.smooth:{}\nvolt.zoommod.sensitivity:{}", bool_s(x.enabled), bool_s(x.smooth), bool_s(x.sensitivity));
+            let _ = writeln!(s, "volt.zoommod.enabled:{}\nvolt.zoommod.smooth:{}\nvolt.zoommod.sensitivity:{}", bool_s(x.enabled), bool_s(x.smooth), bool_s(x.scale_sensitivity));
         }
         if self.fullbright_mod != FullbrightModConfig::default() {
             let _ = writeln!(s, "volt.fullbright.enabled:{}", bool_s(self.fullbright_mod.enabled));
@@ -3866,6 +4141,86 @@ impl VoltExtras {
         if self.minimap_mod != MinimapModConfig::default() {
             let x = &self.minimap_mod;
             let _ = writeln!(s, "volt.minimap.enabled:{}\nvolt.minimap.rotate:{}\nvolt.minimap.round:{}", bool_s(x.enabled), bool_s(x.rotate), bool_s(x.round));
+        }
+        if self.no_vignette != SwitchModConfig::default() {
+            let x = &self.no_vignette;
+            let _ = writeln!(s, "volt.no_vignette.enabled:{}\nvolt.no_vignette.saved:{}\nvolt.no_vignette.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.no_shadows != SwitchModConfig::default() {
+            let x = &self.no_shadows;
+            let _ = writeln!(s, "volt.no_shadows.enabled:{}\nvolt.no_shadows.saved:{}\nvolt.no_shadows.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.no_chunk_fade != SwitchModConfig::default() {
+            let x = &self.no_chunk_fade;
+            let _ = writeln!(s, "volt.no_chunk_fade.enabled:{}\nvolt.no_chunk_fade.saved:{}\nvolt.no_chunk_fade.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.clear_water != SwitchModConfig::default() {
+            let x = &self.clear_water;
+            let _ = writeln!(s, "volt.clear_water.enabled:{}\nvolt.clear_water.saved:{}\nvolt.clear_water.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.solid_leaves != SwitchModConfig::default() {
+            let x = &self.solid_leaves;
+            let _ = writeln!(s, "volt.solid_leaves.enabled:{}\nvolt.solid_leaves.saved:{}\nvolt.solid_leaves.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.no_biome_blend != SwitchModConfig::default() {
+            let x = &self.no_biome_blend;
+            let _ = writeln!(s, "volt.no_biome_blend.enabled:{}\nvolt.no_biome_blend.saved:{}\nvolt.no_biome_blend.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.pvp_fov != SwitchModConfig::default() {
+            let x = &self.pvp_fov;
+            let _ = writeln!(s, "volt.pvp_fov.enabled:{}\nvolt.pvp_fov.saved:{}\nvolt.pvp_fov.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.no_mipmaps != SwitchModConfig::default() {
+            let x = &self.no_mipmaps;
+            let _ = writeln!(s, "volt.no_mipmaps.enabled:{}\nvolt.no_mipmaps.saved:{}\nvolt.no_mipmaps.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.dynamic_lights_mod != SwitchModConfig::default() {
+            let x = &self.dynamic_lights_mod;
+            let _ = writeln!(s, "volt.dynlights.enabled:{}\nvolt.dynlights.saved:{}\nvolt.dynlights.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.own_name_tag_mod != SwitchModConfig::default() {
+            let x = &self.own_name_tag_mod;
+            let _ = writeln!(s, "volt.ownnametag.enabled:{}\nvolt.ownnametag.saved:{}\nvolt.ownnametag.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.no_auto_jump != SwitchModConfig::default() {
+            let x = &self.no_auto_jump;
+            let _ = writeln!(s, "volt.no_auto_jump.enabled:{}\nvolt.no_auto_jump.saved:{}\nvolt.no_auto_jump.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.toggle_sneak != SwitchModConfig::default() {
+            let x = &self.toggle_sneak;
+            let _ = writeln!(s, "volt.toggle_sneak.enabled:{}\nvolt.toggle_sneak.saved:{}\nvolt.toggle_sneak.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.combat_timer != CombatTimerConfig::default() {
+            let x = &self.combat_timer;
+            let _ = writeln!(s, "volt.combat.enabled:{}\nvolt.combat.corner:{}\nvolt.combat.window:{}", bool_s(x.enabled), x.corner.name(), x.window_secs);
+        }
+        if self.damage_taken != DamageTakenConfig::default() {
+            let x = &self.damage_taken;
+            let _ = writeln!(s, "volt.dmgflash.enabled:{}\nvolt.dmgflash.amount:{}", bool_s(x.enabled), bool_s(x.show_amount));
+        }
+        if self.damage_log != DamageLogConfig::default() {
+            let x = &self.damage_log;
+            let _ = writeln!(s, "volt.dmglog.enabled:{}\nvolt.dmglog.corner:{}\nvolt.dmglog.keep:{}", bool_s(x.enabled), x.corner.name(), x.keep);
+        }
+        if self.absorption_hud != AbsorptionConfig::default() {
+            let x = &self.absorption_hud;
+            let _ = writeln!(s, "volt.absorb.enabled:{}\nvolt.absorb.corner:{}", bool_s(x.enabled), x.corner.name());
+        }
+        if self.sprint_reset != SprintResetConfig::default() {
+            let x = &self.sprint_reset;
+            let _ = writeln!(s, "volt.sprintreset.enabled:{}\nvolt.sprintreset.corner:{}", bool_s(x.enabled), x.corner.name());
+        }
+        if self.jump_reset != JumpResetConfig::default() {
+            let x = &self.jump_reset;
+            let _ = writeln!(s, "volt.jumpreset.enabled:{}\nvolt.jumpreset.corner:{}", bool_s(x.enabled), x.corner.name());
+        }
+        if self.nearby_players != NearbyPlayersConfig::default() {
+            let x = &self.nearby_players;
+            let _ = writeln!(s, "volt.nearby.enabled:{}\nvolt.nearby.corner:{}\nvolt.nearby.range:{}", bool_s(x.enabled), x.corner.name(), x.range);
+        }
+        if self.pickup_log != PickupLogConfig::default() {
+            let x = &self.pickup_log;
+            let _ = writeln!(s, "volt.pickup.enabled:{}\nvolt.pickup.corner:{}", bool_s(x.enabled), x.corner.name());
         }
         for (i, meta) in VOLT_MODS.iter().enumerate() {
             let b = &self.binds.0[i];
