@@ -5,7 +5,7 @@ use sha1::{Digest, Sha1};
 use std::{
     collections::HashSet,
     fs,
-    io::{Read, Write},
+    io::{Read, Seek, SeekFrom, Write},
     path::{Component, Path, PathBuf},
     sync::{
         Mutex, OnceLock,
@@ -20,6 +20,13 @@ const CATALOG: &str = "https://piston-meta.mojang.com/mc/game/version_manifest_v
 const LOCK: &str = include_str!("../../../research-lock.json");
 static INSTALLATION: Mutex<()> = Mutex::new(());
 static DOWNLOAD_CACHE_DIR: OnceLock<PathBuf> = OnceLock::new();
+/// Files at least this large are fetched over several ranged connections.
+const RANGE_MIN_BYTES: u64 = 2 * 1024 * 1024;
+/// How many ranged connections one file may use; a phone feeds six at most.
+const RANGE_CONNECTIONS: usize = 6;
+/// Bytes per ranged segment. A killed download re-fetches at most one of these
+/// per connection.
+const RANGE_SEGMENT: u64 = 1024 * 1024;
 
 /// Android supplies Context.getCacheDir(), keeping temporary downloads out of files/.
 pub fn configure_download_cache_dir(directory: PathBuf) {
@@ -318,6 +325,14 @@ impl Download {
         Ok(file)
     }
     fn get(&self) -> Result<()> {
+        self.get_progress(&|_| {})
+    }
+
+    /// Fetch the file, reporting bytes as they are written. A large file comes
+    /// over several ranged connections at once and continues from what an
+    /// interrupted attempt already wrote; a small one keeps the single
+    /// connection, which is cheaper than six for a few kilobytes.
+    fn get_progress(&self, on_bytes: &(dyn Fn(u64) + Sync)) -> Result<()> {
         // Keep the opened inode while checking it: Android may unlink cache
         // entries between metadata, checksum validation and preparation.
         match fs::File::open(&self.path) {
@@ -334,30 +349,87 @@ impl Download {
                 .into());
             }
         }
+        fs::create_dir_all(self.path.parent().ok_or("Missing download directory")?)?;
         let partial = self.path.with_extension("partial");
+        let progress = partial.with_extension("progress");
+        let mut ranged = false;
+        if self.size >= RANGE_MIN_BYTES {
+            match self.get_ranged(&partial, &progress, on_bytes) {
+                Ok(()) => ranged = true,
+                Err(error) => {
+                    // The server ignored Range or the connection broke: throw
+                    // the half-written file away and take the plain path, so a
+                    // mixed file can never be mistaken for the real one.
+                    log::info!(
+                        "Minecraft file {}: ranged download stopped ({error}), using one connection",
+                        self.path.display()
+                    );
+                    let _ = fs::remove_file(&partial);
+                    let _ = fs::remove_file(&progress);
+                }
+            }
+        }
+        if !ranged {
+            self.get_single(&partial, on_bytes)?;
+        }
+        let file = fs::File::open(&partial)?;
+        if file.metadata()?.len() != self.size || hash(&file)? != self.sha1 {
+            let _ = fs::remove_file(&partial);
+            let _ = fs::remove_file(&progress);
+            return Err(format!(
+                "Mojang file checksum or size mismatch for {}",
+                self.path.display()
+            )
+            .into());
+        }
+        fs::rename(&partial, &self.path)?;
+        let _ = fs::remove_file(&progress);
+        Ok(())
+    }
+
+    /// One connection, resuming from the bytes already in the partial file when
+    /// the server honours a range request, and starting over when it does not.
+    fn get_single(&self, partial: &Path, on_bytes: &(dyn Fn(u64) + Sync)) -> Result<()> {
         for attempt in 0..3 {
             let result = (|| -> Result<()> {
-                // Recreate on every retry, not only before the first attempt.
-                fs::create_dir_all(self.path.parent().ok_or("Missing download directory")?)?;
-                let mut input = agent()
-                    .get(&self.url)
-                    .call()?
-                    .into_reader()
-                    .take(self.size + 1);
-                let mut output = fs::File::create(&partial)?;
-                let count = std::io::copy(&mut input, &mut output)?;
+                let have = fs::metadata(partial).map(|m| m.len()).unwrap_or(0);
+                let resume = have > 0 && have < self.size;
+                let mut request = agent().get(&self.url);
+                if resume {
+                    request = request.set("Range", &format!("bytes={have}-"));
+                    // Bytes an earlier attempt wrote were already counted.
+                    on_bytes(have);
+                }
+                let response = request.call()?;
+                let append = resume && response.status() == 206;
+                let mut output = if append {
+                    fs::OpenOptions::new().append(true).open(partial)?
+                } else {
+                    fs::File::create(partial)?
+                };
+                let mut input = response.into_reader();
+                let mut buffer = [0u8; 65536];
+                loop {
+                    let count = input.read(&mut buffer)?;
+                    if count == 0 {
+                        break;
+                    }
+                    output.write_all(&buffer[..count])?;
+                    on_bytes(count as u64);
+                    if output.metadata()?.len() > self.size {
+                        return Err("Mojang file larger than its metadata".into());
+                    }
+                }
                 output.flush()?;
                 drop(output);
-                if count != self.size || hash(fs::File::open(&partial)?)? != self.sha1 {
-                    return Err("Mojang file checksum or size mismatch".into());
+                if fs::metadata(partial)?.len() != self.size {
+                    return Err("Mojang file size mismatch".into());
                 }
-                fs::rename(&partial, &self.path)?;
                 Ok(())
             })();
             if result.is_ok() {
                 return result;
             }
-            let _ = fs::remove_file(&partial);
             if attempt == 2 {
                 return result.map_err(|error| {
                     format!(
@@ -370,6 +442,120 @@ impl Download {
             std::thread::sleep(std::time::Duration::from_millis(500 * (attempt + 1)));
         }
         unreachable!()
+    }
+
+    /// Several ranged requests into one file at once. Each finished segment is
+    /// recorded next to the file, so an interrupted download (or the app being
+    /// killed) continues instead of starting over.
+    fn get_ranged(
+        &self,
+        partial: &Path,
+        progress: &Path,
+        on_bytes: &(dyn Fn(u64) + Sync),
+    ) -> Result<()> {
+        let segments = self.size.div_ceil(RANGE_SEGMENT);
+        let mut done: Vec<u64> = fs::read(progress)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+            .unwrap_or_default();
+        done.retain(|index| *index < segments);
+        done.sort_unstable();
+        done.dedup();
+        if done.len() as u64 >= segments {
+            return Ok(());
+        }
+        if !done.is_empty() {
+            on_bytes(done.len() as u64 * RANGE_SEGMENT);
+        }
+        fs::OpenOptions::new()
+            .create(true)
+            .write(true)
+            .open(partial)?
+            .set_len(self.size)?;
+        let next = AtomicU64::new(0);
+        let finished = Mutex::new(done);
+        let error: Mutex<Option<String>> = Mutex::new(None);
+        std::thread::scope(|scope| {
+            for _ in 0..RANGE_CONNECTIONS {
+                scope.spawn(|| {
+                    loop {
+                        let failed = error
+                            .lock()
+                            .unwrap_or_else(|poison| poison.into_inner())
+                            .is_some();
+                        if failed {
+                            break;
+                        }
+                        let index = next.fetch_add(1, Ordering::Relaxed);
+                        if index >= segments {
+                            break;
+                        }
+                        let already = finished
+                            .lock()
+                            .unwrap_or_else(|poison| poison.into_inner())
+                            .contains(&index);
+                        if already {
+                            continue;
+                        }
+                        if let Err(failure) = self.fetch_segment(partial, index, on_bytes) {
+                            *error.lock().unwrap_or_else(|poison| poison.into_inner()) =
+                                Some(failure.to_string());
+                            break;
+                        }
+                        let mut done = finished.lock().unwrap_or_else(|poison| poison.into_inner());
+                        done.push(index);
+                        done.sort_unstable();
+                        if let Ok(bytes) = serde_json::to_vec(&*done) {
+                            let _ = fs::write(progress, bytes);
+                        }
+                    }
+                });
+            }
+        });
+        if let Some(failure) = error.into_inner().unwrap_or_else(|poison| poison.into_inner()) {
+            return Err(failure.into());
+        }
+        Ok(())
+    }
+
+    /// One segment of a ranged download, written where it belongs in the file.
+    fn fetch_segment(
+        &self,
+        partial: &Path,
+        index: u64,
+        on_bytes: &(dyn Fn(u64) + Sync),
+    ) -> Result<()> {
+        let start = index * RANGE_SEGMENT;
+        let end = (start + RANGE_SEGMENT).min(self.size) - 1;
+        let wanted = end - start + 1;
+        let response = agent()
+            .get(&self.url)
+            .set("Range", &format!("bytes={start}-{end}"))
+            .call()?;
+        if response.status() != 206 {
+            return Err("the server answered a range request without a range".into());
+        }
+        let mut file = fs::OpenOptions::new().write(true).open(partial)?;
+        file.seek(SeekFrom::Start(start))?;
+        let mut input = response.into_reader();
+        let mut buffer = [0u8; 65536];
+        let mut written = 0u64;
+        loop {
+            let count = input.read(&mut buffer)?;
+            if count == 0 {
+                break;
+            }
+            if written + count as u64 > wanted {
+                return Err("a range response was longer than asked".into());
+            }
+            file.write_all(&buffer[..count])?;
+            written += count as u64;
+            on_bytes(count as u64);
+        }
+        if written != wanted {
+            return Err("a range response was shorter than asked".into());
+        }
+        Ok(())
     }
 
     fn open(&self) -> Result<fs::File> {
@@ -576,15 +762,13 @@ pub fn install_controlled(home: &Path, progress: impl Fn(InstallProgress) -> boo
                     }
                     let i = next.fetch_add(1, Ordering::Relaxed);
                     let Some(file) = files.get(i) else { break };
-                    if let Err(e) = file.get() {
-                        *error.lock().unwrap() = Some(e.to_string());
-                        break;
-                    }
-                    if let Err(e) = report(
-                        InstallStage::Download,
-                        done.fetch_add(file.size, Ordering::Relaxed) + file.size,
-                        total,
-                    ) {
+                    // Bytes as they land, not per finished file: the bar and
+                    // the speed readout move while a big file is arriving.
+                    let bytes = |delta: u64| {
+                        let now = done.fetch_add(delta, Ordering::Relaxed) + delta;
+                        let _ = report(InstallStage::Download, now.min(total), total);
+                    };
+                    if let Err(e) = file.get_progress(&bytes) {
                         *error.lock().unwrap() = Some(e.to_string());
                         break;
                     }
