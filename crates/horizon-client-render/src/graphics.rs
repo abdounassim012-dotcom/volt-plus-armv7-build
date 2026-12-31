@@ -39,6 +39,8 @@ pub fn reported() -> Option<Reported> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Preset {
     Performance,
+    /// The cheapest values everywhere: for a phone that cannot keep up.
+    Phone,
     Balanced,
     Quality,
     Ultra,
@@ -46,8 +48,9 @@ pub enum Preset {
     Custom,
 }
 impl Preset {
-    pub const ALL: [Preset; 5] = [
+    pub const ALL: [Preset; 6] = [
         Preset::Performance,
+        Preset::Phone,
         Preset::Balanced,
         Preset::Quality,
         Preset::Ultra,
@@ -56,6 +59,7 @@ impl Preset {
     pub fn name(self) -> &'static str {
         match self {
             Preset::Performance => "performance",
+            Preset::Phone => "phone",
             Preset::Balanced => "balanced",
             Preset::Quality => "quality",
             Preset::Ultra => "ultra",
@@ -65,6 +69,7 @@ impl Preset {
     pub fn label(self) -> &'static str {
         match self {
             Preset::Performance => "Performance",
+            Preset::Phone => "Phone",
             Preset::Balanced => "Balanced",
             Preset::Quality => "Quality",
             Preset::Ultra => "Ultra",
@@ -782,13 +787,49 @@ pub fn apply_block_detail(
 
 /// A preset's values for vanilla's options and Horizon's own.
 pub fn apply_preset(preset: Preset, s: &mut crate::settings::Settings) {
+    // Phone is the floor: every setting at its cheapest, including the ones the
+    // other presets leave alone (sky, fog, weather, textures, upload budget).
+    if preset == Preset::Phone {
+        s.render_distance = 6;
+        s.simulation_distance = 5;
+        s.clouds = "false".into();
+        s.particles = 3;
+        s.entity_shadows = false;
+        s.biome_blend = 0;
+        s.mipmap_levels = 0;
+        s.entity_distance = 0.5;
+        s.cutout_leaves = false;
+        s.weather_radius = 3;
+        s.max_fps = 60;
+        s.graphics_preset = "custom".into();
+        let g = &mut s.horizon;
+        g.blocks = BlockDetail::Lowest;
+        g.far_detail = FarDetail::Reduced;
+        g.cave_culling = true;
+        g.entity_culling = true;
+        g.sky = false;
+        g.fog = false;
+        g.weather = false;
+        g.animated_textures = false;
+        g.dither_cutout_mips = false;
+        g.fxaa = false;
+        g.taa = false;
+        g.resolution_scale = 75;
+        g.texture_budget_mib = 64;
+        g.upload_budget_kib = 256;
+        g.workers = 2;
+        g.lod_distance = 0;
+        g.battery = true;
+        g.preset = preset;
+        return;
+    }
     let (rd, sim, clouds, particles, shadows, blend, mipmaps, entity, leaves, weather_r) =
         match preset {
             Preset::Performance => (8, 6, "false", 3, false, 0, 0, 0.5, false, 3),
             Preset::Balanced => (12, 8, "fast", 1, true, 1, 2, 0.75, true, 5),
             Preset::Quality => (16, 12, "true", 0, true, 2, 4, 1.0, true, 10),
             Preset::Ultra => (24, 12, "true", 0, true, 3, 4, 1.5, true, 10),
-            Preset::Custom => return,
+            Preset::Phone | Preset::Custom => return,
         };
     s.render_distance = rd;
     s.simulation_distance = sim;

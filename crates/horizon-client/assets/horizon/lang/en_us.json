@@ -2462,5 +2462,9 @@
   "{} ms": "{} ms",
   "{} em": "{} em",
   "L{}": "L{}",
-  "{} • Edit": "{} • Edit"
+  "{} • Edit": "{} • Edit",
+  "Phone": "Phone",
+  "Chunk building threads. Fewer threads means a cooler phone and less stutter.": "Chunk building threads. Fewer threads means a cooler phone and less stutter.",
+  "Mesh bytes sent to the GPU each frame. Lower is smoother while terrain loads.": "Mesh bytes sent to the GPU each frame. Lower is smoother while terrain loads.",
+  "Distant terrain range. Off draws nothing past your view distance.": "Distant terrain range. Off draws nothing past your view distance."
 }

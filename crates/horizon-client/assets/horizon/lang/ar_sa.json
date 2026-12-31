@@ -2462,5 +2462,9 @@
   "{} ms": "{} مللي ثانية",
   "{} em": "{} زمردة",
   "L{}": "م{}",
-  "{} • Edit": "{} • تعديل"
+  "{} • Edit": "{} • تعديل",
+  "Phone": "هاتف",
+  "Chunk building threads. Fewer threads means a cooler phone and less stutter.": "خيوط بناء المقاطع. خيوط أقل تعني هاتفاً أبرد وتقطيعاً أقل.",
+  "Mesh bytes sent to the GPU each frame. Lower is smoother while terrain loads.": "بايتات المقاطع المرسلة إلى كرت الرسوم في كل إطار. الأقل أنعم أثناء تحميل التضاريس.",
+  "Distant terrain range. Off draws nothing past your view distance.": "مدى التضاريس البعيدة. الإيقاف لا يرسم شيئاً بعد مدى رؤيتك."
 }

@@ -203,6 +203,21 @@ pub(crate) fn tab_rows(tab: VoltTab) -> Vec<VideoRow> {
                 "Fast drops block detail; Lowest also drops mipmaps and the view distance.",
             ),
             hopt(
+                H::Workers,
+                High,
+                "Chunk building threads. Fewer threads means a cooler phone and less stutter.",
+            ),
+            hopt(
+                H::UploadBudget,
+                High,
+                "Mesh bytes sent to the GPU each frame. Lower is smoother while terrain loads.",
+            ),
+            hopt(
+                H::LodDistance,
+                High,
+                "Distant terrain range. Off draws nothing past your view distance.",
+            ),
+            hopt(
                 H::AnimatedTextures,
                 Low,
                 "Updates animated water, lava, fire and portal textures.",
