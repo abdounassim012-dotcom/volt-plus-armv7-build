@@ -2766,7 +2766,10 @@ impl Launcher {
             let show_corner_links = page == Page::Settings
                 && self.catalog.settings_category == SettingsCategory::Overview;
             let status = self.error.as_deref().unwrap_or(&self.catalog.status);
-            if !status.is_empty() && !page.is_catalog() && (page != Page::Play || self.error.is_some()) {
+            if !status.is_empty()
+                && !page.is_catalog()
+                && (page != Page::Play || self.error.is_some() || self.worker.is_some())
+            {
                 let max_snack_w = if show_corner_links {
                     (content_w - 224.0).max(120.0)
                 } else {

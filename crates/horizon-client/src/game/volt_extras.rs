@@ -1693,6 +1693,30 @@ impl Game<'_> {
             cfg.captured = false;
         }
     }
+    fn switch_u8(cfg: &mut SwitchModConfig, setting: &mut u8, on: u8) {
+        if cfg.enabled {
+            if !cfg.captured {
+                cfg.saved_q = i32::from(*setting);
+                cfg.captured = true;
+            }
+            *setting = on;
+        } else if cfg.captured {
+            *setting = cfg.saved_q.clamp(0, 255) as u8;
+            cfg.captured = false;
+        }
+    }
+    fn switch_u32(cfg: &mut SwitchModConfig, setting: &mut u32, on: u32) {
+        if cfg.enabled {
+            if !cfg.captured {
+                cfg.saved_q = *setting as i32;
+                cfg.captured = true;
+            }
+            *setting = on;
+        } else if cfg.captured {
+            *setting = cfg.saved_q.max(0) as u32;
+            cfg.captured = false;
+        }
+    }
 
         /// #96, #97, #99: taps, jumps and pickups, all read off state the game already
     /// keeps each tick, so nothing here hooks an input or inventory event.
@@ -1805,6 +1829,42 @@ impl Game<'_> {
         );
         Self::switch_bool(&mut s.extras.volt.no_auto_jump, &mut s.auto_jump, false);
         Self::switch_bool(&mut s.extras.volt.toggle_sneak, &mut s.toggle_crouch, true);
+        Self::switch_bool(&mut s.extras.volt.no_smooth_lighting, &mut s.smooth_lighting, false);
+        Self::switch_u8(&mut s.extras.volt.no_particles, &mut s.particles, 3);
+        Self::switch_bool(&mut s.extras.volt.no_sky, &mut s.horizon.sky, false);
+        Self::switch_bool(&mut s.extras.volt.static_textures, &mut s.horizon.animated_textures, false);
+        Self::switch_bool(&mut s.extras.volt.dither_mips, &mut s.horizon.dither_cutout_mips, true);
+        Self::switch_bool(&mut s.extras.volt.no_fxaa, &mut s.horizon.fxaa, false);
+        Self::switch_bool(&mut s.extras.volt.no_taa, &mut s.horizon.taa, false);
+        Self::switch_u32(&mut s.extras.volt.low_resolution, &mut s.horizon.resolution_scale, 75);
+        Self::switch_u32(&mut s.extras.volt.hi_res_screenshots, &mut s.horizon.screenshot_quality, 4);
+        Self::switch_bool(&mut s.extras.volt.battery_saver, &mut s.horizon.battery, true);
+        Self::switch_bool(&mut s.extras.volt.shadow_cache, &mut s.horizon.shadow_cache, true);
+        Self::switch_f32(&mut s.extras.volt.short_entity_distance, &mut s.entity_distance, 0.5);
+        Self::switch_u8(&mut s.extras.volt.no_attack_indicator, &mut s.attack_indicator, 0);
+        Self::switch_u32(&mut s.extras.volt.one_chunk_per_frame, &mut s.horizon.chunk_updates, 1);
+        Self::switch_u32(&mut s.extras.volt.low_texture_memory, &mut s.horizon.texture_budget_mib, 64);
+        Self::switch_u32(&mut s.extras.volt.fewer_workers, &mut s.horizon.workers, 2);
+        Self::switch_u32(&mut s.extras.volt.fps_cap_60, &mut s.max_fps, 60);
+        Self::switch_int(&mut s.extras.volt.no_menu_blur, &mut s.menu_blur, 0);
+        Self::switch_f32(&mut s.extras.volt.clear_chat_background, &mut s.text_background_opacity, 0.0);
+        Self::switch_bool(&mut s.extras.volt.no_autosave_icon, &mut s.autosave_indicator, false);
+        Self::switch_bool(&mut s.extras.volt.high_contrast_ui, &mut s.high_contrast, true);
+        Self::switch_bool(&mut s.extras.volt.toggle_attack, &mut s.toggle_attack, true);
+        Self::switch_bool(&mut s.extras.volt.toggle_use, &mut s.toggle_use, true);
+        Self::switch_bool(&mut s.extras.volt.subtitles_on, &mut s.show_subtitles, true);
+        Self::switch_bool(&mut s.extras.volt.no_view_bobbing, &mut s.view_bobbing, false);
+        Self::switch_u8(&mut s.extras.volt.no_chunk_priority, &mut s.prioritize_chunk_updates, 0);
+        Self::switch_int(&mut s.extras.volt.small_weather_radius, &mut s.weather_radius, 3);
+        Self::switch_int(&mut s.extras.volt.close_clouds, &mut s.cloud_range, 32);
+        Self::switch_bool(&mut s.extras.volt.no_auto_suggestions, &mut s.auto_suggestions, false);
+        Self::switch_bool(&mut s.extras.volt.no_chat_links, &mut s.chat_links, false);
+        Self::switch_bool(&mut s.extras.volt.reduced_debug_info, &mut s.reduced_debug_info, true);
+        Self::switch_bool(&mut s.extras.volt.toggle_sprint_switch, &mut s.toggle_sprint, true);
+        Self::switch_f32(&mut s.extras.volt.smaller_chat, &mut s.chat_scale, 0.75);
+        Self::switch_f32(&mut s.extras.volt.longer_toasts, &mut s.notification_display_time, 2.0);
+        Self::switch_bool(&mut s.extras.volt.cave_culling_on, &mut s.horizon.cave_culling, true);
+        Self::switch_u8(&mut s.extras.volt.hide_chat, &mut s.chat_visibility, 0);
         let e = &mut self.settings.extras;
         let (zoom, bright, map) = (
             e.volt.zoom_mod.enabled,
@@ -1844,6 +1904,7 @@ impl Game<'_> {
         self.sync_switch_mods();
         self.tick_pvp_hits();
         self.tick_pvp_input();
+        self.tick_auto_login();
         self.audio.muffle = self.settings.extras.volt.sound_muffler.clone();
         self.ui.chat.volt_chat = self.settings.extras.volt.chat_tweaks.clone();
         self.ui.chat.volt_mention = self.settings.extras.volt.chat_mention.clone();
@@ -2919,6 +2980,155 @@ impl Game<'_> {
         }
     }
 
+    /// #146: `/autologin <password>` saves the password for this server,
+    /// `/autologin clear` forgets it. The password itself is never logged.
+    pub(super) fn volt_autologin_command(&mut self, command: &str) -> bool {
+        let mut words = command.split_whitespace();
+        if !matches!(words.next(), Some("autologin" | "al")) {
+            return false;
+        }
+        let rest: Vec<String> = words.map(str::to_owned).collect();
+        let Some(address) = self.server_address().map(str::to_owned) else {
+            return true;
+        };
+        let key = crate::autologin::key(&address);
+        let entries = &mut self.settings.extras.volt.auto_logins;
+        match rest.first().map(String::as_str) {
+            None => {
+                let saved = crate::autologin::password_for(entries, &address).is_some();
+                log::info!(
+                    "autologin {address}: {}",
+                    if saved { "a password is saved" } else { "no password saved" }
+                );
+            }
+            Some("clear" | "delete" | "remove" | "off") => {
+                entries.retain(|(s, _)| *s != key);
+                log::info!("autologin {address}: password removed");
+            }
+            Some(password) => {
+                let password = password.to_owned();
+                if let Some(slot) = entries.iter_mut().find(|(s, _)| *s == key) {
+                    slot.1 = password;
+                } else {
+                    entries.push((key, password));
+                }
+                log::info!("autologin {address}: password saved");
+            }
+        }
+        true
+    }
+
+    /// #146: answer a server's login or register prompt with the saved
+    /// password. Reads the chat the game already keeps and types one command.
+    fn tick_auto_login(&mut self) {
+        static NEXT_TRY: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        static ATTEMPT: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+        use std::sync::atomic::Ordering;
+        if !self.settings.extras.volt.auto_login.enabled || self.ticks % 10 != 0 {
+            return;
+        }
+        if self.ticks < NEXT_TRY.load(Ordering::Relaxed) {
+            return;
+        }
+        let Some(address) = self.server_address().map(str::to_owned) else {
+            return;
+        };
+        let saved = crate::autologin::password_for(
+            &self.settings.extras.volt.auto_logins,
+            &address,
+        )
+        .map(str::to_owned);
+        let Some(password) = saved else {
+            return;
+        };
+        let mut register = false;
+        let mut login = false;
+        if let Some(lines) = self.remote_chat(8) {
+            for line in lines {
+                match crate::autologin::prompt_kind(&line) {
+                    Some(true) => register = true,
+                    Some(false) => login = true,
+                    None => {}
+                }
+            }
+        }
+        if !register && !login {
+            return;
+        }
+        let attempt = ATTEMPT.fetch_add(1, Ordering::Relaxed);
+        if register {
+            self.send_command(&format!("register {password} {password}"));
+        } else if attempt % 2 == 0 {
+            self.send_command(&format!("login {password}"));
+        } else {
+            // Some servers only answer the short form.
+            self.send_command(&format!("l {password}"));
+        }
+        NEXT_TRY.store(self.ticks.saturating_add(200), Ordering::Relaxed);
+    }
+
+    /// #136-#145: readouts built from state the game already keeps each frame.
+    fn draw_pass3_pills_hud(&self, batch: &mut HudBatch, wi: i32, hi: i32) {
+        let atlas = &self.gui.atlas;
+        let v = &self.settings.extras.volt;
+        let mut row = 0usize;
+        let mut pill = |batch: &mut HudBatch, text: &str, color: (u8, u8, u8)| {
+            let tw = HudBatch::text_width(atlas, text);
+            let x = (wi as f32 - tw) * 0.5;
+            let y = 24.0 + row as f32 * 18.0;
+            batch.fill(atlas, x - 6.0, y - 2.0, tw + 12.0, 16.0, rgba(18, 18, 24, 185));
+            batch.text(atlas, text, x, y, rgba(color.0, color.1, color.2, 255), true);
+            row += 1;
+        };
+        let held = |stack: Option<&ItemStack>| {
+            stack
+                .map(|s| s.item.to_string())
+                .map(|name| name.strip_prefix("minecraft:").unwrap_or(&name).replace('_', " "))
+        };
+        if v.health_number.enabled
+            && let Some(p) = self.player.as_ref()
+        {
+            pill(batch, &format!("HP {:.1}", p.health.health()), (255, 120, 120));
+        }
+        if v.burn_timer.enabled
+            && let Some(p) = self.player.as_ref()
+            && p.fire_ticks > 0
+        {
+            pill(batch, &format!("Burn {}s", p.fire_ticks / 20), (255, 170, 70));
+        }
+        if v.chunk_count.enabled {
+            pill(batch, &format!("Chunks {}", self.world.chunks.len()), (150, 200, 255));
+        }
+        if v.particle_count.enabled {
+            pill(batch, &format!("Particles {}", self.particles.len()), (200, 160, 255));
+        }
+        if v.hotbar_item_name.enabled
+            && let Some(name) = held(self.stack_in(self.selected))
+        {
+            pill(batch, &name, (235, 235, 245));
+        }
+        if v.offhand_item_name.enabled
+            && let Some(name) = held(self.offhand.as_ref())
+        {
+            pill(batch, &format!("Offhand {name}"), (215, 215, 230));
+        }
+        if v.free_slots.enabled {
+            let free = self.inventory.iter().filter(|s| s.is_none()).count();
+            pill(batch, &format!("Free {free}/{}", self.inventory.len()), (170, 235, 190));
+        }
+        if v.slot_number.enabled {
+            pill(batch, &format!("Slot {}", self.selected + 1), (230, 230, 240));
+        }
+        if v.armor_pieces.enabled {
+            let worn = self.armor.iter().filter(|s| s.is_some()).count();
+            pill(batch, &format!("Armor {worn}/4"), (190, 200, 240));
+        }
+        if v.inventory_items.enabled {
+            let stacks = self.inventory.iter().filter(|s| s.is_some()).count();
+            pill(batch, &format!("Items {stacks}"), (230, 220, 180));
+        }
+    }
+
     pub(super) fn draw_volt_extras_hud(&self, batch: &mut HudBatch, wi: i32, hi: i32) {
         self.draw_health_bars_and_popups_hud(batch, wi, hi);
         self.draw_tnt_and_drops_hud(batch, wi, hi);
@@ -2939,6 +3149,7 @@ impl Game<'_> {
         self.draw_compass_hud(batch, wi, hi);
         self.draw_look_and_portal_hud(batch, wi, hi);
         self.draw_pvp_pills_hud(batch, wi, hi);
+        self.draw_pass3_pills_hud(batch, wi, hi);
         self.draw_quick_strip_and_toast(batch, wi, hi, next_center_y);
     }
 

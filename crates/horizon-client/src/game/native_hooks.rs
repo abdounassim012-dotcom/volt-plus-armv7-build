@@ -11238,6 +11238,9 @@ impl Game<'_> {
     }
     /// A client mod's command: a native mod's first, then a WebAssembly mod's.
     pub(super) fn client_mod_command(&mut self, command: &str) -> bool {
+        if self.volt_autologin_command(command) {
+            return true;
+        }
         let mut ran = false;
         self.native_command(command, &mut ran);
         ran || self.mod_command(command)

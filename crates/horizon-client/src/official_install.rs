@@ -45,6 +45,116 @@ pub fn ready(home: &Path) -> bool {
         && (!cfg!(feature = "audio") || root.join("audio-complete.json").is_file())
 }
 
+/// What a previous attempt left behind, so the launcher can say it in one line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum InstallCase {
+    /// The prepared game is complete: nothing to download, nothing to extract.
+    Installed,
+    /// Files from an earlier attempt can be reused before asking Mojang for anything.
+    Resumable,
+    /// Nothing usable on disk.
+    Fresh,
+}
+
+impl InstallCase {
+    pub fn line(self) -> &'static str {
+        match self {
+            Self::Installed => "The game is already installed. No download needed.",
+            Self::Resumable => "Using the files already on this device.",
+            Self::Fresh => "Downloading the game files.",
+        }
+    }
+}
+
+/// Read-only look at what is on disk: no network, no hashing, no JSON decoding.
+pub fn detect(home: &Path) -> InstallCase {
+    if ready(home) {
+        return InstallCase::Installed;
+    }
+    let cache = download_cache(home);
+    let cache_has_files = cache.join("client.jar").is_file()
+        || cache.join("asset-index.json").is_file()
+        || cache.join("objects").is_dir();
+    let prepared_has_index = prepared_roots(home)
+        .iter()
+        .any(|root| root.join("asset-index.json").is_file());
+    if cache_has_files || prepared_has_index {
+        return InstallCase::Resumable;
+    }
+    InstallCase::Fresh
+}
+
+/// The prepared trees an earlier attempt may have left, newest first.
+fn prepared_roots(home: &Path) -> [PathBuf; 2] {
+    let versions = home.join(".local/horizon-client");
+    let version = horizon_core::VANILLA_VERSION;
+    [
+        versions.join(version),
+        versions.join(format!("{version}.previous")),
+    ]
+}
+
+/// Copy assets an earlier attempt already prepared into the download cache, so
+/// the installer validates them instead of downloading them again. Only sizes
+/// are checked here: every file is still verified by SHA-1 before it is used, so
+/// a damaged copy costs a download and never a wrong file. Assets this build
+/// skips are not copied, so an older install's music and languages stay where
+/// they are and are not duplicated.
+fn adopt_prepared_assets(home: &Path, cache: &Path) -> u64 {
+    let mut adopted = 0;
+    for root in prepared_roots(home) {
+        let index = fs::read(root.join("asset-index.json"))
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
+        let Some(index) = index else { continue };
+        let Some(objects) = index["objects"].as_object() else {
+            continue;
+        };
+        for (name, object) in objects {
+            if !cfg!(feature = "audio")
+                && (name.starts_with("minecraft/sounds/") || name == "minecraft/sounds.json")
+            {
+                continue;
+            }
+            if skipped_asset(name) {
+                continue;
+            }
+            let (Some(checksum), Some(size)) = (object["hash"].as_str(), object["size"].as_u64())
+            else {
+                continue;
+            };
+            if checksum.len() != 40 || !checksum.bytes().all(|c| c.is_ascii_hexdigit()) {
+                continue;
+            }
+            let Ok(relative_name) = relative(name) else {
+                continue;
+            };
+            let target = cache.join("objects").join(checksum);
+            if target.is_file() {
+                continue;
+            }
+            let source = root.join("assets").join(relative_name);
+            match fs::metadata(&source) {
+                Ok(metadata) if metadata.len() == size => {}
+                _ => continue,
+            }
+            let Some(parent) = target.parent() else {
+                continue;
+            };
+            if fs::create_dir_all(parent).is_err() {
+                continue;
+            }
+            let partial = target.with_extension("adopt");
+            if fs::copy(&source, &partial).is_ok() && fs::rename(&partial, &target).is_ok() {
+                adopted += 1;
+            } else {
+                let _ = fs::remove_file(&partial);
+            }
+        }
+    }
+    adopted
+}
+
 /// Discard redundant installer inputs only after the prepared installation is complete.
 /// An interrupted download/preparation keeps its cache for the next attempt.
 pub fn cleanup_download_cache(home: &Path) -> Result<()> {
@@ -366,6 +476,12 @@ pub fn install_with_progress(home: &Path, progress: impl Fn(InstallProgress) + S
 /// The callback may be invoked concurrently by download workers.
 pub fn install_controlled(home: &Path, progress: impl Fn(InstallProgress) -> bool + Sync) -> Result<()> {
     let _guard = INSTALLATION.lock().unwrap_or_else(|e| e.into_inner());
+    // A finished installation is left exactly as it is, markers and all. This is
+    // the in-place update case: the app was replaced, its files were not.
+    if ready(home) {
+        log::info!("Minecraft {}: already installed, nothing to download", horizon_core::VANILLA_VERSION);
+        return Ok(());
+    }
     let cancelled = std::sync::atomic::AtomicBool::new(false);
     let report = |stage, done, total| {
         if cancelled.load(Ordering::Relaxed) || !progress(InstallProgress { stage, done, total }) {
@@ -386,6 +502,12 @@ pub fn install_controlled(home: &Path, progress: impl Fn(InstallProgress) -> boo
         fs::rename(&legacy, &cache)?;
     }
     fs::create_dir_all(&cache)?;
+    let adopted = adopt_prepared_assets(home, &cache);
+    if adopted > 0 {
+        log::info!(
+            "Minecraft {version}: reusing {adopted} files an earlier attempt already prepared"
+        );
+    }
     let pins: Value = serde_json::from_str(LOCK)?;
     let pins = &pins["minecraft"];
     let catalog = json(CATALOG)?;

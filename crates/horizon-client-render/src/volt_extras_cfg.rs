@@ -3,7 +3,7 @@
 use crate::extras::Corner;
 use std::fmt::Write as _;
 
-pub const VOLT_MOD_COUNT: usize = 100;
+pub const VOLT_MOD_COUNT: usize = 147;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VoltKeybindMode {
@@ -2604,6 +2604,55 @@ pub struct VoltExtras {
     pub jump_reset: JumpResetConfig,
     pub nearby_players: NearbyPlayersConfig,
     pub pickup_log: PickupLogConfig,
+    pub no_smooth_lighting: SwitchModConfig,
+    pub no_particles: SwitchModConfig,
+    pub no_sky: SwitchModConfig,
+    pub static_textures: SwitchModConfig,
+    pub dither_mips: SwitchModConfig,
+    pub no_fxaa: SwitchModConfig,
+    pub no_taa: SwitchModConfig,
+    pub low_resolution: SwitchModConfig,
+    pub hi_res_screenshots: SwitchModConfig,
+    pub battery_saver: SwitchModConfig,
+    pub shadow_cache: SwitchModConfig,
+    pub short_entity_distance: SwitchModConfig,
+    pub no_attack_indicator: SwitchModConfig,
+    pub one_chunk_per_frame: SwitchModConfig,
+    pub low_texture_memory: SwitchModConfig,
+    pub fewer_workers: SwitchModConfig,
+    pub fps_cap_60: SwitchModConfig,
+    pub no_menu_blur: SwitchModConfig,
+    pub clear_chat_background: SwitchModConfig,
+    pub no_autosave_icon: SwitchModConfig,
+    pub high_contrast_ui: SwitchModConfig,
+    pub toggle_attack: SwitchModConfig,
+    pub toggle_use: SwitchModConfig,
+    pub subtitles_on: SwitchModConfig,
+    pub no_view_bobbing: SwitchModConfig,
+    pub no_chunk_priority: SwitchModConfig,
+    pub small_weather_radius: SwitchModConfig,
+    pub close_clouds: SwitchModConfig,
+    pub no_auto_suggestions: SwitchModConfig,
+    pub no_chat_links: SwitchModConfig,
+    pub reduced_debug_info: SwitchModConfig,
+    pub toggle_sprint_switch: SwitchModConfig,
+    pub smaller_chat: SwitchModConfig,
+    pub longer_toasts: SwitchModConfig,
+    pub cave_culling_on: SwitchModConfig,
+    pub hide_chat: SwitchModConfig,
+    pub health_number: SwitchModConfig,
+    pub burn_timer: SwitchModConfig,
+    pub chunk_count: SwitchModConfig,
+    pub particle_count: SwitchModConfig,
+    pub hotbar_item_name: SwitchModConfig,
+    pub offhand_item_name: SwitchModConfig,
+    pub free_slots: SwitchModConfig,
+    pub slot_number: SwitchModConfig,
+    pub armor_pieces: SwitchModConfig,
+    pub inventory_items: SwitchModConfig,
+    pub auto_login: SwitchModConfig,
+    /// #146: the passwords it types, one per server address (see `autologin`).
+    pub auto_logins: Vec<(String, String)>,
     pub binds: VoltModKeybinds,
 }
 
@@ -2882,6 +2931,53 @@ pub const VOLT_MODS: [VoltModMeta; VOLT_MOD_COUNT] = [
     VoltModMeta { id: 97, key: "jump_reset", title: "Jump Reset Cue", summary: "Flags the moment you jump while sprinting, so a jump reset is not missed", badge: "JR", category: VoltModCategory::Pvp, modrinth_slugs: &["jump-reset"], search_query: "Jump Reset" },
     VoltModMeta { id: 98, key: "nearby_players", title: "Nearby Player Count", summary: "How many other players are within fighting range, and how far the closest is", badge: "NP", category: VoltModCategory::Pvp, modrinth_slugs: &["nearby-players"], search_query: "Nearby Players" },
     VoltModMeta { id: 99, key: "pickup_log", title: "Item Pickup Log", summary: "What you picked up mid-fight, newest first, so nothing is a surprise", badge: "PL", category: VoltModCategory::Utility, modrinth_slugs: &["pickup-log"], search_query: "Pickup Log" },
+    VoltModMeta { id: 100, key: "no_smooth_lighting", title: "No Smooth Lighting", summary: "Flat lighting on every face: cheaper chunk builds, harder corners", badge: "NS", category: VoltModCategory::Camera, modrinth_slugs: &[], search_query: "No Smooth Lighting" },
+    VoltModMeta { id: 101, key: "no_particles", title: "No Particles", summary: "Stops every particle the game draws, for the biggest single cut to lag", badge: "NP", category: VoltModCategory::Camera, modrinth_slugs: &[], search_query: "No Particles" },
+    VoltModMeta { id: 102, key: "no_sky", title: "No Sky", summary: "Stops drawing the sky dome: nothing to fill behind the terrain", badge: "SK", category: VoltModCategory::Camera, modrinth_slugs: &[], search_query: "No Sky" },
+    VoltModMeta { id: 103, key: "static_textures", title: "Static Textures", summary: "Freezes animated water, lava, fire and portals: no per-frame texture work", badge: "ST", category: VoltModCategory::Camera, modrinth_slugs: &[], search_query: "Static Textures" },
+    VoltModMeta { id: 104, key: "dither_mips", title: "Dither Cutout Mips", summary: "Keeps fine plants in high-resolution packs from fading out far away", badge: "DM", category: VoltModCategory::Camera, modrinth_slugs: &[], search_query: "Dither Cutout Mips" },
+    VoltModMeta { id: 105, key: "no_fxaa", title: "No FXAA", summary: "Drops the antialiasing pass over the world: sharper pixels, cheaper frames", badge: "FX", category: VoltModCategory::Camera, modrinth_slugs: &[], search_query: "No FXAA" },
+    VoltModMeta { id: 106, key: "no_taa", title: "No TAA", summary: "Drops temporal antialiasing: no frame blending, no ghosting", badge: "TA", category: VoltModCategory::Camera, modrinth_slugs: &[], search_query: "No TAA" },
+    VoltModMeta { id: 107, key: "low_resolution", title: "75% Resolution", summary: "Draws the world at three quarters of the screen and scales it up", badge: "LR", category: VoltModCategory::Camera, modrinth_slugs: &[], search_query: "75% Resolution" },
+    VoltModMeta { id: 108, key: "hi_res_screenshots", title: "Hi-Res Screenshots", summary: "Saves screenshots at four times the game's resolution", badge: "HQ", category: VoltModCategory::Utility, modrinth_slugs: &[], search_query: "Hi-Res Screenshots" },
+    VoltModMeta { id: 109, key: "battery_saver", title: "Battery Saver", summary: "Caps frames and halves the worker threads: cooler phone, longer play", badge: "BS", category: VoltModCategory::Utility, modrinth_slugs: &[], search_query: "Battery Saver" },
+    VoltModMeta { id: 110, key: "shadow_cache", title: "Shadow Cache", summary: "Reuses the last shadow map when nothing moved: cheaper shader frames", badge: "SC", category: VoltModCategory::Camera, modrinth_slugs: &[], search_query: "Shadow Cache" },
+    VoltModMeta { id: 111, key: "short_entity_distance", title: "Short Entity Distance", summary: "Draws entities only close by: fewer models every frame", badge: "ED", category: VoltModCategory::Camera, modrinth_slugs: &[], search_query: "Short Entity Distance" },
+    VoltModMeta { id: 112, key: "no_attack_indicator", title: "No Attack Indicator", summary: "Hides the vanilla attack cooldown bar under the crosshair", badge: "AI", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "No Attack Indicator" },
+    VoltModMeta { id: 113, key: "one_chunk_per_frame", title: "One Chunk Per Frame", summary: "Uploads a single chunk mesh per frame: smoother while flying or loading", badge: "CU", category: VoltModCategory::World, modrinth_slugs: &[], search_query: "One Chunk Per Frame" },
+    VoltModMeta { id: 114, key: "low_texture_memory", title: "Low Texture Memory", summary: "Caps block textures at 64 MiB, the rest re-read when needed", badge: "TM", category: VoltModCategory::Camera, modrinth_slugs: &[], search_query: "Low Texture Memory" },
+    VoltModMeta { id: 115, key: "fewer_workers", title: "Two Chunk Workers", summary: "Uses two chunk threads instead of every core: less heat, less stutter", badge: "FW", category: VoltModCategory::World, modrinth_slugs: &[], search_query: "Two Chunk Workers" },
+    VoltModMeta { id: 116, key: "fps_cap_60", title: "60 FPS Cap", summary: "Holds the frame rate at sixty: steady frames, less battery", badge: "F6", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "60 FPS Cap" },
+    VoltModMeta { id: 117, key: "no_menu_blur", title: "No Menu Blur", summary: "Draws menus without the blurred world behind them", badge: "MB", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "No Menu Blur" },
+    VoltModMeta { id: 118, key: "clear_chat_background", title: "Clear Chat Background", summary: "Chat without the dark box behind each line", badge: "CB", category: VoltModCategory::Utility, modrinth_slugs: &[], search_query: "Clear Chat Background" },
+    VoltModMeta { id: 119, key: "no_autosave_icon", title: "No Autosave Icon", summary: "Hides the autosave icon so it cannot be mistaken for lag", badge: "AU", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "No Autosave Icon" },
+    VoltModMeta { id: 120, key: "high_contrast_ui", title: "High Contrast UI", summary: "Stronger menu and HUD contrast: easier to read outdoors", badge: "HC", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "High Contrast UI" },
+    VoltModMeta { id: 121, key: "toggle_attack", title: "Toggle Attack", summary: "One tap starts attacking and keeps going until you tap again", badge: "AT", category: VoltModCategory::Utility, modrinth_slugs: &[], search_query: "Toggle Attack" },
+    VoltModMeta { id: 122, key: "toggle_use", title: "Toggle Use", summary: "One tap holds use, for eating, blocking and placing", badge: "TU", category: VoltModCategory::Utility, modrinth_slugs: &[], search_query: "Toggle Use" },
+    VoltModMeta { id: 123, key: "subtitles_on", title: "Subtitles On", summary: "Names every sound with its direction, for players who play muted", badge: "SB", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Subtitles On" },
+    VoltModMeta { id: 124, key: "no_view_bobbing", title: "No View Bobbing", summary: "Stops the camera bobbing with each step: a steadier view", badge: "VB", category: VoltModCategory::Camera, modrinth_slugs: &[], search_query: "No View Bobbing" },
+    VoltModMeta { id: 125, key: "no_chunk_priority", title: "No Chunk Priority", summary: "Builds chunks in the order they arrive instead of the nearest first", badge: "CP", category: VoltModCategory::World, modrinth_slugs: &[], search_query: "No Chunk Priority" },
+    VoltModMeta { id: 126, key: "small_weather_radius", title: "Small Weather Radius", summary: "Draws rain and snow close to you only: less to draw in a storm", badge: "WR", category: VoltModCategory::Camera, modrinth_slugs: &[], search_query: "Small Weather Radius" },
+    VoltModMeta { id: 127, key: "close_clouds", title: "Close Clouds", summary: "Pulls the cloud layer in to 32 chunks: fewer cloud cells to draw", badge: "CR", category: VoltModCategory::Camera, modrinth_slugs: &[], search_query: "Close Clouds" },
+    VoltModMeta { id: 128, key: "no_auto_suggestions", title: "No Command Suggestions", summary: "Stops the popup list of commands and player names while typing", badge: "AS", category: VoltModCategory::Utility, modrinth_slugs: &[], search_query: "No Command Suggestions" },
+    VoltModMeta { id: 129, key: "no_chat_links", title: "No Chat Links", summary: "Chat text stops being clickable: no accidental opens mid-fight", badge: "CL", category: VoltModCategory::Utility, modrinth_slugs: &[], search_query: "No Chat Links" },
+    VoltModMeta { id: 130, key: "reduced_debug_info", title: "Reduced Debug Info", summary: "The F3 screen shows less: the compact debug readout", badge: "RD", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Reduced Debug Info" },
+    VoltModMeta { id: 131, key: "toggle_sprint_switch", title: "Toggle Sprint Key", summary: "The sprint key stays held until you tap it again", badge: "TS", category: VoltModCategory::Utility, modrinth_slugs: &[], search_query: "Toggle Sprint Key" },
+    VoltModMeta { id: 132, key: "smaller_chat", title: "Smaller Chat", summary: "Chat at three quarters size: more lines, less screen", badge: "CH", category: VoltModCategory::Utility, modrinth_slugs: &[], search_query: "Smaller Chat" },
+    VoltModMeta { id: 133, key: "longer_toasts", title: "Longer Notifications", summary: "Toasts and subtitles stay twice as long", badge: "LT", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Longer Notifications" },
+    VoltModMeta { id: 134, key: "cave_culling_on", title: "Cave Culling", summary: "Skips sections hidden behind closed ones: fewer chunks drawn underground", badge: "CC", category: VoltModCategory::World, modrinth_slugs: &[], search_query: "Cave Culling" },
+    VoltModMeta { id: 135, key: "hide_chat", title: "Hide Chat", summary: "Hides the chat entirely until you open it", badge: "HD", category: VoltModCategory::Utility, modrinth_slugs: &[], search_query: "Hide Chat" },
+    VoltModMeta { id: 136, key: "health_number", title: "Health Number", summary: "Your health as a number above the crosshair", badge: "HN", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Health Number" },
+    VoltModMeta { id: 137, key: "burn_timer", title: "Burn Timer", summary: "How many seconds of fire are left on you", badge: "BT", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Burn Timer" },
+    VoltModMeta { id: 138, key: "chunk_count", title: "Loaded Chunk Count", summary: "How many chunks are loaded right now", badge: "CK", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Loaded Chunk Count" },
+    VoltModMeta { id: 139, key: "particle_count", title: "Live Particle Count", summary: "How many particles are alive: the number to watch with them off", badge: "PC", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Live Particle Count" },
+    VoltModMeta { id: 140, key: "hotbar_item_name", title: "Hotbar Item Name", summary: "Names the item in your hand, so a silent hotbar switch is never a guess", badge: "HI", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Hotbar Item Name" },
+    VoltModMeta { id: 141, key: "offhand_item_name", title: "Offhand Item Name", summary: "Names what you hold in the off hand", badge: "OH", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Offhand Item Name" },
+    VoltModMeta { id: 142, key: "free_slots", title: "Free Inventory Slots", summary: "How many slots are still empty", badge: "FS", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Free Inventory Slots" },
+    VoltModMeta { id: 143, key: "slot_number", title: "Hotbar Slot Number", summary: "Which hotbar slot you are on", badge: "SL", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Hotbar Slot Number" },
+    VoltModMeta { id: 144, key: "armor_pieces", title: "Armor Pieces Worn", summary: "How many armor slots are filled", badge: "AP", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Armor Pieces Worn" },
+    VoltModMeta { id: 145, key: "inventory_items", title: "Items Carried", summary: "How many stacks you are carrying in total", badge: "II", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Items Carried" },
+    VoltModMeta { id: 146, key: "auto_login", title: "Auto Login", summary: "Sends /login or /register on a server that asks for a password, one saved password per server", badge: "AL", category: VoltModCategory::Utility, modrinth_slugs: &[], search_query: "Auto Login" },
 ];
 
 pub fn volt_mod_enabled(v: &VoltExtras, idx: u8) -> bool {
@@ -2986,6 +3082,53 @@ pub fn volt_mod_enabled(v: &VoltExtras, idx: u8) -> bool {
         97 => v.jump_reset.enabled,
         98 => v.nearby_players.enabled,
         99 => v.pickup_log.enabled,
+        100 => v.no_smooth_lighting.enabled,
+        101 => v.no_particles.enabled,
+        102 => v.no_sky.enabled,
+        103 => v.static_textures.enabled,
+        104 => v.dither_mips.enabled,
+        105 => v.no_fxaa.enabled,
+        106 => v.no_taa.enabled,
+        107 => v.low_resolution.enabled,
+        108 => v.hi_res_screenshots.enabled,
+        109 => v.battery_saver.enabled,
+        110 => v.shadow_cache.enabled,
+        111 => v.short_entity_distance.enabled,
+        112 => v.no_attack_indicator.enabled,
+        113 => v.one_chunk_per_frame.enabled,
+        114 => v.low_texture_memory.enabled,
+        115 => v.fewer_workers.enabled,
+        116 => v.fps_cap_60.enabled,
+        117 => v.no_menu_blur.enabled,
+        118 => v.clear_chat_background.enabled,
+        119 => v.no_autosave_icon.enabled,
+        120 => v.high_contrast_ui.enabled,
+        121 => v.toggle_attack.enabled,
+        122 => v.toggle_use.enabled,
+        123 => v.subtitles_on.enabled,
+        124 => v.no_view_bobbing.enabled,
+        125 => v.no_chunk_priority.enabled,
+        126 => v.small_weather_radius.enabled,
+        127 => v.close_clouds.enabled,
+        128 => v.no_auto_suggestions.enabled,
+        129 => v.no_chat_links.enabled,
+        130 => v.reduced_debug_info.enabled,
+        131 => v.toggle_sprint_switch.enabled,
+        132 => v.smaller_chat.enabled,
+        133 => v.longer_toasts.enabled,
+        134 => v.cave_culling_on.enabled,
+        135 => v.hide_chat.enabled,
+        136 => v.health_number.enabled,
+        137 => v.burn_timer.enabled,
+        138 => v.chunk_count.enabled,
+        139 => v.particle_count.enabled,
+        140 => v.hotbar_item_name.enabled,
+        141 => v.offhand_item_name.enabled,
+        142 => v.free_slots.enabled,
+        143 => v.slot_number.enabled,
+        144 => v.armor_pieces.enabled,
+        145 => v.inventory_items.enabled,
+        146 => v.auto_login.enabled,
         _ => false,
     }
 }
@@ -3092,6 +3235,53 @@ pub fn set_volt_mod_enabled(v: &mut VoltExtras, idx: u8, on: bool) {
         97 => v.jump_reset.enabled = on,
         98 => v.nearby_players.enabled = on,
         99 => v.pickup_log.enabled = on,
+        100 => v.no_smooth_lighting.enabled = on,
+        101 => v.no_particles.enabled = on,
+        102 => v.no_sky.enabled = on,
+        103 => v.static_textures.enabled = on,
+        104 => v.dither_mips.enabled = on,
+        105 => v.no_fxaa.enabled = on,
+        106 => v.no_taa.enabled = on,
+        107 => v.low_resolution.enabled = on,
+        108 => v.hi_res_screenshots.enabled = on,
+        109 => v.battery_saver.enabled = on,
+        110 => v.shadow_cache.enabled = on,
+        111 => v.short_entity_distance.enabled = on,
+        112 => v.no_attack_indicator.enabled = on,
+        113 => v.one_chunk_per_frame.enabled = on,
+        114 => v.low_texture_memory.enabled = on,
+        115 => v.fewer_workers.enabled = on,
+        116 => v.fps_cap_60.enabled = on,
+        117 => v.no_menu_blur.enabled = on,
+        118 => v.clear_chat_background.enabled = on,
+        119 => v.no_autosave_icon.enabled = on,
+        120 => v.high_contrast_ui.enabled = on,
+        121 => v.toggle_attack.enabled = on,
+        122 => v.toggle_use.enabled = on,
+        123 => v.subtitles_on.enabled = on,
+        124 => v.no_view_bobbing.enabled = on,
+        125 => v.no_chunk_priority.enabled = on,
+        126 => v.small_weather_radius.enabled = on,
+        127 => v.close_clouds.enabled = on,
+        128 => v.no_auto_suggestions.enabled = on,
+        129 => v.no_chat_links.enabled = on,
+        130 => v.reduced_debug_info.enabled = on,
+        131 => v.toggle_sprint_switch.enabled = on,
+        132 => v.smaller_chat.enabled = on,
+        133 => v.longer_toasts.enabled = on,
+        134 => v.cave_culling_on.enabled = on,
+        135 => v.hide_chat.enabled = on,
+        136 => v.health_number.enabled = on,
+        137 => v.burn_timer.enabled = on,
+        138 => v.chunk_count.enabled = on,
+        139 => v.particle_count.enabled = on,
+        140 => v.hotbar_item_name.enabled = on,
+        141 => v.offhand_item_name.enabled = on,
+        142 => v.free_slots.enabled = on,
+        143 => v.slot_number.enabled = on,
+        144 => v.armor_pieces.enabled = on,
+        145 => v.inventory_items.enabled = on,
+        146 => v.auto_login.enabled = on,
         _ => {}
     }
 }
@@ -3659,6 +3849,158 @@ impl VoltExtras {
             "sstats.dist" => self.session_stats.show_distance = flag(value, self.session_stats.show_distance),
             "sstats.corner" => self.session_stats.corner = Corner::parse(value, self.session_stats.corner),
 
+            "no_smooth_lighting.enabled" => self.no_smooth_lighting.enabled = flag(value, self.no_smooth_lighting.enabled),
+            "no_smooth_lighting.saved" => self.no_smooth_lighting.saved_q = value.trim().parse().unwrap_or(self.no_smooth_lighting.saved_q),
+            "no_smooth_lighting.captured" => self.no_smooth_lighting.captured = flag(value, self.no_smooth_lighting.captured),
+            "no_particles.enabled" => self.no_particles.enabled = flag(value, self.no_particles.enabled),
+            "no_particles.saved" => self.no_particles.saved_q = value.trim().parse().unwrap_or(self.no_particles.saved_q),
+            "no_particles.captured" => self.no_particles.captured = flag(value, self.no_particles.captured),
+            "no_sky.enabled" => self.no_sky.enabled = flag(value, self.no_sky.enabled),
+            "no_sky.saved" => self.no_sky.saved_q = value.trim().parse().unwrap_or(self.no_sky.saved_q),
+            "no_sky.captured" => self.no_sky.captured = flag(value, self.no_sky.captured),
+            "static_textures.enabled" => self.static_textures.enabled = flag(value, self.static_textures.enabled),
+            "static_textures.saved" => self.static_textures.saved_q = value.trim().parse().unwrap_or(self.static_textures.saved_q),
+            "static_textures.captured" => self.static_textures.captured = flag(value, self.static_textures.captured),
+            "dither_mips.enabled" => self.dither_mips.enabled = flag(value, self.dither_mips.enabled),
+            "dither_mips.saved" => self.dither_mips.saved_q = value.trim().parse().unwrap_or(self.dither_mips.saved_q),
+            "dither_mips.captured" => self.dither_mips.captured = flag(value, self.dither_mips.captured),
+            "no_fxaa.enabled" => self.no_fxaa.enabled = flag(value, self.no_fxaa.enabled),
+            "no_fxaa.saved" => self.no_fxaa.saved_q = value.trim().parse().unwrap_or(self.no_fxaa.saved_q),
+            "no_fxaa.captured" => self.no_fxaa.captured = flag(value, self.no_fxaa.captured),
+            "no_taa.enabled" => self.no_taa.enabled = flag(value, self.no_taa.enabled),
+            "no_taa.saved" => self.no_taa.saved_q = value.trim().parse().unwrap_or(self.no_taa.saved_q),
+            "no_taa.captured" => self.no_taa.captured = flag(value, self.no_taa.captured),
+            "low_resolution.enabled" => self.low_resolution.enabled = flag(value, self.low_resolution.enabled),
+            "low_resolution.saved" => self.low_resolution.saved_q = value.trim().parse().unwrap_or(self.low_resolution.saved_q),
+            "low_resolution.captured" => self.low_resolution.captured = flag(value, self.low_resolution.captured),
+            "hi_res_screenshots.enabled" => self.hi_res_screenshots.enabled = flag(value, self.hi_res_screenshots.enabled),
+            "hi_res_screenshots.saved" => self.hi_res_screenshots.saved_q = value.trim().parse().unwrap_or(self.hi_res_screenshots.saved_q),
+            "hi_res_screenshots.captured" => self.hi_res_screenshots.captured = flag(value, self.hi_res_screenshots.captured),
+            "battery_saver.enabled" => self.battery_saver.enabled = flag(value, self.battery_saver.enabled),
+            "battery_saver.saved" => self.battery_saver.saved_q = value.trim().parse().unwrap_or(self.battery_saver.saved_q),
+            "battery_saver.captured" => self.battery_saver.captured = flag(value, self.battery_saver.captured),
+            "shadow_cache.enabled" => self.shadow_cache.enabled = flag(value, self.shadow_cache.enabled),
+            "shadow_cache.saved" => self.shadow_cache.saved_q = value.trim().parse().unwrap_or(self.shadow_cache.saved_q),
+            "shadow_cache.captured" => self.shadow_cache.captured = flag(value, self.shadow_cache.captured),
+            "short_entity_distance.enabled" => self.short_entity_distance.enabled = flag(value, self.short_entity_distance.enabled),
+            "short_entity_distance.saved" => self.short_entity_distance.saved_q = value.trim().parse().unwrap_or(self.short_entity_distance.saved_q),
+            "short_entity_distance.captured" => self.short_entity_distance.captured = flag(value, self.short_entity_distance.captured),
+            "no_attack_indicator.enabled" => self.no_attack_indicator.enabled = flag(value, self.no_attack_indicator.enabled),
+            "no_attack_indicator.saved" => self.no_attack_indicator.saved_q = value.trim().parse().unwrap_or(self.no_attack_indicator.saved_q),
+            "no_attack_indicator.captured" => self.no_attack_indicator.captured = flag(value, self.no_attack_indicator.captured),
+            "one_chunk_per_frame.enabled" => self.one_chunk_per_frame.enabled = flag(value, self.one_chunk_per_frame.enabled),
+            "one_chunk_per_frame.saved" => self.one_chunk_per_frame.saved_q = value.trim().parse().unwrap_or(self.one_chunk_per_frame.saved_q),
+            "one_chunk_per_frame.captured" => self.one_chunk_per_frame.captured = flag(value, self.one_chunk_per_frame.captured),
+            "low_texture_memory.enabled" => self.low_texture_memory.enabled = flag(value, self.low_texture_memory.enabled),
+            "low_texture_memory.saved" => self.low_texture_memory.saved_q = value.trim().parse().unwrap_or(self.low_texture_memory.saved_q),
+            "low_texture_memory.captured" => self.low_texture_memory.captured = flag(value, self.low_texture_memory.captured),
+            "fewer_workers.enabled" => self.fewer_workers.enabled = flag(value, self.fewer_workers.enabled),
+            "fewer_workers.saved" => self.fewer_workers.saved_q = value.trim().parse().unwrap_or(self.fewer_workers.saved_q),
+            "fewer_workers.captured" => self.fewer_workers.captured = flag(value, self.fewer_workers.captured),
+            "fps_cap_60.enabled" => self.fps_cap_60.enabled = flag(value, self.fps_cap_60.enabled),
+            "fps_cap_60.saved" => self.fps_cap_60.saved_q = value.trim().parse().unwrap_or(self.fps_cap_60.saved_q),
+            "fps_cap_60.captured" => self.fps_cap_60.captured = flag(value, self.fps_cap_60.captured),
+            "no_menu_blur.enabled" => self.no_menu_blur.enabled = flag(value, self.no_menu_blur.enabled),
+            "no_menu_blur.saved" => self.no_menu_blur.saved_q = value.trim().parse().unwrap_or(self.no_menu_blur.saved_q),
+            "no_menu_blur.captured" => self.no_menu_blur.captured = flag(value, self.no_menu_blur.captured),
+            "clear_chat_background.enabled" => self.clear_chat_background.enabled = flag(value, self.clear_chat_background.enabled),
+            "clear_chat_background.saved" => self.clear_chat_background.saved_q = value.trim().parse().unwrap_or(self.clear_chat_background.saved_q),
+            "clear_chat_background.captured" => self.clear_chat_background.captured = flag(value, self.clear_chat_background.captured),
+            "no_autosave_icon.enabled" => self.no_autosave_icon.enabled = flag(value, self.no_autosave_icon.enabled),
+            "no_autosave_icon.saved" => self.no_autosave_icon.saved_q = value.trim().parse().unwrap_or(self.no_autosave_icon.saved_q),
+            "no_autosave_icon.captured" => self.no_autosave_icon.captured = flag(value, self.no_autosave_icon.captured),
+            "high_contrast_ui.enabled" => self.high_contrast_ui.enabled = flag(value, self.high_contrast_ui.enabled),
+            "high_contrast_ui.saved" => self.high_contrast_ui.saved_q = value.trim().parse().unwrap_or(self.high_contrast_ui.saved_q),
+            "high_contrast_ui.captured" => self.high_contrast_ui.captured = flag(value, self.high_contrast_ui.captured),
+            "toggle_attack.enabled" => self.toggle_attack.enabled = flag(value, self.toggle_attack.enabled),
+            "toggle_attack.saved" => self.toggle_attack.saved_q = value.trim().parse().unwrap_or(self.toggle_attack.saved_q),
+            "toggle_attack.captured" => self.toggle_attack.captured = flag(value, self.toggle_attack.captured),
+            "toggle_use.enabled" => self.toggle_use.enabled = flag(value, self.toggle_use.enabled),
+            "toggle_use.saved" => self.toggle_use.saved_q = value.trim().parse().unwrap_or(self.toggle_use.saved_q),
+            "toggle_use.captured" => self.toggle_use.captured = flag(value, self.toggle_use.captured),
+            "subtitles_on.enabled" => self.subtitles_on.enabled = flag(value, self.subtitles_on.enabled),
+            "subtitles_on.saved" => self.subtitles_on.saved_q = value.trim().parse().unwrap_or(self.subtitles_on.saved_q),
+            "subtitles_on.captured" => self.subtitles_on.captured = flag(value, self.subtitles_on.captured),
+            "no_view_bobbing.enabled" => self.no_view_bobbing.enabled = flag(value, self.no_view_bobbing.enabled),
+            "no_view_bobbing.saved" => self.no_view_bobbing.saved_q = value.trim().parse().unwrap_or(self.no_view_bobbing.saved_q),
+            "no_view_bobbing.captured" => self.no_view_bobbing.captured = flag(value, self.no_view_bobbing.captured),
+            "no_chunk_priority.enabled" => self.no_chunk_priority.enabled = flag(value, self.no_chunk_priority.enabled),
+            "no_chunk_priority.saved" => self.no_chunk_priority.saved_q = value.trim().parse().unwrap_or(self.no_chunk_priority.saved_q),
+            "no_chunk_priority.captured" => self.no_chunk_priority.captured = flag(value, self.no_chunk_priority.captured),
+            "small_weather_radius.enabled" => self.small_weather_radius.enabled = flag(value, self.small_weather_radius.enabled),
+            "small_weather_radius.saved" => self.small_weather_radius.saved_q = value.trim().parse().unwrap_or(self.small_weather_radius.saved_q),
+            "small_weather_radius.captured" => self.small_weather_radius.captured = flag(value, self.small_weather_radius.captured),
+            "close_clouds.enabled" => self.close_clouds.enabled = flag(value, self.close_clouds.enabled),
+            "close_clouds.saved" => self.close_clouds.saved_q = value.trim().parse().unwrap_or(self.close_clouds.saved_q),
+            "close_clouds.captured" => self.close_clouds.captured = flag(value, self.close_clouds.captured),
+            "no_auto_suggestions.enabled" => self.no_auto_suggestions.enabled = flag(value, self.no_auto_suggestions.enabled),
+            "no_auto_suggestions.saved" => self.no_auto_suggestions.saved_q = value.trim().parse().unwrap_or(self.no_auto_suggestions.saved_q),
+            "no_auto_suggestions.captured" => self.no_auto_suggestions.captured = flag(value, self.no_auto_suggestions.captured),
+            "no_chat_links.enabled" => self.no_chat_links.enabled = flag(value, self.no_chat_links.enabled),
+            "no_chat_links.saved" => self.no_chat_links.saved_q = value.trim().parse().unwrap_or(self.no_chat_links.saved_q),
+            "no_chat_links.captured" => self.no_chat_links.captured = flag(value, self.no_chat_links.captured),
+            "reduced_debug_info.enabled" => self.reduced_debug_info.enabled = flag(value, self.reduced_debug_info.enabled),
+            "reduced_debug_info.saved" => self.reduced_debug_info.saved_q = value.trim().parse().unwrap_or(self.reduced_debug_info.saved_q),
+            "reduced_debug_info.captured" => self.reduced_debug_info.captured = flag(value, self.reduced_debug_info.captured),
+            "toggle_sprint_switch.enabled" => self.toggle_sprint_switch.enabled = flag(value, self.toggle_sprint_switch.enabled),
+            "toggle_sprint_switch.saved" => self.toggle_sprint_switch.saved_q = value.trim().parse().unwrap_or(self.toggle_sprint_switch.saved_q),
+            "toggle_sprint_switch.captured" => self.toggle_sprint_switch.captured = flag(value, self.toggle_sprint_switch.captured),
+            "smaller_chat.enabled" => self.smaller_chat.enabled = flag(value, self.smaller_chat.enabled),
+            "smaller_chat.saved" => self.smaller_chat.saved_q = value.trim().parse().unwrap_or(self.smaller_chat.saved_q),
+            "smaller_chat.captured" => self.smaller_chat.captured = flag(value, self.smaller_chat.captured),
+            "longer_toasts.enabled" => self.longer_toasts.enabled = flag(value, self.longer_toasts.enabled),
+            "longer_toasts.saved" => self.longer_toasts.saved_q = value.trim().parse().unwrap_or(self.longer_toasts.saved_q),
+            "longer_toasts.captured" => self.longer_toasts.captured = flag(value, self.longer_toasts.captured),
+            "cave_culling_on.enabled" => self.cave_culling_on.enabled = flag(value, self.cave_culling_on.enabled),
+            "cave_culling_on.saved" => self.cave_culling_on.saved_q = value.trim().parse().unwrap_or(self.cave_culling_on.saved_q),
+            "cave_culling_on.captured" => self.cave_culling_on.captured = flag(value, self.cave_culling_on.captured),
+            "hide_chat.enabled" => self.hide_chat.enabled = flag(value, self.hide_chat.enabled),
+            "hide_chat.saved" => self.hide_chat.saved_q = value.trim().parse().unwrap_or(self.hide_chat.saved_q),
+            "hide_chat.captured" => self.hide_chat.captured = flag(value, self.hide_chat.captured),
+            "health_number.enabled" => self.health_number.enabled = flag(value, self.health_number.enabled),
+            "health_number.saved" => self.health_number.saved_q = value.trim().parse().unwrap_or(self.health_number.saved_q),
+            "health_number.captured" => self.health_number.captured = flag(value, self.health_number.captured),
+            "burn_timer.enabled" => self.burn_timer.enabled = flag(value, self.burn_timer.enabled),
+            "burn_timer.saved" => self.burn_timer.saved_q = value.trim().parse().unwrap_or(self.burn_timer.saved_q),
+            "burn_timer.captured" => self.burn_timer.captured = flag(value, self.burn_timer.captured),
+            "chunk_count.enabled" => self.chunk_count.enabled = flag(value, self.chunk_count.enabled),
+            "chunk_count.saved" => self.chunk_count.saved_q = value.trim().parse().unwrap_or(self.chunk_count.saved_q),
+            "chunk_count.captured" => self.chunk_count.captured = flag(value, self.chunk_count.captured),
+            "particle_count.enabled" => self.particle_count.enabled = flag(value, self.particle_count.enabled),
+            "particle_count.saved" => self.particle_count.saved_q = value.trim().parse().unwrap_or(self.particle_count.saved_q),
+            "particle_count.captured" => self.particle_count.captured = flag(value, self.particle_count.captured),
+            "hotbar_item_name.enabled" => self.hotbar_item_name.enabled = flag(value, self.hotbar_item_name.enabled),
+            "hotbar_item_name.saved" => self.hotbar_item_name.saved_q = value.trim().parse().unwrap_or(self.hotbar_item_name.saved_q),
+            "hotbar_item_name.captured" => self.hotbar_item_name.captured = flag(value, self.hotbar_item_name.captured),
+            "offhand_item_name.enabled" => self.offhand_item_name.enabled = flag(value, self.offhand_item_name.enabled),
+            "offhand_item_name.saved" => self.offhand_item_name.saved_q = value.trim().parse().unwrap_or(self.offhand_item_name.saved_q),
+            "offhand_item_name.captured" => self.offhand_item_name.captured = flag(value, self.offhand_item_name.captured),
+            "free_slots.enabled" => self.free_slots.enabled = flag(value, self.free_slots.enabled),
+            "free_slots.saved" => self.free_slots.saved_q = value.trim().parse().unwrap_or(self.free_slots.saved_q),
+            "free_slots.captured" => self.free_slots.captured = flag(value, self.free_slots.captured),
+            "slot_number.enabled" => self.slot_number.enabled = flag(value, self.slot_number.enabled),
+            "slot_number.saved" => self.slot_number.saved_q = value.trim().parse().unwrap_or(self.slot_number.saved_q),
+            "slot_number.captured" => self.slot_number.captured = flag(value, self.slot_number.captured),
+            "armor_pieces.enabled" => self.armor_pieces.enabled = flag(value, self.armor_pieces.enabled),
+            "armor_pieces.saved" => self.armor_pieces.saved_q = value.trim().parse().unwrap_or(self.armor_pieces.saved_q),
+            "armor_pieces.captured" => self.armor_pieces.captured = flag(value, self.armor_pieces.captured),
+            "inventory_items.enabled" => self.inventory_items.enabled = flag(value, self.inventory_items.enabled),
+            "inventory_items.saved" => self.inventory_items.saved_q = value.trim().parse().unwrap_or(self.inventory_items.saved_q),
+            "inventory_items.captured" => self.inventory_items.captured = flag(value, self.inventory_items.captured),
+            "auto_login.enabled" => self.auto_login.enabled = flag(value, self.auto_login.enabled),
+            "auto_login.saved" => self.auto_login.saved_q = value.trim().parse().unwrap_or(self.auto_login.saved_q),
+            "auto_login.captured" => self.auto_login.captured = flag(value, self.auto_login.captured),
+            k if k.starts_with("autologin.entry.") => {
+                let server = k.trim_start_matches("autologin.entry.").to_owned();
+                let password = value.trim().to_owned();
+                if password.is_empty() {
+                    self.auto_logins.retain(|(s, _)| *s != server);
+                } else if let Some(slot) = self.auto_logins.iter_mut().find(|(s, _)| *s == server) {
+                    slot.1 = password;
+                } else {
+                    self.auto_logins.push((server, password));
+                }
+            }
             "camover.enabled" | "camover.strafe" | "camover.turn" | "camover.elytra" | "camover.fov" => {}
 
             "wsound.enabled" => self.weather_sound.enabled = flag(value, self.weather_sound.enabled),
@@ -4141,6 +4483,197 @@ impl VoltExtras {
         if self.minimap_mod != MinimapModConfig::default() {
             let x = &self.minimap_mod;
             let _ = writeln!(s, "volt.minimap.enabled:{}\nvolt.minimap.rotate:{}\nvolt.minimap.round:{}", bool_s(x.enabled), bool_s(x.rotate), bool_s(x.round));
+        }
+        if self.no_smooth_lighting != SwitchModConfig::default() {
+            let x = &self.no_smooth_lighting;
+            let _ = writeln!(s, "volt.no_smooth_lighting.enabled:{}\nvolt.no_smooth_lighting.saved:{}\nvolt.no_smooth_lighting.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.no_particles != SwitchModConfig::default() {
+            let x = &self.no_particles;
+            let _ = writeln!(s, "volt.no_particles.enabled:{}\nvolt.no_particles.saved:{}\nvolt.no_particles.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.no_sky != SwitchModConfig::default() {
+            let x = &self.no_sky;
+            let _ = writeln!(s, "volt.no_sky.enabled:{}\nvolt.no_sky.saved:{}\nvolt.no_sky.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.static_textures != SwitchModConfig::default() {
+            let x = &self.static_textures;
+            let _ = writeln!(s, "volt.static_textures.enabled:{}\nvolt.static_textures.saved:{}\nvolt.static_textures.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.dither_mips != SwitchModConfig::default() {
+            let x = &self.dither_mips;
+            let _ = writeln!(s, "volt.dither_mips.enabled:{}\nvolt.dither_mips.saved:{}\nvolt.dither_mips.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.no_fxaa != SwitchModConfig::default() {
+            let x = &self.no_fxaa;
+            let _ = writeln!(s, "volt.no_fxaa.enabled:{}\nvolt.no_fxaa.saved:{}\nvolt.no_fxaa.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.no_taa != SwitchModConfig::default() {
+            let x = &self.no_taa;
+            let _ = writeln!(s, "volt.no_taa.enabled:{}\nvolt.no_taa.saved:{}\nvolt.no_taa.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.low_resolution != SwitchModConfig::default() {
+            let x = &self.low_resolution;
+            let _ = writeln!(s, "volt.low_resolution.enabled:{}\nvolt.low_resolution.saved:{}\nvolt.low_resolution.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.hi_res_screenshots != SwitchModConfig::default() {
+            let x = &self.hi_res_screenshots;
+            let _ = writeln!(s, "volt.hi_res_screenshots.enabled:{}\nvolt.hi_res_screenshots.saved:{}\nvolt.hi_res_screenshots.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.battery_saver != SwitchModConfig::default() {
+            let x = &self.battery_saver;
+            let _ = writeln!(s, "volt.battery_saver.enabled:{}\nvolt.battery_saver.saved:{}\nvolt.battery_saver.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.shadow_cache != SwitchModConfig::default() {
+            let x = &self.shadow_cache;
+            let _ = writeln!(s, "volt.shadow_cache.enabled:{}\nvolt.shadow_cache.saved:{}\nvolt.shadow_cache.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.short_entity_distance != SwitchModConfig::default() {
+            let x = &self.short_entity_distance;
+            let _ = writeln!(s, "volt.short_entity_distance.enabled:{}\nvolt.short_entity_distance.saved:{}\nvolt.short_entity_distance.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.no_attack_indicator != SwitchModConfig::default() {
+            let x = &self.no_attack_indicator;
+            let _ = writeln!(s, "volt.no_attack_indicator.enabled:{}\nvolt.no_attack_indicator.saved:{}\nvolt.no_attack_indicator.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.one_chunk_per_frame != SwitchModConfig::default() {
+            let x = &self.one_chunk_per_frame;
+            let _ = writeln!(s, "volt.one_chunk_per_frame.enabled:{}\nvolt.one_chunk_per_frame.saved:{}\nvolt.one_chunk_per_frame.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.low_texture_memory != SwitchModConfig::default() {
+            let x = &self.low_texture_memory;
+            let _ = writeln!(s, "volt.low_texture_memory.enabled:{}\nvolt.low_texture_memory.saved:{}\nvolt.low_texture_memory.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.fewer_workers != SwitchModConfig::default() {
+            let x = &self.fewer_workers;
+            let _ = writeln!(s, "volt.fewer_workers.enabled:{}\nvolt.fewer_workers.saved:{}\nvolt.fewer_workers.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.fps_cap_60 != SwitchModConfig::default() {
+            let x = &self.fps_cap_60;
+            let _ = writeln!(s, "volt.fps_cap_60.enabled:{}\nvolt.fps_cap_60.saved:{}\nvolt.fps_cap_60.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.no_menu_blur != SwitchModConfig::default() {
+            let x = &self.no_menu_blur;
+            let _ = writeln!(s, "volt.no_menu_blur.enabled:{}\nvolt.no_menu_blur.saved:{}\nvolt.no_menu_blur.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.clear_chat_background != SwitchModConfig::default() {
+            let x = &self.clear_chat_background;
+            let _ = writeln!(s, "volt.clear_chat_background.enabled:{}\nvolt.clear_chat_background.saved:{}\nvolt.clear_chat_background.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.no_autosave_icon != SwitchModConfig::default() {
+            let x = &self.no_autosave_icon;
+            let _ = writeln!(s, "volt.no_autosave_icon.enabled:{}\nvolt.no_autosave_icon.saved:{}\nvolt.no_autosave_icon.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.high_contrast_ui != SwitchModConfig::default() {
+            let x = &self.high_contrast_ui;
+            let _ = writeln!(s, "volt.high_contrast_ui.enabled:{}\nvolt.high_contrast_ui.saved:{}\nvolt.high_contrast_ui.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.toggle_attack != SwitchModConfig::default() {
+            let x = &self.toggle_attack;
+            let _ = writeln!(s, "volt.toggle_attack.enabled:{}\nvolt.toggle_attack.saved:{}\nvolt.toggle_attack.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.toggle_use != SwitchModConfig::default() {
+            let x = &self.toggle_use;
+            let _ = writeln!(s, "volt.toggle_use.enabled:{}\nvolt.toggle_use.saved:{}\nvolt.toggle_use.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.subtitles_on != SwitchModConfig::default() {
+            let x = &self.subtitles_on;
+            let _ = writeln!(s, "volt.subtitles_on.enabled:{}\nvolt.subtitles_on.saved:{}\nvolt.subtitles_on.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.no_view_bobbing != SwitchModConfig::default() {
+            let x = &self.no_view_bobbing;
+            let _ = writeln!(s, "volt.no_view_bobbing.enabled:{}\nvolt.no_view_bobbing.saved:{}\nvolt.no_view_bobbing.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.no_chunk_priority != SwitchModConfig::default() {
+            let x = &self.no_chunk_priority;
+            let _ = writeln!(s, "volt.no_chunk_priority.enabled:{}\nvolt.no_chunk_priority.saved:{}\nvolt.no_chunk_priority.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.small_weather_radius != SwitchModConfig::default() {
+            let x = &self.small_weather_radius;
+            let _ = writeln!(s, "volt.small_weather_radius.enabled:{}\nvolt.small_weather_radius.saved:{}\nvolt.small_weather_radius.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.close_clouds != SwitchModConfig::default() {
+            let x = &self.close_clouds;
+            let _ = writeln!(s, "volt.close_clouds.enabled:{}\nvolt.close_clouds.saved:{}\nvolt.close_clouds.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.no_auto_suggestions != SwitchModConfig::default() {
+            let x = &self.no_auto_suggestions;
+            let _ = writeln!(s, "volt.no_auto_suggestions.enabled:{}\nvolt.no_auto_suggestions.saved:{}\nvolt.no_auto_suggestions.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.no_chat_links != SwitchModConfig::default() {
+            let x = &self.no_chat_links;
+            let _ = writeln!(s, "volt.no_chat_links.enabled:{}\nvolt.no_chat_links.saved:{}\nvolt.no_chat_links.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.reduced_debug_info != SwitchModConfig::default() {
+            let x = &self.reduced_debug_info;
+            let _ = writeln!(s, "volt.reduced_debug_info.enabled:{}\nvolt.reduced_debug_info.saved:{}\nvolt.reduced_debug_info.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.toggle_sprint_switch != SwitchModConfig::default() {
+            let x = &self.toggle_sprint_switch;
+            let _ = writeln!(s, "volt.toggle_sprint_switch.enabled:{}\nvolt.toggle_sprint_switch.saved:{}\nvolt.toggle_sprint_switch.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.smaller_chat != SwitchModConfig::default() {
+            let x = &self.smaller_chat;
+            let _ = writeln!(s, "volt.smaller_chat.enabled:{}\nvolt.smaller_chat.saved:{}\nvolt.smaller_chat.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.longer_toasts != SwitchModConfig::default() {
+            let x = &self.longer_toasts;
+            let _ = writeln!(s, "volt.longer_toasts.enabled:{}\nvolt.longer_toasts.saved:{}\nvolt.longer_toasts.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.cave_culling_on != SwitchModConfig::default() {
+            let x = &self.cave_culling_on;
+            let _ = writeln!(s, "volt.cave_culling_on.enabled:{}\nvolt.cave_culling_on.saved:{}\nvolt.cave_culling_on.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.hide_chat != SwitchModConfig::default() {
+            let x = &self.hide_chat;
+            let _ = writeln!(s, "volt.hide_chat.enabled:{}\nvolt.hide_chat.saved:{}\nvolt.hide_chat.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.health_number != SwitchModConfig::default() {
+            let x = &self.health_number;
+            let _ = writeln!(s, "volt.health_number.enabled:{}\nvolt.health_number.saved:{}\nvolt.health_number.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.burn_timer != SwitchModConfig::default() {
+            let x = &self.burn_timer;
+            let _ = writeln!(s, "volt.burn_timer.enabled:{}\nvolt.burn_timer.saved:{}\nvolt.burn_timer.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.chunk_count != SwitchModConfig::default() {
+            let x = &self.chunk_count;
+            let _ = writeln!(s, "volt.chunk_count.enabled:{}\nvolt.chunk_count.saved:{}\nvolt.chunk_count.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.particle_count != SwitchModConfig::default() {
+            let x = &self.particle_count;
+            let _ = writeln!(s, "volt.particle_count.enabled:{}\nvolt.particle_count.saved:{}\nvolt.particle_count.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.hotbar_item_name != SwitchModConfig::default() {
+            let x = &self.hotbar_item_name;
+            let _ = writeln!(s, "volt.hotbar_item_name.enabled:{}\nvolt.hotbar_item_name.saved:{}\nvolt.hotbar_item_name.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.offhand_item_name != SwitchModConfig::default() {
+            let x = &self.offhand_item_name;
+            let _ = writeln!(s, "volt.offhand_item_name.enabled:{}\nvolt.offhand_item_name.saved:{}\nvolt.offhand_item_name.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.free_slots != SwitchModConfig::default() {
+            let x = &self.free_slots;
+            let _ = writeln!(s, "volt.free_slots.enabled:{}\nvolt.free_slots.saved:{}\nvolt.free_slots.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.slot_number != SwitchModConfig::default() {
+            let x = &self.slot_number;
+            let _ = writeln!(s, "volt.slot_number.enabled:{}\nvolt.slot_number.saved:{}\nvolt.slot_number.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.armor_pieces != SwitchModConfig::default() {
+            let x = &self.armor_pieces;
+            let _ = writeln!(s, "volt.armor_pieces.enabled:{}\nvolt.armor_pieces.saved:{}\nvolt.armor_pieces.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.inventory_items != SwitchModConfig::default() {
+            let x = &self.inventory_items;
+            let _ = writeln!(s, "volt.inventory_items.enabled:{}\nvolt.inventory_items.saved:{}\nvolt.inventory_items.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        for (server, password) in &self.auto_logins {
+            let _ = writeln!(s, "volt.autologin.entry.{}:{}", server, password);
+        }
+        if self.auto_login != SwitchModConfig::default() {
+            let x = &self.auto_login;
+            let _ = writeln!(s, "volt.auto_login.enabled:{}\nvolt.auto_login.saved:{}\nvolt.auto_login.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
         }
         if self.no_vignette != SwitchModConfig::default() {
             let x = &self.no_vignette;
