@@ -1,9 +1,9 @@
 //! Configuration structs, metadata, Modrinth project slugs, keybinds, and persistence
-//! for all 77 built-in Volt+ Extras mods (every mod defaults to `enabled: false`).
+//! for all 80 built-in Volt+ Extras mods (every mod defaults to `enabled: false`).
 use crate::extras::Corner;
 use std::fmt::Write as _;
 
-pub const VOLT_MOD_COUNT: usize = 77;
+pub const VOLT_MOD_COUNT: usize = 80;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VoltKeybindMode {
@@ -2581,7 +2581,60 @@ pub struct VoltExtras {
     pub jei: JeiConfig,
     pub cinematic_timelapse: CinematicTimelapseConfig,
     pub blocks_outline: BlocksOutlineConfig,
+    pub zoom_mod: ZoomModConfig,
+    pub fullbright_mod: FullbrightModConfig,
+    pub minimap_mod: MinimapModConfig,
     pub binds: VoltModKeybinds,
+}
+
+/// #77 Zoom: the Extras zoom (`extras::Extras::zoom`), driven from the Hub, so it
+/// has the Hub's keybind, category and search entry like every other mod.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ZoomModConfig {
+    pub enabled: bool,
+    /// Ease through vanilla's field-of-view easing, as the spyglass does.
+    pub smooth: bool,
+    /// Divide mouse turning by the zoom.
+    pub sensitivity: bool,
+}
+impl Default for ZoomModConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            smooth: true,
+            sensitivity: true,
+        }
+    }
+}
+
+/// #78 Fullbright: the Extras brightness override, driven from the Hub.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FullbrightModConfig {
+    pub enabled: bool,
+}
+impl Default for FullbrightModConfig {
+    fn default() -> Self {
+        Self { enabled: false }
+    }
+}
+
+/// #79 Minimap: the Extras minimap, driven from the Hub.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MinimapModConfig {
+    pub enabled: bool,
+    /// Turn with the player (forward up) instead of north up.
+    pub rotate: bool,
+    /// Round map instead of square.
+    pub round: bool,
+}
+impl Default for MinimapModConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            rotate: false,
+            round: true,
+        }
+    }
 }
 
 pub const VOLT_MODS: [VoltModMeta; VOLT_MOD_COUNT] = [
@@ -2662,6 +2715,9 @@ pub const VOLT_MODS: [VoltModMeta; VOLT_MOD_COUNT] = [
     VoltModMeta { id: 74, key: "jei", title: "JEI (Just Enough Items)", summary: "Searchable item browser with live 3x3 crafting & furnace recipe viewer", badge: "JEI", category: VoltModCategory::Utility, modrinth_slugs: &["jei", "roughly-enough-items"], search_query: "Just Enough Items" },
     VoltModMeta { id: 75, key: "cinematic_timelapse", title: "Cinematic Time Lapse", summary: "Configurable start countdown (5s/10s+), smooth camera path & HUD hide", badge: "TL", category: VoltModCategory::Camera, modrinth_slugs: &["replaymod", "flashback"], search_query: "Replay Mod" },
     VoltModMeta { id: 76, key: "blocks_outline", title: "Blocks Outline", summary: "Custom block outline color, thickness, rainbow chroma, pulse & block fill overlay", badge: "BO", category: VoltModCategory::World, modrinth_slugs: &["block-outline", "custom-block-outline", "better-block-outline"], search_query: "Block Outline" },
+    VoltModMeta { id: 77, key: "zoom", title: "Zoom", summary: "Hold to zoom the view in, with smooth easing and optional sensitivity scaling", badge: "ZM", category: VoltModCategory::Camera, modrinth_slugs: &["zoomify", "just-zoom"], search_query: "Zoom" },
+    VoltModMeta { id: 78, key: "fullbright", title: "Fullbright", summary: "See every block at full brightness, even in unlit caves", badge: "FB", category: VoltModCategory::Camera, modrinth_slugs: &["fullbright", "gamma-utils"], search_query: "Fullbright" },
+    VoltModMeta { id: 79, key: "minimap", title: "Minimap", summary: "Corner map of the terrain around you, north up or turning with you", badge: "MM", category: VoltModCategory::Hud, modrinth_slugs: &["xaeros-minimap", "journeymap"], search_query: "Minimap" },
 ];
 
 pub fn volt_mod_enabled(v: &VoltExtras, idx: u8) -> bool {
@@ -2743,6 +2799,9 @@ pub fn volt_mod_enabled(v: &VoltExtras, idx: u8) -> bool {
         74 => v.jei.enabled,
         75 => v.cinematic_timelapse.enabled,
         76 => v.blocks_outline.enabled,
+        77 => v.zoom_mod.enabled,
+        78 => v.fullbright_mod.enabled,
+        79 => v.minimap_mod.enabled,
         _ => false,
     }
 }
@@ -2826,6 +2885,9 @@ pub fn set_volt_mod_enabled(v: &mut VoltExtras, idx: u8, on: bool) {
         74 => { v.jei.enabled = on; if !on { v.jei.overlay_open = false; } }
         75 => v.cinematic_timelapse.enabled = on,
         76 => v.blocks_outline.enabled = on,
+        77 => v.zoom_mod.enabled = on,
+        78 => v.fullbright_mod.enabled = on,
+        79 => v.minimap_mod.enabled = on,
         _ => {}
     }
 }
@@ -3304,6 +3366,17 @@ impl VoltExtras {
             "moon.slime" => self.moon_phase.show_slime_rating = flag(value, self.moon_phase.show_slime_rating),
             "moon.insomnia" => self.moon_phase.show_insomnia_warn = flag(value, self.moon_phase.show_insomnia_warn),
             "moon.corner" => self.moon_phase.corner = Corner::parse(value, self.moon_phase.corner),
+            "zoommod.enabled" => self.zoom_mod.enabled = flag(value, self.zoom_mod.enabled),
+            "zoommod.smooth" => self.zoom_mod.smooth = flag(value, self.zoom_mod.smooth),
+            "zoommod.sensitivity" => {
+                self.zoom_mod.sensitivity = flag(value, self.zoom_mod.sensitivity)
+            }
+            "fullbright.enabled" => {
+                self.fullbright_mod.enabled = flag(value, self.fullbright_mod.enabled)
+            }
+            "minimap.enabled" => self.minimap_mod.enabled = flag(value, self.minimap_mod.enabled),
+            "minimap.rotate" => self.minimap_mod.rotate = flag(value, self.minimap_mod.rotate),
+            "minimap.round" => self.minimap_mod.round = flag(value, self.minimap_mod.round),
 
             "sstats.enabled" => self.session_stats.enabled = flag(value, self.session_stats.enabled),
             "sstats.kills" => self.session_stats.show_kills = flag(value, self.session_stats.show_kills),
@@ -3782,6 +3855,17 @@ impl VoltExtras {
                 bool_s(x.high_contrast_backing),
                 x.inflate_pct,
             );
+        }
+        if self.zoom_mod != ZoomModConfig::default() {
+            let x = &self.zoom_mod;
+            let _ = writeln!(s, "volt.zoommod.enabled:{}\nvolt.zoommod.smooth:{}\nvolt.zoommod.sensitivity:{}", bool_s(x.enabled), bool_s(x.smooth), bool_s(x.sensitivity));
+        }
+        if self.fullbright_mod != FullbrightModConfig::default() {
+            let _ = writeln!(s, "volt.fullbright.enabled:{}", bool_s(self.fullbright_mod.enabled));
+        }
+        if self.minimap_mod != MinimapModConfig::default() {
+            let x = &self.minimap_mod;
+            let _ = writeln!(s, "volt.minimap.enabled:{}\nvolt.minimap.rotate:{}\nvolt.minimap.round:{}", bool_s(x.enabled), bool_s(x.rotate), bool_s(x.round));
         }
         for (i, meta) in VOLT_MODS.iter().enumerate() {
             let b = &self.binds.0[i];

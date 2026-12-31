@@ -1,5 +1,5 @@
 //! UI metadata, Modrinth icon fetching, and per-mod settings rows/actions
-//! for all 77 built-in Volt+ Extras mods inside the Control Hub.
+//! for all 80 built-in Volt+ Extras mods inside the Control Hub.
 use crate::extras::{
     VOLT_MODS, VoltExtras, VoltModCategory, VoltModKeybind, VoltQuickAction, volt_mod_enabled,
 };
@@ -905,6 +905,23 @@ fn base_mod_setting_rows(v: &VoltExtras, idx: u8) -> Vec<SettingRow> {
                 r_tog("Hide HUD While Active", "Hide touch buttons & bars during timelapse", c.hide_hud),
             ]
         }
+        77 => {
+            let c = &v.zoom_mod;
+            vec![
+                r_tog("Smooth Zoom Easing", "Ease the field of view in and out instead of snapping", c.smooth),
+                r_tog("Scale Sensitivity", "Slow turning while zoomed in, like the spyglass", c.sensitivity),
+            ]
+        }
+        78 => vec![
+            r_val("Brightness", "Every block is drawn at full light while this mod is on", "Full".into()),
+        ],
+        79 => {
+            let c = &v.minimap_mod;
+            vec![
+                r_tog("Rotate With Player", "Forward up instead of north up", c.rotate),
+                r_tog("Round Map", "Draw the map round instead of square", c.round),
+            ]
+        }
         _ => {
             let b = &v.blocks_outline;
             let color_badge = if b.rainbow {
@@ -1680,6 +1697,12 @@ pub fn click_mod_setting_row(v: &mut VoltExtras, idx: u8, row: usize) -> Option<
             v.blocks_outline = crate::extras::BlocksOutlineConfig::default();
             v.blocks_outline.enabled = was_enabled;
         }
+
+        (77, 0) => v.zoom_mod.smooth = !v.zoom_mod.smooth,
+        (77, 1) => v.zoom_mod.sensitivity = !v.zoom_mod.sensitivity,
+
+        (79, 0) => v.minimap_mod.rotate = !v.minimap_mod.rotate,
+        (79, 1) => v.minimap_mod.round = !v.minimap_mod.round,
         _ => {}
     }
     None

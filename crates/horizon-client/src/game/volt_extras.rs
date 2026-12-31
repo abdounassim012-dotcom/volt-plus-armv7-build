@@ -1,4 +1,4 @@
-//! Built-in Volt+ Extras mods (all 84 mods), off by default and controlled
+//! Built-in Volt+ Extras mods (all 80 mods), off by default and controlled
 //! from the `Volt+ Extras` tab in the Control Hub.
 use super::{Dim, Game, Screen};
 use horizon_client::{
@@ -59,11 +59,13 @@ pub(super) struct DamagePopup {
     pub created_tick: u64,
 }
 
-/// Runtime state for all 84 built-in Volt+ Extras mods.
+/// Runtime state for all 80 built-in Volt+ Extras mods.
 #[derive(Default)]
 pub(super) struct VoltRuntimeState {
     pub freecam_active: bool,
     pub freecam_pos: [f64; 3],
+    /// Blocks per tick the camera is moving at, eased towards the keys' wish.
+    pub freecam_vel: [f64; 3],
     pub freecam_yaw: f32,
     pub freecam_pitch: f32,
 
@@ -1149,6 +1151,7 @@ impl Game<'_> {
                 self.settings.extras.volt.freecam.enabled = on;
                 self.settings.extras.volt.freecam.active = on;
                 self.extras.volt.freecam_active = on;
+                self.extras.volt.freecam_vel = [0.0; 3];
                 if on && let Some(p) = self.player.as_ref() {
                     self.extras.volt.freecam_pos =
                         [p.position.x, p.position.y + 1.62, p.position.z];
@@ -1631,7 +1634,46 @@ impl Game<'_> {
         }
     }
 
+    /// #77..#79: mods that are one switch over a Horizon Extras feature. The mod
+    /// owns the feature while it is on, so the Hub and the Extras page agree.
+    fn sync_switch_mods(&mut self) {
+        let e = &mut self.settings.extras;
+        let (zoom, bright, map) = (
+            e.volt.zoom_mod.enabled,
+            e.volt.fullbright_mod.enabled,
+            e.volt.minimap_mod.enabled,
+        );
+        let (smooth, sens) = (e.volt.zoom_mod.smooth, e.volt.zoom_mod.sensitivity);
+        let (rotate, round) = (e.volt.minimap_mod.rotate, e.volt.minimap_mod.round);
+        if e.zoom != zoom {
+            e.zoom = zoom;
+        }
+        if e.fullbright != bright {
+            e.fullbright = bright;
+        }
+        if e.minimap != map {
+            e.minimap = map;
+        }
+        if zoom {
+            if e.zoom_smooth != smooth {
+                e.zoom_smooth = smooth;
+            }
+            if e.zoom_sensitivity != sens {
+                e.zoom_sensitivity = sens;
+            }
+        }
+        if map {
+            if e.minimap_rotate != rotate {
+                e.minimap_rotate = rotate;
+            }
+            if e.minimap_round != round {
+                e.minimap_round = round;
+            }
+        }
+    }
+
     pub(super) fn volt_extras_tick(&mut self) {
+        self.sync_switch_mods();
         self.audio.muffle = self.settings.extras.volt.sound_muffler.clone();
         self.ui.chat.volt_chat = self.settings.extras.volt.chat_tweaks.clone();
         self.ui.chat.volt_mention = self.settings.extras.volt.chat_mention.clone();
@@ -1829,30 +1871,60 @@ impl Game<'_> {
             self.settings.extras.volt.freecam.enabled && self.settings.extras.volt.freecam.active;
         if fc_enabled != self.extras.volt.freecam_active {
             self.extras.volt.freecam_active = fc_enabled;
+            self.extras.volt.freecam_vel = [0.0; 3];
             if fc_enabled && let Some(p) = self.player.as_ref() {
                 self.extras.volt.freecam_pos = [p.position.x, p.position.y + 1.62, p.position.z];
                 self.extras.volt.freecam_yaw = self.yaw;
                 self.extras.volt.freecam_pitch = self.pitch;
             }
         }
+        // Dying ends the flight, so the camera is never left without a body to come back to.
+        if self.extras.volt.freecam_active
+            && self
+                .player
+                .as_ref()
+                .is_none_or(|p| p.health.dead_or_dying())
+        {
+            self.settings.extras.volt.freecam.active = false;
+            self.extras.volt.freecam_active = false;
+            self.extras.volt.freecam_vel = [0.0; 3];
+        }
         if self.extras.volt.freecam_active {
-            let speed = f64::from(self.settings.extras.volt.freecam.speed.max(1)) * 0.15;
-            let sy = f64::from(self.yaw.to_radians()).sin();
-            let cy = f64::from(self.yaw.to_radians()).cos();
-            let fwd = if self.keys.contains(&KeyCode::KeyW) {
+            // The camera is its own body: WASD and Space/Shift move it along the way it
+            // looks (the player's own movement is held while it flies), Ctrl for a boost,
+            // and the wanted velocity is eased in so it starts and stops smoothly.
+            let boost = if self.keys.contains(&KeyCode::ControlLeft) {
+                3.0
+            } else {
+                1.0
+            };
+            let speed = f64::from(self.settings.extras.volt.freecam.speed.max(1)) * 0.15 * boost;
+            let yaw = f64::from(self.extras.volt.freecam_yaw.to_radians());
+            let pitch = f64::from(self.extras.volt.freecam_pitch.to_radians());
+            let (sy, cy) = (yaw.sin(), yaw.cos());
+            let (sp, cp) = (pitch.sin(), pitch.cos());
+            // A phone has no WASD: the movement axis is the touch joystick (or a pad's
+            // stick), the same source the player's own walking reads. `[left, forward]`.
+            let mut fwd = if self.keys.contains(&KeyCode::KeyW) {
                 1.0
             } else if self.keys.contains(&KeyCode::KeyS) {
                 -1.0
             } else {
                 0.0
             };
-            let strafe = if self.keys.contains(&KeyCode::KeyD) {
+            let mut strafe = if self.keys.contains(&KeyCode::KeyD) {
                 1.0
             } else if self.keys.contains(&KeyCode::KeyA) {
                 -1.0
             } else {
                 0.0
             };
+            if let Some([left, forward]) = self.pad_move() {
+                strafe -= f64::from(left);
+                fwd += f64::from(forward);
+            }
+            let fwd = fwd.clamp(-1.0, 1.0);
+            let strafe = strafe.clamp(-1.0, 1.0);
             let vert = if self.keys.contains(&KeyCode::Space) {
                 1.0
             } else if self.keys.contains(&KeyCode::ShiftLeft) {
@@ -1860,11 +1932,15 @@ impl Game<'_> {
             } else {
                 0.0
             };
-            self.extras.volt.freecam_pos[0] += (-sy * fwd - cy * strafe) * speed;
-            self.extras.volt.freecam_pos[1] += vert * speed;
-            self.extras.volt.freecam_pos[2] += (cy * fwd - sy * strafe) * speed;
-            self.extras.volt.freecam_yaw = self.yaw;
-            self.extras.volt.freecam_pitch = self.pitch;
+            let want = [
+                (-sy * cp * fwd - cy * strafe) * speed,
+                (-sp * fwd + vert) * speed,
+                (cy * cp * fwd - sy * strafe) * speed,
+            ];
+            for (i, want) in want.iter().enumerate() {
+                self.extras.volt.freecam_vel[i] += (want - self.extras.volt.freecam_vel[i]) * 0.25;
+                self.extras.volt.freecam_pos[i] += self.extras.volt.freecam_vel[i];
+            }
         }
 
         // Freelook sync

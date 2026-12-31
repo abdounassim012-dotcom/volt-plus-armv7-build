@@ -2,7 +2,9 @@
 //! they show, in what groups, with what description and cost, and their
 //! input. How they look comes from `graphics_style`.
 use crate::{
-    graphics::{FarDetail, GraphicsApi, Overlay, Pacing, PresentMode, Preset, Upscaling},
+    graphics::{
+        BlockDetail, FarDetail, GraphicsApi, Overlay, Pacing, PresentMode, Preset, Upscaling,
+    },
     graphics_style::{Cost, STYLE},
     hud::{HudAtlas, HudBatch},
     lang,
@@ -23,6 +25,8 @@ pub enum Level {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum H {
     Preset,
+    /// `Graphics::blocks`: one switch for what block drawing is allowed to cost.
+    Blocks,
     LodDistance,
     FarDetail,
     CaveCulling,
@@ -256,6 +260,11 @@ pub fn rows(level: Level) -> Vec<Row> {
                 Opt::ChunkBuilder,
                 Low,
                 "Which chunk rebuilds wait for the frame: none, nearby or yours.",
+            ),
+            h(
+                H::Blocks,
+                High,
+                "Fast drops block detail and animated textures; Lowest also mips and view.",
             ),
             h(
                 H::AnimatedTextures,
@@ -510,6 +519,7 @@ impl H {
         let g = &s.horizon;
         match self {
             H::Preset => labelled("Preset", g.preset.label()),
+            H::Blocks => labelled("Blocks", g.blocks.label()),
             H::LodDistance => match g.lod_distance {
                 0 => labelled("LOD Distance", "Off"),
                 n => labelled("LOD Distance", lang::tr("%s chunks", &[&n])),
@@ -641,6 +651,12 @@ impl H {
             let preset = step(&Preset::ALL, s.horizon.preset, back);
             crate::graphics::apply_preset(preset, s);
             s.horizon.preset = preset;
+            return;
+        }
+        if self == H::Blocks {
+            let blocks = step(&BlockDetail::ALL, s.horizon.blocks, back);
+            crate::graphics::apply_block_detail(blocks, s);
+            s.horizon.blocks = blocks;
             return;
         }
         let g = &mut s.horizon;

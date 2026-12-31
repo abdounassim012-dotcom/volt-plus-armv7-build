@@ -352,6 +352,8 @@ impl Graphics {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Graphics {
     pub preset: Preset,
+    /// How much the world's blocks are allowed to cost to draw (`BlockDetail`).
+    pub blocks: BlockDetail,
     /// Distant surface terrain range, in chunks; 0 disables LODs.
     pub lod_distance: u32,
     /// How finely far terrain is drawn; Full unless the player picks Reduced.
@@ -424,6 +426,7 @@ impl Default for Graphics {
     fn default() -> Self {
         Self {
             preset: Preset::Custom,
+            blocks: BlockDetail::Auto,
             lod_distance: 0,
             far_detail: FarDetail::Full,
             cave_culling: true,
@@ -490,6 +493,7 @@ impl Graphics {
             let number = |d: u32| value.parse().unwrap_or(d);
             match key.trim() {
                 "preset" => g.preset = Preset::parse(value),
+                "blocks" => g.blocks = BlockDetail::parse(value),
                 "lodDistance" => {
                     g.lod_distance = number(g.lod_distance).min(crate::lod::MAX_CHUNKS)
                 }
@@ -572,7 +576,7 @@ impl Graphics {
     }
     pub fn serialize(&self) -> String {
         format!(
-            "preset:{}\nlodDistance:{}\nfarDetail:{}\ncaveCulling:{}\nentityCulling:{}\nchunkUpdates:{}\nuploadBudgetKiB:{}\ntextureBudgetMiB:{}\nsky:{}\nfog:{}\nweather:{}\nanimatedTextures:{}\nditherCutoutMips:{}\npresentMode:{}\nframePacing:{}\nworkers:{}\noverlay:{}\nresolutionScale:{}\nfxaa:{}\ntaa:{}\nupscaling:{}\nscreenshotQuality:{}\nhdr:{}\nhdrPaperWhite:{}\nhdrPeak:{}\nhdrBlackLevel:{}\nhdrUiBrightness:{}\nhdrKey:{}\nbatteryMode:{}\nshadowCache:{}\ngraphicsApi:{}\npickedShaderPack:{}\n",
+            "preset:{}\nlodDistance:{}\nfarDetail:{}\ncaveCulling:{}\nentityCulling:{}\nchunkUpdates:{}\nuploadBudgetKiB:{}\ntextureBudgetMiB:{}\nsky:{}\nfog:{}\nweather:{}\nanimatedTextures:{}\nditherCutoutMips:{}\npresentMode:{}\nframePacing:{}\nworkers:{}\noverlay:{}\nresolutionScale:{}\nfxaa:{}\ntaa:{}\nupscaling:{}\nscreenshotQuality:{}\nhdr:{}\nhdrPaperWhite:{}\nhdrPeak:{}\nhdrBlackLevel:{}\nhdrUiBrightness:{}\nhdrKey:{}\nbatteryMode:{}\nshadowCache:{}\ngraphicsApi:{}\npickedShaderPack:{}\nblocks:{}\n",
             self.preset.name(),
             self.lod_distance,
             self.far_detail.name(),
@@ -612,6 +616,7 @@ impl Graphics {
             bool_text(self.shadow_cache),
             self.api.name(),
             self.shader_pack,
+            self.blocks.name(),
         )
     }
     /// Binds Horizon's graphics key `name` (`HDR_KEY`); false for another name.
@@ -685,6 +690,96 @@ impl Graphics {
     }
 }
 
+/// What the world's blocks are allowed to cost to draw. `Auto` changes nothing;
+/// each step below it turns off work the block renderer was doing and says which
+/// settings it changed, so the player sees what it did.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BlockDetail {
+    /// Leave every setting as the player set it.
+    #[default]
+    Auto,
+    /// No smooth lighting (ambient occlusion), no biome blending, no animated
+    /// textures, and the cave/entity culling that skips hidden work.
+    Fast,
+    /// `Fast`, plus no mipmaps, no cutout gaps in leaves and a shorter view.
+    Lowest,
+}
+impl BlockDetail {
+    pub const ALL: [BlockDetail; 3] = [BlockDetail::Auto, BlockDetail::Fast, BlockDetail::Lowest];
+    pub fn name(self) -> &'static str {
+        match self {
+            BlockDetail::Auto => "auto",
+            BlockDetail::Fast => "fast",
+            BlockDetail::Lowest => "lowest",
+        }
+    }
+    pub fn label(self) -> &'static str {
+        match self {
+            BlockDetail::Auto => "Auto",
+            BlockDetail::Fast => "Fast",
+            BlockDetail::Lowest => "Lowest",
+        }
+    }
+    fn parse(s: &str) -> Self {
+        Self::ALL
+            .into_iter()
+            .find(|b| b.name() == s)
+            .unwrap_or_default()
+    }
+}
+
+/// What `Blocks` costs: each step takes work away from the block renderer and
+/// returns the names of the settings it changed (`"Smooth Lighting"`, ...), so a
+/// caller can say what happened.
+pub fn apply_block_detail(
+    detail: BlockDetail,
+    s: &mut crate::settings::Settings,
+) -> Vec<&'static str> {
+    let mut changed = Vec::new();
+    let (fast, lowest) = match detail {
+        BlockDetail::Auto => return changed,
+        BlockDetail::Fast => (true, false),
+        BlockDetail::Lowest => (true, true),
+    };
+    if fast {
+        if s.smooth_lighting {
+            s.smooth_lighting = false;
+            changed.push("Smooth Lighting");
+        }
+        if s.biome_blend != 0 {
+            s.biome_blend = 0;
+            changed.push("Biome Blend");
+        }
+        if !s.horizon.cave_culling {
+            s.horizon.cave_culling = true;
+            changed.push("Cave Culling");
+        }
+        if !s.horizon.entity_culling {
+            s.horizon.entity_culling = true;
+            changed.push("Entity Culling");
+        }
+        if s.horizon.animated_textures {
+            s.horizon.animated_textures = false;
+            changed.push("Animated Textures");
+        }
+    }
+    if lowest {
+        if s.mipmap_levels != 0 {
+            s.mipmap_levels = 0;
+            changed.push("Mipmap Levels");
+        }
+        if s.cutout_leaves {
+            s.cutout_leaves = false;
+            changed.push("Cutout Leaves");
+        }
+        if s.render_distance > 8 {
+            s.render_distance = 8;
+            changed.push("Render Distance");
+        }
+    }
+    changed
+}
+
 /// A preset's values for vanilla's options and Horizon's own.
 pub fn apply_preset(preset: Preset, s: &mut crate::settings::Settings) {
     let (rd, sim, clouds, particles, shadows, blend, mipmaps, entity, leaves, weather_r) =
@@ -740,6 +835,7 @@ mod tests {
     fn round_trips() {
         let g = Graphics {
             preset: Preset::Balanced,
+            blocks: BlockDetail::Lowest,
             lod_distance: 256,
             far_detail: FarDetail::Reduced,
             cave_culling: false,

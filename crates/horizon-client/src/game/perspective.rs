@@ -555,6 +555,20 @@ impl Game<'_> {
         if self.extras.volt.timelapse_active {
             return;
         }
+        if self.extras.volt.freecam_active {
+            // The camera turns; the body keeps the rotation it had when the flight
+            // started, so the server sees a player standing still, not one spinning.
+            let rot = turn_rotation(
+                self.extras.volt.freecam_yaw,
+                self.extras.volt.freecam_pitch,
+                None,
+                xo,
+                yo,
+            );
+            self.extras.volt.freecam_yaw = rot.y_rot;
+            self.extras.volt.freecam_pitch = rot.x_rot;
+            return;
+        }
         if let Some(replay) = self.replay.as_mut() {
             if matches!(
                 replay.camera_mode,

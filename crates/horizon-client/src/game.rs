@@ -6997,7 +6997,12 @@ impl Game<'_> {
         if !self.streaming.is_lit(cx, cz) {
             return Ok(());
         }
-        let playing = self.screen == Screen::Playing && self.sleeping.is_none() && !dialog;
+        // Freecam flies on the same keys, so the player's own input is held while it is on
+        // and the body stays exactly where the flight started.
+        let playing = self.screen == Screen::Playing
+            && self.sleeping.is_none()
+            && !dialog
+            && !self.extras.volt.freecam_active;
         let held = |k| playing && self.keys.contains(&k);
         let keys = Keys {
             forward: held(KeyCode::KeyW),

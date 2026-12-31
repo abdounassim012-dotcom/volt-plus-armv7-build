@@ -198,6 +198,11 @@ pub(crate) fn tab_rows(tab: VoltTab) -> Vec<VideoRow> {
                 "Blends translucent water, ice and stained glass accurately.",
             ),
             hopt(
+                H::Blocks,
+                High,
+                "Fast drops block detail; Lowest also drops mipmaps and the view distance.",
+            ),
+            hopt(
                 H::AnimatedTextures,
                 Low,
                 "Updates animated water, lava, fire and portal textures.",

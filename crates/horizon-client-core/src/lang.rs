@@ -36,6 +36,9 @@ pub const DEFAULT: &str = "en_us";
 static CURRENT: RwLock<Option<Arc<Language>>> = RwLock::new(None);
 /// The current language's `bidirectional`, read for every drawn string.
 static BIDIRECTIONAL: AtomicBool = AtomicBool::new(false);
+/// Whether the current language is not English, so a drawn English string has
+/// to be looked up. Read before every drawn launcher string: one atomic load.
+static TRANSLATED: AtomicBool = AtomicBool::new(false);
 
 /// A source of resource files: the prepared root plus packs, highest priority last.
 pub trait ResourceSource {
@@ -258,6 +261,7 @@ pub fn available(sources: &[&dyn ResourceSource]) -> Vec<LanguageInfo> {
 
 pub fn set(language: Language) {
     BIDIRECTIONAL.store(language.bidirectional, Ordering::Relaxed);
+    TRANSLATED.store(language.code != DEFAULT, Ordering::Relaxed);
     *CURRENT.write().unwrap_or_else(|e| e.into_inner()) = Some(Arc::new(language));
 }
 pub fn current() -> Option<Arc<Language>> {
@@ -266,6 +270,11 @@ pub fn current() -> Option<Arc<Language>> {
 /// `ClientLanguage.defaultRightToLeft` of the current language.
 pub fn bidirectional() -> bool {
     BIDIRECTIONAL.load(Ordering::Relaxed)
+}
+/// Whether the current language differs from English: the launcher's text is
+/// written in English, so only then is there anything to look up.
+pub fn translated() -> bool {
+    TRANSLATED.load(Ordering::Relaxed)
 }
 pub fn code() -> String {
     current().map_or_else(|| DEFAULT.to_owned(), |l| l.code.clone())

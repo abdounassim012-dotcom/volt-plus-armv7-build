@@ -414,12 +414,15 @@ fn is_arabic(c: char) -> bool {
     )
 }
 
+/// The bundled Arabic face, Noto Naskh Arabic: the Arabic block and
+/// Presentation Forms-B (U+FE70..FEFC), which is exactly what shaped text asks
+/// for. The launcher's own text uses it too (`ui_theme`).
+pub const ARABIC_FONT: &[u8] = include_bytes!("../assets/fonts/NotoNaskhArabic.ttf");
+
 /// The bundled Arabic font: Noto Naskh Arabic covers the Arabic block and Presentation
 /// Forms-B (U+FE70..FEFC), which is exactly what the shaped text asks for.
 fn arabic_font() -> TrueType {
-    let font =
-        ab_glyph::FontVec::try_from_vec(include_bytes!("../assets/fonts/NotoNaskhArabic.ttf").to_vec())
-            .expect("bundled Arabic font");
+    let font = ab_glyph::FontVec::try_from_vec(ARABIC_FONT.to_vec()).expect("bundled Arabic font");
     TrueType {
         font,
         ids: HashMap::new(),

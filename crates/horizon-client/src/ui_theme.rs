@@ -88,6 +88,8 @@ pub enum Face {
     SemiBold,
     /// Counts, timestamps and the boot screen's console lines.
     Mono,
+    /// The Arabic fallback: a letter the Latin faces have no glyph for.
+    Arabic,
 }
 impl Face {
     #[allow(non_upper_case_globals)]
@@ -157,7 +159,25 @@ pub enum Icon {
 }
 
 struct Fonts {
-    faces: [FontRef<'static>; 4],
+    faces: [FontRef<'static>; 5],
+}
+
+/// Whether `c` is Arabic script, the joined forms `bidi::shape` emits included.
+fn is_arabic(c: char) -> bool {
+    matches!(
+        c as u32,
+        0x0600..=0x06FF | 0x0750..=0x077F | 0x08A0..=0x08FF | 0xFB50..=0xFDFF | 0xFE70..=0xFEFC
+    )
+}
+
+/// A drawn UI string in the current language: the pack's text for this exact
+/// English string, else the string itself. English is the identity and costs
+/// one atomic load, no lookup and no allocation.
+fn localized(s: &str) -> std::borrow::Cow<'_, str> {
+    if !crate::lang::translated() {
+        return std::borrow::Cow::Borrowed(s);
+    }
+    std::borrow::Cow::Owned(crate::lang::get(s))
 }
 impl Fonts {
     fn load() -> Self {
@@ -173,6 +193,7 @@ impl Fonts {
                 f(horizon_theme::fonts::GOOGLE_SANS_MEDIUM),
                 f(horizon_theme::fonts::GOOGLE_SANS_SEMIBOLD),
                 f(horizon_theme::fonts::GEIST_MONO),
+                f(crate::font::ARABIC_FONT),
             ],
         }
     }
@@ -184,6 +205,15 @@ impl Fonts {
         let font = self.face(f);
         let upem = font.units_per_em().unwrap_or(1000.0);
         PxScale::from(px * font.height_unscaled() / upem)
+    }
+    /// The face a character is drawn with: the Arabic fallback for a letter the
+    /// requested face has no glyph for.
+    fn face_for(&self, f: Face, ch: char) -> Face {
+        if f != Face::Arabic && is_arabic(ch) && self.face(f).glyph_id(ch).0 == 0 {
+            Face::Arabic
+        } else {
+            f
+        }
     }
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -2646,18 +2676,23 @@ impl<'a> Ui<'a> {
     /// The advance of `text` in dp.
     pub fn measure(&self, face: Face, size: f32, text: &str) -> f32 {
         let px = (size * self.density * 4.0).round() / 4.0;
+        let text = localized(text);
+        let text = crate::bidi::visual_str(&text);
         with_cache(self.atlas, |c| {
-            let font = c.fonts.face(face);
-            let scaled = font.as_scaled(c.fonts.scale(face, px));
             let mut w = 0.0;
-            let mut prev = None;
+            let mut prev: Option<(Face, ab_glyph::GlyphId)> = None;
             for ch in text.chars() {
+                let at = c.fonts.face_for(face, ch);
+                let font = c.fonts.face(at);
+                let scaled = font.as_scaled(c.fonts.scale(at, px));
                 let id = font.glyph_id(ch);
-                if let Some(p) = prev {
+                if let Some((pat, p)) = prev
+                    && pat == at
+                {
                     w += scaled.kern(p, id);
                 }
                 w += scaled.h_advance(id);
-                prev = Some(id);
+                prev = Some((at, id));
             }
             w / self.density
         })
@@ -2691,33 +2726,39 @@ impl<'a> Ui<'a> {
         if text.is_empty() {
             return 0.0;
         }
+        let text = localized(text);
+        let text = crate::bidi::visual_str(&text);
         let mut quads = with_cache(atlas, |c| std::mem::take(&mut c.glyph_scratch));
         quads.clear();
         let width = with_cache(atlas, |c| {
-            let scale = c.fonts.scale(face, px);
             let (ascent, descent) = {
-                let f = c.fonts.face(face).as_scaled(scale);
+                let f = c.fonts.face(face).as_scaled(c.fonts.scale(face, px));
                 (f.ascent(), f.descent())
             };
             let baseline = y0 + ((box_px - (ascent - descent)) / 2.0 + ascent).round();
             let mut pen = x0;
-            let mut prev = None;
+            let mut prev: Option<(Face, ab_glyph::GlyphId)> = None;
             for ch in text.chars() {
+                let at = c.fonts.face_for(face, ch);
                 let (id, advance, kern) = {
-                    let font = c.fonts.face(face);
+                    let font = c.fonts.face(at);
+                    let f = font.as_scaled(c.fonts.scale(at, px));
                     let id = font.glyph_id(ch);
-                    let f = font.as_scaled(scale);
-                    (id, f.h_advance(id), prev.map_or(0.0, |p| f.kern(p, id)))
+                    let kern = match prev {
+                        Some((pat, p)) if pat == at => f.kern(p, id),
+                        _ => 0.0,
+                    };
+                    (id, f.h_advance(id), kern)
                 };
                 pen += kern;
                 if real && !ch.is_whitespace() {
-                    let g = c.glyph(atlas, face, id, px);
+                    let g = c.glyph(atlas, at, id, px);
                     if let Some(rect) = g.rect {
                         quads.push(((pen + g.left).round(), baseline + g.top, rect));
                     }
                 }
                 pen += advance;
-                prev = Some(id);
+                prev = Some((at, id));
             }
             (pen - x0) / density
         });
