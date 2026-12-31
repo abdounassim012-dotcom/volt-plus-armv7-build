@@ -3100,7 +3100,7 @@ impl Game<'_> {
             && let Some(p) = self.player.as_ref()
             && p.fire_ticks > 0
         {
-            pill(batch, &crate::lang::template("Burn {}s", &[&p.fire_ticks / 20.to_string()]), (255, 170, 70));
+            pill(batch, &crate::lang::template("Burn {}s", &[&(p.fire_ticks / 20).to_string()]), (255, 170, 70));
         }
         if v.chunk_count.enabled {
             pill(batch, &crate::lang::template("Chunks {}", &[&self.world.chunks.len().to_string()]), (150, 200, 255));
@@ -3123,7 +3123,7 @@ impl Game<'_> {
             pill(batch, &crate::lang::template("Free {}/{}", &[&free.to_string(), &self.inventory.len().to_string()]), (170, 235, 190));
         }
         if v.slot_number.enabled {
-            pill(batch, &crate::lang::template("Slot {}", &[&self.selected + 1.to_string()]), (230, 230, 240));
+            pill(batch, &crate::lang::template("Slot {}", &[&(self.selected + 1).to_string()]), (230, 230, 240));
         }
         if v.armor_pieces.enabled {
             let worn = self.armor.iter().filter(|s| s.is_some()).count();
