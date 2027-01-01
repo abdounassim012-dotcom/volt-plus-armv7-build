@@ -3241,6 +3241,9 @@ impl Game<'_> {
                 | "حط" | "place"
                 | "نام" | "sleep"
                 | "اجمع" | "gather"
+                | "لبس" | "armor"
+                | "ابني" | "build"
+                | "صنع" | "craft"
         )
     }
 
@@ -3349,6 +3352,18 @@ impl Game<'_> {
                         self.companion_say("غادي نبني");
                     }
                     Err(reason) => self.companion_tell(companion_reason(reason)),
+                }
+                true
+            }
+            "صنع" | "craft" => {
+                if !self.companion_here() {
+                    self.companion_say("ما رانيش هنا، قول جي");
+                    return true;
+                }
+                let wanted = words.next().unwrap_or("").to_owned();
+                match self.companion_craft(&wanted) {
+                    Ok(()) => self.companion_say("صنعتو"),
+                    Err(line) => self.companion_tell(&line),
                 }
                 true
             }
@@ -3660,6 +3675,120 @@ impl Game<'_> {
             return Err("no-block");
         }
         Ok(cells)
+    }
+
+    /// Craft one of a named item from what it carries, through the inventory
+    /// menu's own clicks: fill the 2x2 grid, then shift-click the result. A
+    /// 3x3 recipe needs a table, which is a walk and a menu of its own.
+    fn companion_craft(&mut self, wanted: &str) -> Result<(), String> {
+        let wanted = wanted.trim();
+        if wanted.is_empty() {
+            return Err("قولي شنو بغيتي نصنع".to_owned());
+        }
+        let Some(mut host) = self.lan.take() else {
+            return Err("ما عنديش سيرفر فهاد العالم باش نجيك فيه".to_owned());
+        };
+        let Some(gi) = host
+            .hub
+            .guests
+            .iter()
+            .position(|g| g.conn == horizon_client::lan::guest::SYNTHETIC_CONN && !g.dead)
+        else {
+            self.lan = Some(host);
+            return Err("ما رانيش هنا، قول جي".to_owned());
+        };
+        // The recipe whose result is that item, and the grid it wants.
+        let found = {
+            let recipes = match &self.world_tables {
+                Some(t) => &t.recipes,
+                None => self.res.recipes(),
+            };
+            let mut hit = None;
+            for (id, recipe) in &recipes.crafting {
+                let result = match recipe {
+                    horizon_client::crafting::Recipe::Shaped { result, .. }
+                    | horizon_client::crafting::Recipe::Shapeless { result, .. } => result,
+                    _ => continue,
+                };
+                let name = result.item.as_deref().unwrap_or("");
+                if name == wanted
+                    || name.ends_with(&format!(":{wanted}"))
+                    || (!wanted.is_empty() && name.ends_with(wanted))
+                {
+                    hit = Some((id.clone(), recipes.placement(id)));
+                    break;
+                }
+            }
+            hit
+        };
+        let Some((_, Some(placement))) = found else {
+            self.lan = Some(host);
+            return Err(format!("ما عرفتش كيفاش نصنع {wanted}"));
+        };
+        if placement.shaped.is_some_and(|(w, h)| w > 2 || h > 2) || placement.slots.len() > 4 {
+            self.lan = Some(host);
+            return Err("هاد الشي خاصو طاولة دالصنع".to_owned());
+        }
+        // The cells it fills, and what it needs for them.
+        let mut cells: Vec<(usize, usize)> = Vec::new();
+        for (k, slot) in placement.slots.iter().enumerate().take(4) {
+            if *slot >= 0 {
+                cells.push((k, *slot as usize));
+            }
+        }
+        let mut need: Vec<(usize, u32)> = Vec::new();
+        for (_, ing) in &cells {
+            match need.iter_mut().find(|(i, _)| i == ing) {
+                Some((_, n)) => *n += 1,
+                None => need.push((*ing, 1)),
+            }
+        }
+        for (ing, count) in &need {
+            let have: u32 = host.hub.guests[gi]
+                .inventory
+                .iter()
+                .flatten()
+                .filter(|s| placement.ingredients[*ing].test(s))
+                .map(|s| s.count)
+                .sum();
+            if have < *count {
+                let name = placement.ingredients[*ing]
+                    .1
+                    .first()
+                    .cloned()
+                    .unwrap_or_else(|| "شي حاجة".to_owned());
+                let name = name.trim_start_matches("minecraft:").to_owned();
+                self.lan = Some(host);
+                return Err(format!("عندي {have} {name}، خاصني {count}"));
+            }
+        }
+        // Fill the grid: pick the stack up, right-click one into each cell it
+        // goes in, then put the rest back.
+        for (ing, _) in &need {
+            let index = host.hub.guests[gi].inventory.iter().position(|s| {
+                s.as_ref()
+                    .is_some_and(|s| placement.ingredients[*ing].test(s))
+            });
+            let Some(index) = index else {
+                continue;
+            };
+            let from = (if index < 9 { 36 + index } else { index }) as i32;
+            self.companion_inventory_click(&mut host, gi, from, 0, 0);
+            for (cell, cell_ing) in &cells {
+                if cell_ing == ing {
+                    self.companion_inventory_click(&mut host, gi, 1 + *cell as i32, 1, 0);
+                }
+            }
+            self.companion_inventory_click(&mut host, gi, from, 0, 0);
+        }
+        // Shift-click the result into the inventory.
+        let made = self.companion_inventory_click(&mut host, gi, 0, 0, 1);
+        self.lan = Some(host);
+        if made {
+            Ok(())
+        } else {
+            Err("ما قدرتش نصنع، شوف واش عندي بلايص فالسانيا".to_owned())
+        }
     }
 
     /// Put on the armour it carries, one piece per slot, through the same two
