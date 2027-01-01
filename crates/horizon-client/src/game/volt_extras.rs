@@ -3412,6 +3412,8 @@ impl Game<'_> {
                 Some(CompanionJob::Use(..)) => "You are using the block he pointed at",
                 Some(CompanionJob::Sleep) => "You are looking for a bed to sleep in",
                 Some(CompanionJob::Gather) => "You are gathering wood nearby",
+                Some(CompanionJob::Build) => "You are putting blocks down where he asked",
+                Some(CompanionJob::Craft) => "You are crafting what he asked for",
                 None if self.extras.volt.companion_follow => "You are following him",
                 None => "You are standing still where he left you",
             }
