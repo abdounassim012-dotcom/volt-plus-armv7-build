@@ -3087,6 +3087,8 @@ impl Game<'_> {
         };
         let at = [anchor[0] + 1.0, anchor[1], anchor[2]];
         let conn = horizon_client::lan::guest::SYNTHETIC_CONN;
+        // It never holds a night up: he can sleep alone.
+        host.sleep_ignored.insert(COMPANION_UUID);
         // The borrow ends with this statement, so `host` can be put back after it.
         let already = host
             .hub
