@@ -741,7 +741,7 @@ fn run(
     };
     status(send, &tr(lang, "connect.joining"));
     // Join diagnostic: the values we fill and the exact body we send.
-    let info_body = cfg::Serverbound::ClientInformation(info).encode();
+    let info_body = cfg::Serverbound::ClientInformation(info.clone()).encode();
     let brand_body = cfg::Serverbound::CustomPayload(cfg::CustomPayload {
         channel: "minecraft:brand".into(),
         data: brand(),
