@@ -1,6 +1,6 @@
 //! Built-in Zemix Extras mods (all 92 mods), off by default and controlled
 //! from the `Zemix Extras` tab in the Control Hub.
-use super::{Dim, Game, Screen};
+use super::{Dim, Game, Hit, Screen, lan::LanHost};
 use horizon_client::{
     brewing,
     chat::ChatSource,
@@ -12,6 +12,7 @@ use horizon_client::{
         SwitchModConfig, VOLT_MOD_COUNT, VOLT_MODS, VoltKeybindMode, VoltQuickAction,
         set_volt_mod_enabled, volt_mod_enabled,
     },
+    first_person::Hand,
     gizmos::Gizmos,
     hud::{HudAtlas, HudBatch, rgba},
     hud_layout,
@@ -62,6 +63,20 @@ pub(super) struct DamagePopup {
 /// The companion's fixed uuid, so it is the same player every time it is summoned.
 const COMPANION_UUID: u128 = 0x564f_4c54_434f_4d50_414e_494f_4e30_3031;
 
+/// What the companion was told to do (#stage 2-4): dig, place or use a block,
+/// sleep, or gather wood. Cleared when it is done or he stops it.
+#[derive(Clone, Copy)]
+pub(super) enum CompanionJob {
+    /// Dig this block: where it is, and the face he clicked it on.
+    Mine([i32; 3], [i32; 3]),
+    /// Use what it holds on this block: where, the face, and the hit point.
+    Use([i32; 3], [i32; 3], [f64; 3]),
+    /// Find a bed nearby and sleep in it.
+    Sleep,
+    /// Keep mining wood nearby, picking up what it walks over.
+    Gather,
+}
+
 /// Runtime state for all 149 built-in Zemix Extras mods.
 #[derive(Default)]
 pub(super) struct VoltRuntimeState {
@@ -96,6 +111,13 @@ pub(super) struct VoltRuntimeState {
     pub companion_follow: bool,
     /// The companion's voice: one free-endpoint request in flight at most.
     pub companion_voice: crate::companion_chat::Voice,
+    /// The job it is on (#stage 2-4).
+    pub companion_job: Option<CompanionJob>,
+    /// The block it is digging, and the hub tick its START was sent.
+    pub companion_dig: Option<([i32; 3], u64)>,
+    /// Walk onto this block until this hub tick, so the drops of a dig go into
+    /// its inventory (`guest_pickups` takes what it touches).
+    pub companion_walk: Option<([i32; 3], u64)>,
     pub totem_pop_feed: VecDeque<(String, u64)>,
 
     /// Last tick's health, to see a hit land (#92..#94).
@@ -1935,6 +1957,7 @@ impl Game<'_> {
         self.tick_auto_login();
         self.companion_tick();
         self.companion_attack();
+        self.companion_work();
         self.companion_poll();
         // #150: one warning when the connection turns bad, not one per tick.
         if self.settings.extras.volt.ping_warning.enabled
@@ -3125,7 +3148,7 @@ impl Game<'_> {
             .iter_mut()
             .find(|g| g.conn == horizon_client::lan::guest::SYNTHETIC_CONN)
         {
-            if following && !in_combat {
+            if following && !in_combat && self.extras.volt.companion_job.is_none() {
                 let step = 0.30_f64;
                 let mut next = guest.position;
                 for k in 0..3 {
@@ -3161,6 +3184,9 @@ impl Game<'_> {
                 true
             }
             "سير" | "dismiss" => {
+                self.extras.volt.companion_job = None;
+                self.extras.volt.companion_dig = None;
+                self.extras.volt.companion_walk = None;
                 let gone = self.companion_dismiss();
                 self.companion_say(if gone { "صافي، غادي نمشي" } else { "ما كنتش هنا" });
                 true
@@ -3172,7 +3198,57 @@ impl Game<'_> {
             }
             "وقف" | "stop" => {
                 self.extras.volt.companion_follow = false;
+                self.extras.volt.companion_job = None;
+                self.extras.volt.companion_dig = None;
+                self.extras.volt.companion_walk = None;
                 self.companion_say("وقفت هنا");
+                true
+            }
+            "احفر" | "mine" => {
+                if !self.companion_here() {
+                    self.companion_say("ما رانيش هنا، قول جي");
+                    return true;
+                }
+                match self.pick() {
+                    Some(hit) => {
+                        self.extras.volt.companion_job = Some(CompanionJob::Mine(hit.pos, hit.face));
+                        self.companion_say("غادي نحفر هاد البلوك");
+                    }
+                    None => self.companion_say("ما شفتش بلوك قدامك"),
+                }
+                true
+            }
+            "حط" | "place" => {
+                if !self.companion_here() {
+                    self.companion_say("ما رانيش هنا، قول جي");
+                    return true;
+                }
+                match self.pick() {
+                    Some(hit) => {
+                        self.extras.volt.companion_job =
+                            Some(CompanionJob::Use(hit.pos, hit.face, hit.point));
+                        self.companion_say("غادي نحط هنا");
+                    }
+                    None => self.companion_say("ما شفتش بلوك قدامك"),
+                }
+                true
+            }
+            "نام" | "sleep" => {
+                if !self.companion_here() {
+                    self.companion_say("ما رانيش هنا، قول جي");
+                    return true;
+                }
+                self.extras.volt.companion_job = Some(CompanionJob::Sleep);
+                self.companion_say("غادي نقلب على سرير");
+                true
+            }
+            "اجمع" | "gather" => {
+                if !self.companion_here() {
+                    self.companion_say("ما رانيش هنا، قول جي");
+                    return true;
+                }
+                self.extras.volt.companion_job = Some(CompanionJob::Gather);
+                self.companion_say("غادي نجمع الحطب");
                 true
             }
             _ => false,
@@ -3202,6 +3278,248 @@ impl Game<'_> {
         }
     }
 
+    /// Whether the companion is in the world right now.
+    fn companion_here(&self) -> bool {
+        self.lan.as_ref().is_some_and(|host| {
+            host.hub
+                .guests
+                .iter()
+                .any(|g| g.conn == crate::lan::guest::SYNTHETIC_CONN && !g.dead)
+        })
+    }
+
+    /// The middle of a block, where a step aims.
+    fn companion_block_centre(pos: [i32; 3]) -> [f64; 3] {
+        [
+            f64::from(pos[0]) + 0.5,
+            f64::from(pos[1]),
+            f64::from(pos[2]) + 0.5,
+        ]
+    }
+
+    /// One 0.30 step toward a point, the way it follows him; y only when the
+    /// point is on another level, so it is not dragged up and down.
+    fn companion_step_toward(&self, host: &mut LanHost, gi: usize, at: [f64; 3]) {
+        const STEP: f64 = 0.30;
+        let Some(g) = host.hub.guests.get_mut(gi) else {
+            return;
+        };
+        let dy = at[1] - g.position[1];
+        let next = [
+            g.position[0] + (at[0] - g.position[0]).clamp(-STEP, STEP),
+            if dy.abs() > 1.5 {
+                g.position[1] + dy.clamp(-STEP, STEP)
+            } else {
+                g.position[1]
+            },
+            g.position[2] + (at[2] - g.position[2]).clamp(-STEP, STEP),
+        ];
+        g.previous_position = g.position;
+        g.position = next;
+    }
+
+    /// The block's name, or None for air and anything unloaded.
+    fn companion_block_name(&self, pos: [i32; 3]) -> Option<String> {
+        let state = self.world.block(pos[0], pos[1], pos[2]);
+        if self.res.facts().is_air(state) {
+            return None;
+        }
+        Some((&*self.res.facts().get(state).name).to_owned())
+    }
+
+    /// Whether the guest can reach a block from where it stands (4.5 blocks).
+    fn companion_in_reach(&self, host: &mut LanHost, gi: usize, pos: [i32; 3]) -> bool {
+        host.hub
+            .guests
+            .get_mut(gi)
+            .is_some_and(|g| g.may_reach_block(pos))
+    }
+
+    /// The nearest block around `near` whose name `want` accepts. Scanned once
+    /// per job step, never every tick: the box is small and the lookup is a
+    /// chunk array read.
+    fn companion_find_block(
+        &self,
+        near: [f64; 3],
+        radius: i32,
+        want: fn(&str) -> bool,
+    ) -> Option<[i32; 3]> {
+        let (cx, cy, cz) = (
+            near[0].floor() as i32,
+            near[1].floor() as i32,
+            near[2].floor() as i32,
+        );
+        let mut best: Option<(f64, [i32; 3])> = None;
+        for x in (cx - radius)..=(cx + radius) {
+            for y in (cy - radius)..=(cy + radius) {
+                for z in (cz - radius)..=(cz + radius) {
+                    let state = self.world.block(x, y, z);
+                    if self.res.facts().is_air(state) {
+                        continue;
+                    }
+                    if !want(&*self.res.facts().get(state).name) {
+                        continue;
+                    }
+                    let d = ((f64::from(x) + 0.5 - near[0]).powi(2)
+                        + (f64::from(y) - near[1]).powi(2)
+                        + (f64::from(z) + 0.5 - near[2]).powi(2))
+                    .sqrt();
+                    if best.as_ref().is_none_or(|(b, _)| d < *b) {
+                        best = Some((d, [x, y, z]));
+                    }
+                }
+            }
+        }
+        best.map(|(_, pos)| pos)
+    }
+
+    /// Logs and the wood that is not a log block.
+    fn companion_is_wood(name: &str) -> bool {
+        name.ends_with("_log")
+            || name.ends_with("_wood")
+            || name.ends_with("_stem")
+            || name.ends_with("_hyphae")
+    }
+
+    /// Walk to a block and start digging it, or say it could not.
+    fn companion_dig_block(
+        &mut self,
+        host: &mut LanHost,
+        gi: usize,
+        pos: [i32; 3],
+        face: [i32; 3],
+    ) {
+        if !self.companion_in_reach(host, gi, pos) {
+            self.companion_step_toward(host, gi, Self::companion_block_centre(pos));
+            return;
+        }
+        let conn = crate::lan::guest::SYNTHETIC_CONN;
+        if self.guest_start_dig(host, conn, pos, face) {
+            self.extras.volt.companion_dig = Some((pos, host.hub.ticks));
+        } else {
+            // Protected, out of the world border, or nothing to dig: stop
+            // rather than swing at it every tick.
+            self.extras.volt.companion_job = None;
+            self.companion_say("ما قدرتش نحفر هنا");
+        }
+    }
+
+    /// Stages 2-4: dig, place and use blocks for him, sleep in a bed and
+    /// gather wood. Every step walks the guest to the block and then acts
+    /// through the hub's own paths, so reach, protection, the swing and the
+    /// drops are the server's and not the companion's.
+    fn companion_work(&mut self) {
+        if !self.settings.extras.volt.companion.enabled
+            || !self.extras.volt.companion_follow
+            || self.ticks % 2 != 0
+        {
+            return;
+        }
+        let Some(mut host) = self.lan.take() else {
+            return;
+        };
+        let conn = crate::lan::guest::SYNTHETIC_CONN;
+        let guest_index = host
+            .hub
+            .guests
+            .iter()
+            .position(|g| g.conn == conn && !g.dead);
+        let Some(gi) = guest_index else {
+            self.lan = Some(host);
+            return;
+        };
+        // The hub's own per-guest tick skips a synthetic guest (it is not
+        // `placed`), so the parts a companion needs run here: a slow dig
+        // finishing, its crack, and the drops it walks over.
+        self.companion_guest_tick(&mut host, gi);
+        if self.extras.volt.companion_job.is_none()
+            && self.extras.volt.companion_dig.is_none()
+            && self.extras.volt.companion_walk.is_none()
+        {
+            self.lan = Some(host);
+            return;
+        }
+        let now = host.hub.ticks;
+        // Standing on the block it just broke, to pick up the drops.
+        if let Some((pos, until)) = self.extras.volt.companion_walk {
+            if now >= until {
+                self.extras.volt.companion_walk = None;
+            } else {
+                self.companion_step_toward(&mut host, gi, Self::companion_block_centre(pos));
+                self.lan = Some(host);
+                return;
+            }
+        }
+        // A dig in progress: the STOP two ticks after the START, which breaks
+        // a quick block outright and hands a slow one to the hub's own
+        // delayed destroy (ServerPlayerGameMode.tick).
+        if let Some((pos, start)) = self.extras.volt.companion_dig {
+            let solid = self.companion_block_name(pos).is_some();
+            if !solid || now.saturating_sub(start) >= 2 {
+                if solid {
+                    self.guest_stop_digging(&mut host, conn, pos);
+                }
+                self.extras.volt.companion_dig = None;
+                self.extras.volt.companion_walk = Some((pos, now + 40));
+                if matches!(
+                    self.extras.volt.companion_job,
+                    Some(CompanionJob::Mine(..))
+                ) {
+                    self.extras.volt.companion_job = None;
+                }
+            }
+            self.lan = Some(host);
+            return;
+        }
+        match self.extras.volt.companion_job {
+            None => {}
+            Some(CompanionJob::Mine(pos, face)) => {
+                self.companion_dig_block(&mut host, gi, pos, face);
+            }
+            Some(CompanionJob::Use(pos, face, point)) => {
+                if !self.companion_in_reach(&mut host, gi, pos) {
+                    self.companion_step_toward(&mut host, gi, Self::companion_block_centre(pos));
+                } else {
+                    let used =
+                        self.guest_use_at(&mut host, conn, Hit { pos, face, point }, Hand::Main);
+                    self.extras.volt.companion_job = None;
+                    if !used {
+                        self.companion_say("ما قدرتش نستعمل هاد البلوك");
+                    }
+                }
+            }
+            Some(CompanionJob::Sleep) => {
+                let at = host.hub.guests[gi].position;
+                match self.companion_find_block(at, 8, |name| name.ends_with("_bed")) {
+                    Some(bed) => {
+                        let point = [
+                            f64::from(bed[0]) + 0.5,
+                            f64::from(bed[1]) + 0.5,
+                            f64::from(bed[2]) + 0.5,
+                        ];
+                        self.extras.volt.companion_job =
+                            Some(CompanionJob::Use(bed, [0, 1, 0], point));
+                    }
+                    None => {
+                        self.extras.volt.companion_job = None;
+                        self.companion_say("ما لقيتش سرير قريب");
+                    }
+                }
+            }
+            Some(CompanionJob::Gather) => {
+                let at = host.hub.guests[gi].position;
+                match self.companion_find_block(at, 6, Self::companion_is_wood) {
+                    Some(log) => self.companion_dig_block(&mut host, gi, log, [0, 1, 0]),
+                    None => {
+                        self.extras.volt.companion_job = None;
+                        self.companion_say("ما بقاش الحطب هنا");
+                    }
+                }
+            }
+        }
+        self.lan = Some(host);
+    }
+
     /// Stage 1 combat: the nearest hostile mob within 16 blocks, closed to
     /// reach and struck through the guest's own attack path, so the hub's
     /// range check, cooldown and knockback apply exactly as for a player.
@@ -3221,6 +3539,13 @@ impl Game<'_> {
             return;
         };
         let conn = crate::lan::guest::SYNTHETIC_CONN;
+        // On a job it keeps working: it answers only a monster that comes
+        // within reach instead of walking off the block it was given.
+        let search = if self.extras.volt.companion_job.is_some() {
+            REACH
+        } else {
+            SEARCH
+        };
         let guest_pos = host
             .hub
             .guests
@@ -3245,7 +3570,7 @@ impl Game<'_> {
             let d = ((m.position.x - guest_pos[0]).powi(2)
                 + (m.position.z - guest_pos[2]).powi(2))
             .sqrt();
-            if d > SEARCH {
+            if d > search {
                 continue;
             }
             if nearest.as_ref().is_none_or(|(best, _, _)| d < *best) {

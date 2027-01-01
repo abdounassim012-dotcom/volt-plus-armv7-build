@@ -4080,7 +4080,7 @@ impl Game<'_> {
     /// digging since the START that named `pos` is at least 70 % done; otherwise it keeps digging
     /// alone and breaks it when done (`guest_delayed_destroy`), so the client's broken block is
     /// never left standing on the server.
-    fn guest_stop_digging(&mut self, host: &mut LanHost, conn: u32, pos: [i32; 3]) {
+    pub(super) fn guest_stop_digging(&mut self, host: &mut LanHost, conn: u32, pos: [i32; 3]) {
         let ticks = host.hub.ticks;
         let air = self
             .res
@@ -4106,6 +4106,112 @@ impl Game<'_> {
                 }
             }
         }
+    }
+
+    /// The parts of a guest's own tick a companion with no client needs: a
+    /// slow dig finishing (the delayed destroy), its crack, and the items it
+    /// walks over. A synthetic guest is never `placed`, so the hub's per-guest
+    /// loop leaves it out and nothing else runs these for it.
+    pub(super) fn companion_guest_tick(&mut self, host: &mut LanHost, gi: usize) {
+        let Some(conn) = host.hub.guests.get(gi).map(|g| g.conn) else {
+            return;
+        };
+        self.guest_delayed_destroy(host, conn);
+        self.guest_dig_feedback(host, conn);
+        self.guest_pickups(host, gi);
+        self.guest_sleep_tick(host, gi);
+    }
+
+    /// The START of a dig for a guest with no client behind it: the state
+    /// `ServerGamePacketListenerImpl.handleBlockBreakAction` records for a
+    /// survival dig, then the swing at the block. The STOP comes later
+    /// (`guest_stop_digging`), so a slow block is finished by the hub's own
+    /// delayed destroy and a quick one breaks outright.
+    pub(super) fn guest_start_dig(
+        &mut self,
+        host: &mut LanHost,
+        conn: u32,
+        pos: [i32; 3],
+        face: [i32; 3],
+    ) -> bool {
+        let Some(gi) = host.hub.guests.iter().position(|g| g.conn == conn) else {
+            return false;
+        };
+        if !host.hub.guests[gi].may_reach_block(pos) {
+            return false;
+        }
+        if self.under_spawn_protection(host, gi, pos)
+            || !self
+                .border
+                .contains(f64::from(pos[0]), f64::from(pos[2]))
+        {
+            return false;
+        }
+        let ticks = host.hub.ticks;
+        {
+            let play = host.play.entry(conn).or_default();
+            play.digging = Some((pos, face));
+            play.dig_start = ticks;
+            play.last_progress = -1;
+            play.destroy_delay = 0;
+            play.destroy_pos = Some(pos);
+        }
+        self.as_guest(host, conn, |g| {
+            if g.creative {
+                let _ = g.break_block(pos);
+                return;
+            }
+            if !g.block_action_restricted(pos) {
+                let _ = g.attack_block(pos);
+                g.mining = Some(Mining {
+                    pos,
+                    progress: 0.0,
+                    ticks: 0,
+                });
+            }
+        });
+        true
+    }
+
+    /// `UseItemOn` for a guest with no client behind it: the item in `hand`
+    /// used on the block `hit` names, through the same `useItemOn` path a
+    /// real packet takes (placing a block, sleeping in a bed, opening a
+    /// chest). True when the use consumed the item.
+    pub(super) fn guest_use_at(
+        &mut self,
+        host: &mut LanHost,
+        conn: u32,
+        hit: Hit,
+        hand: Hand,
+    ) -> bool {
+        let Some(gi) = host.hub.guests.iter().position(|g| g.conn == conn) else {
+            return false;
+        };
+        if !host.hub.guests[gi].may_reach_block(hit.pos) {
+            return false;
+        }
+        if self.under_spawn_protection(host, gi, hit.pos)
+            || !self
+                .border
+                .contains(f64::from(hit.pos[0]), f64::from(hit.pos[2]))
+        {
+            return false;
+        }
+        let logged = self.world.block_log.as_ref().map_or(0, Vec::len);
+        let heard = self.audio.capture.as_ref().map_or(0, Vec::len);
+        let used = self.as_guest(host, conn, |g| {
+            g.forced_hit = Some(hit);
+            g.guest_use = Some(GuestUse::OnBlock(hand));
+            let swings = g.swings_started;
+            let consumed = matches!(g.use_item(), Ok(Some(_)));
+            g.forced_hit = None;
+            g.guest_use = None;
+            (g.swings_started != swings, consumed)
+        });
+        let swung = used.map(|u| u.0);
+        self.lan_swing_back(host, conn, swung);
+        self.guest_use_sounds(host, conn, logged, heard);
+        used.is_some_and(|u| u.1)
     }
 
     /// ServerPlayerGameMode.tick's delayed destroy: the block breaks once its progress since
