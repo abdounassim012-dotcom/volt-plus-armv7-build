@@ -19,6 +19,20 @@ use std::{
     sync::{Arc, Mutex},
 };
 
+/// The server commands the chat screen offers: one row each, in this order.
+/// A plain list: another command is one line here, and the list, the button
+/// and the taps all follow from it.
+pub(super) const SERVER_COMMANDS: [&str; 8] = [
+    "/sell",
+    "/shop",
+    "/home 1",
+    "/spawn",
+    "/tpa",
+    "/pay",
+    "/ah",
+    "/kit",
+];
+
 /// The tree the chat parses and completes with: a server's, once it has
 /// sent one (ClientPacketListener.commands), else the game's own.
 pub(super) fn chat_tree<'a>(
@@ -158,6 +172,8 @@ pub struct UiState {
     pub chat_opened: Option<std::time::Instant>,
     /// The chat screen is `InBedChatScreen`: the sleeper's, with a Leave Bed button.
     pub in_bed_chat: bool,
+    /// The chat screen's server command list is open.
+    pub chat_commands_open: bool,
     pub registries: Registries,
     pub rules: GameRules,
     pub clock: WorldClock,
@@ -639,6 +655,7 @@ impl Game<'_> {
         self.keep_chat_draft(&text, reason);
         self.ui.chat_draft_shown = false;
         self.ui.chat_screen = None;
+        self.ui.chat_commands_open = false;
         self.ui.chat.reset_scroll();
         if self.screen == Screen::Chat {
             self.screen = Screen::Playing;
@@ -704,6 +721,16 @@ impl Game<'_> {
     /// The Leave Bed button of `InBedChatScreen`: its bounds.
     fn leave_bed_button(width: f32, height: f32) -> (i32, i32, i32, i32) {
         (width as i32 / 2 - 100, height as i32 - 40, 200, 20)
+    }
+    /// The button that opens the server command list, in the chat screen's
+    /// top-right corner. One place, so the draw and the tap agree.
+    fn chat_commands_button(width: f32) -> (i32, i32, i32, i32) {
+        (width as i32 - 102, 6, 96, 18)
+    }
+    /// Row `i` of the open list, under the button.
+    fn chat_command_row(width: f32, i: usize) -> (i32, i32, i32, i32) {
+        let (bx, by, bw, _) = Self::chat_commands_button(width);
+        (bx, by + 22 + i as i32 * 18, bw, 16)
     }
     /// `Minecraft.computeChatAbilities` from the Chat option.
     pub(super) fn chat_abilities(&self) -> ChatAbilities {
@@ -966,6 +993,32 @@ impl Game<'_> {
                 return;
             }
         }
+        // The server command list, before the screen sees the tap: the button
+        // toggles it, a row fills the input and stops there.
+        let width = self.renderer.as_ref().map_or(1280.0, |r| {
+            HudBatch::new([r.config.width, r.config.height]).width
+        });
+        let at = (cursor.0 as i32, cursor.1 as i32);
+        let (bx, by, bw, bh) = Self::chat_commands_button(width);
+        if horizon_client::screen_draw::inside(at, bx, by, bw, bh) {
+            self.ui.chat_commands_open = !self.ui.chat_commands_open;
+            return;
+        }
+        if self.ui.chat_commands_open {
+            for i in 0..SERVER_COMMANDS.len() {
+                let (rx, ry, rw, rh) = Self::chat_command_row(width, i);
+                if horizon_client::screen_draw::inside(at, rx, ry, rw, rh) {
+                    if let Some(screen) = self.ui.chat_screen.as_mut() {
+                        // The command, then a space: ready to send, or to finish typing.
+                        screen.input.set_value(&m, &format!("{} ", SERVER_COMMANDS[i]));
+                    }
+                    self.ui.chat_commands_open = false;
+                    return;
+                }
+            }
+            self.ui.chat_commands_open = false;
+            return;
+        }
         if let Some(screen) = self.ui.chat_screen.as_mut() {
             if screen.click(&m, &c, cursor.0 as f64, cursor.1 as f64) {
                 return;
@@ -1224,6 +1277,50 @@ impl Game<'_> {
         let draws = screen.draw(&m, mouse, blink, background);
         horizon_client::screen_draw::paint(batch, &self.gui.atlas, &draws);
         self.ui.chat_screen = Some(screen);
+        // The server command list: a button in the corner, and its rows under
+        // it. A row puts the command in the box; nothing is sent from here.
+        let width = batch.width;
+        let (bx, by, bw, bh) = Self::chat_commands_button(width);
+        let over_button = horizon_client::screen_draw::inside(mouse, bx, by, bw, bh);
+        let label = Text::literal(horizon_client::lang::get_or(
+            "chat.serverCommands",
+            "Commands",
+        ));
+        let mut button = Vec::new();
+        horizon_client::screen_draw::button(
+            &mut button,
+            &m,
+            &label,
+            bx,
+            by,
+            bw,
+            bh,
+            true,
+            over_button,
+        );
+        horizon_client::screen_draw::paint(batch, &self.gui.atlas, &button);
+        if self.ui.chat_commands_open {
+            for (i, command) in SERVER_COMMANDS.iter().enumerate() {
+                let (rx, ry, rw, rh) = Self::chat_command_row(width, i);
+                let over = horizon_client::screen_draw::inside(mouse, rx, ry, rw, rh);
+                batch.fill(
+                    &self.gui.atlas,
+                    rx as f32,
+                    ry as f32,
+                    rw as f32,
+                    rh as f32,
+                    horizon_client::hud::rgba(0, 0, 0, if over { 220 } else { 170 }),
+                );
+                batch.text(
+                    &self.gui.atlas,
+                    command,
+                    rx as f32 + 4.0,
+                    ry as f32 + 3.0,
+                    horizon_client::hud::rgba(255, 255, 255, 255),
+                    true,
+                );
+            }
+        }
         if in_bed {
             let (x, y, w, h) = Self::leave_bed_button(batch.width, batch.height);
             let label = Text::literal(horizon_client::lang::get_or(
