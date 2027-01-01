@@ -3185,8 +3185,21 @@ impl Game<'_> {
             ],
         );
         if !self.extras.volt.companion_voice.ask(system, user) {
-            self.volt_push_toast(canned.to_owned());
+            self.companion_chat_line(canned.to_owned());
         }
+    }
+
+    /// The companion speaks in chat, as a player would, under its own name.
+    fn companion_chat_line(&mut self, line: String) {
+        let text = format!("<Volt> {line}");
+        self.ui.chat.add(
+            &self.gui.atlas,
+            Text::literal(text),
+            None,
+            ChatSource::Player,
+            self.ticks,
+            self.screen == Screen::Chat,
+        );
     }
 
     /// Picks up an answer when it arrives; never blocks the tick.
@@ -3197,7 +3210,7 @@ impl Game<'_> {
             } else {
                 "ما عنديش الشبكة دابا".to_owned()
             };
-            self.volt_push_toast(line);
+            self.companion_chat_line(line);
         }
     }
 
