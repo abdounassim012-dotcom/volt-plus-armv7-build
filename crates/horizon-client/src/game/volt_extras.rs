@@ -92,6 +92,8 @@ pub(super) enum CompanionJob {
     Gather,
     /// Place the cells in `companion_build`, one at a time.
     Build,
+    /// Fill a grid from `companion_craft_plan` and take the result.
+    Craft,
 }
 
 /// Runtime state for all 149 built-in Zemix Extras mods.
@@ -138,6 +140,10 @@ pub(super) struct VoltRuntimeState {
     /// The cells a build still has to place, and how far along it is.
     pub companion_build: Vec<[i32; 3]>,
     pub companion_build_at: usize,
+    /// The grid a craft is filling, and the table it found for a 3x3 one.
+    pub companion_craft_plan: Option<horizon_client::crafting::Placement>,
+    pub companion_craft_table: Option<[i32; 3]>,
+    pub companion_craft_open: bool,
     pub totem_pop_feed: VecDeque<(String, u64)>,
 
     /// Last tick's health, to see a hit land (#92..#94).
@@ -3361,8 +3367,8 @@ impl Game<'_> {
                     return true;
                 }
                 let wanted = words.next().unwrap_or("").to_owned();
-                match self.companion_craft(&wanted) {
-                    Ok(()) => self.companion_say("صنعتو"),
+                match self.companion_craft_plan(&wanted) {
+                    Ok(()) => self.companion_say("غادي نصنع"),
                     Err(line) => self.companion_tell(&line),
                 }
                 true
@@ -3680,7 +3686,7 @@ impl Game<'_> {
     /// Craft one of a named item from what it carries, through the inventory
     /// menu's own clicks: fill the 2x2 grid, then shift-click the result. A
     /// 3x3 recipe needs a table, which is a walk and a menu of its own.
-    fn companion_craft(&mut self, wanted: &str) -> Result<(), String> {
+    fn companion_craft_plan(&mut self, wanted: &str) -> Result<(), String> {
         let wanted = wanted.trim();
         if wanted.is_empty() {
             return Err("قولي شنو بغيتي نصنع".to_owned());
@@ -3725,9 +3731,17 @@ impl Game<'_> {
             self.lan = Some(host);
             return Err(format!("ما عرفتش كيفاش نصنع {wanted}"));
         };
-        if placement.shaped.is_some_and(|(w, h)| w > 2 || h > 2) || placement.slots.len() > 4 {
-            self.lan = Some(host);
-            return Err("هاد الشي خاصو طاولة دالصنع".to_owned());
+        let table_needed =
+            placement.shaped.is_some_and(|(w, h)| w > 2 || h > 2) || placement.slots.len() > 4;
+        if table_needed {
+            let at = host.hub.guests[gi].position;
+            if self
+                .companion_find_block(at, 6, |name| name == "minecraft:crafting_table")
+                .is_none()
+            {
+                self.lan = Some(host);
+                return Err("ما لقيتش طاولة دالصنع قريبة".to_owned());
+            }
         }
         // The cells it fills, and what it needs for them.
         let mut cells: Vec<(usize, usize)> = Vec::new();
@@ -3762,32 +3776,31 @@ impl Game<'_> {
                 return Err(format!("عندي {have} {name}، خاصني {count}"));
             }
         }
-        // Fill the grid: pick the stack up, right-click one into each cell it
-        // goes in, then put the rest back.
-        for (ing, _) in &need {
-            let index = host.hub.guests[gi].inventory.iter().position(|s| {
-                s.as_ref()
-                    .is_some_and(|s| placement.ingredients[*ing].test(s))
-            });
-            let Some(index) = index else {
-                continue;
-            };
-            let from = (if index < 9 { 36 + index } else { index }) as i32;
-            self.companion_inventory_click(&mut host, gi, from, 0, 0);
-            for (cell, cell_ing) in &cells {
-                if cell_ing == ing {
-                    self.companion_inventory_click(&mut host, gi, 1 + *cell as i32, 1, 0);
-                }
-            }
-            self.companion_inventory_click(&mut host, gi, from, 0, 0);
-        }
-        // Shift-click the result into the inventory.
-        let made = self.companion_inventory_click(&mut host, gi, 0, 0, 1);
+        // The clicks happen a tick at a time in companion_work, so the table
+        // (and the walk to it) can happen first.
+        self.extras.volt.companion_craft_plan = Some(placement);
+        self.extras.volt.companion_craft_table = None;
+        self.extras.volt.companion_craft_open = false;
+        self.extras.volt.companion_job = Some(CompanionJob::Craft);
         self.lan = Some(host);
-        if made {
-            Ok(())
+        Ok(())
+    }
+
+    /// One menu click, on the table's grid when a table is open and on the
+    /// inventory's own grid otherwise.
+    fn companion_menu_click(
+        &mut self,
+        host: &mut LanHost,
+        gi: usize,
+        table: bool,
+        slot: i32,
+        button: i32,
+        input_id: i32,
+    ) -> bool {
+        if table {
+            self.companion_table_click(host, gi, slot, button, input_id)
         } else {
-            Err("ما قدرتش نصنع، شوف واش عندي بلايص فالسانيا".to_owned())
+            self.companion_inventory_click(host, gi, slot, button, input_id)
         }
     }
 
@@ -3990,6 +4003,89 @@ impl Game<'_> {
                         self.extras.volt.companion_job = None;
                         self.companion_tell(&format!("ما بقاش عندي بلوك، بقاو {left}"));
                     }
+                }
+            }
+            Some(CompanionJob::Craft) => {
+                let Some(plan) = self.extras.volt.companion_craft_plan.clone() else {
+                    self.extras.volt.companion_job = None;
+                    self.lan = Some(host);
+                    return;
+                };
+                let table_needed =
+                    plan.shaped.is_some_and(|(w, h)| w > 2 || h > 2) || plan.slots.len() > 4;
+                if table_needed {
+                    let at = host.hub.guests[gi].position;
+                    let table = self.extras.volt.companion_craft_table.or_else(|| {
+                        self.companion_find_block(at, 6, |name| name == "minecraft:crafting_table")
+                    });
+                    let Some(table) = table else {
+                        self.extras.volt.companion_job = None;
+                        self.extras.volt.companion_craft_plan = None;
+                        self.companion_tell("ما لقيتش طاولة دالصنع قريبة");
+                        self.lan = Some(host);
+                        return;
+                    };
+                    self.extras.volt.companion_craft_table = Some(table);
+                    if !self.companion_in_reach(&mut host, gi, table) {
+                        self.companion_step_toward(&mut host, gi, Self::companion_block_centre(table));
+                        self.lan = Some(host);
+                        return;
+                    }
+                    if !self.extras.volt.companion_craft_open {
+                        self.lan_open_crafting(&mut host, conn, table);
+                        self.extras.volt.companion_craft_open = true;
+                        self.lan = Some(host);
+                        return;
+                    }
+                }
+                // The cells it fills, and what it needs for them.
+                let mut cells: Vec<(usize, usize)> = Vec::new();
+                for (k, slot) in plan.slots.iter().enumerate() {
+                    if *slot >= 0 {
+                        cells.push((k, *slot as usize));
+                    }
+                }
+                let mut need: Vec<(usize, u32)> = Vec::new();
+                for (_, ing) in &cells {
+                    match need.iter_mut().find(|(i, _)| i == ing) {
+                        Some((_, n)) => *n += 1,
+                        None => need.push((*ing, 1)),
+                    }
+                }
+                for (ing, _) in &need {
+                    let index = host.hub.guests[gi].inventory.iter().position(|s| {
+                        s.as_ref()
+                            .is_some_and(|s| plan.ingredients[*ing].test(s))
+                    });
+                    let Some(index) = index else {
+                        continue;
+                    };
+                    let from = (if index < 9 { 36 + index } else { index }) as i32;
+                    self.companion_menu_click(&mut host, gi, table_needed, from, 0, 0);
+                    for (cell, cell_ing) in &cells {
+                        if cell_ing == ing {
+                            self.companion_menu_click(
+                                &mut host,
+                                gi,
+                                table_needed,
+                                1 + *cell as i32,
+                                1,
+                                0,
+                            );
+                        }
+                    }
+                    self.companion_menu_click(&mut host, gi, table_needed, from, 0, 0);
+                }
+                // Shift-click the result into the inventory.
+                let made = self.companion_menu_click(&mut host, gi, table_needed, 0, 0, 1);
+                self.extras.volt.companion_job = None;
+                self.extras.volt.companion_craft_plan = None;
+                self.extras.volt.companion_craft_table = None;
+                self.extras.volt.companion_craft_open = false;
+                if made {
+                    self.companion_say("صنعتو");
+                } else {
+                    self.companion_tell("ما قدرتش نصنع، شوف واش عندي بلايص فالسانيا");
                 }
             }
             Some(CompanionJob::Gather) => {

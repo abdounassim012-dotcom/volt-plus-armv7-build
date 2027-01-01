@@ -245,6 +245,38 @@ impl Game<'_> {
         true
     }
 
+    /// A click the companion makes on the crafting table it opened, with no
+    /// client packet behind it: the same `menu.click` `lan_crafting_click`
+    /// runs, on the menu already open for it.
+    pub(super) fn companion_table_click(
+        &mut self,
+        host: &mut LanHost,
+        gi: usize,
+        slot: i32,
+        button: i32,
+        input_id: i32,
+    ) -> bool {
+        let Some(conn) = host.hub.guests.get(gi).map(|g| g.conn) else {
+            return false;
+        };
+        let Some((window, state, mut menu, pos)) = host
+            .play
+            .get_mut(&conn)
+            .and_then(|p| p.crafting.table.take())
+        else {
+            return false;
+        };
+        if !self.lan_table_valid(&host.hub.guests[gi], pos) {
+            host.play.entry(conn).or_default().crafting.table = Some((window, state, menu, pos));
+            return false;
+        }
+        self.guest_menu_op(host, gi, &mut menu, |menu, env| {
+            let _ = menu.click(env, slot, button, input(input_id));
+        });
+        host.play.entry(conn).or_default().crafting.table = Some((window, state, menu, pos));
+        true
+    }
+
     /// A click on the guest's open furnace, blast furnace, smoker or brewing stand:
     /// the host's `AbstractFurnaceMenu` (fuel slot, take-only result, quick moves by
     /// recipe and fuel) or `BrewingStandMenu` (one bottle per slot, ingredient and
