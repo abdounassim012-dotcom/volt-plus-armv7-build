@@ -2525,5 +2525,11 @@
   "Ping Warning": "تنبيه الاستجابة",
   "Warns once when your ping crosses 250 ms, so a lag spike is not a mystery": "ينبّه مرة واحدة عند تجاوز الاستجابة 250 مللي ثانية",
   "Server {}": "السرفر {}",
-  "Ping {} ms": "الاستجابة {} مللي ثانية"
+  "Ping {} ms": "الاستجابة {} مللي ثانية",
+  "AI Companion": "رفيق ذكاء اصطناعي",
+  "A player who follows you, holds a spot and talks, in your own world only": "لاعب يتبعك ويبقى في مكانه ويتكلم، في عالمك الخاص فقط",
+  "Enable Companion": "تشغيل الرفيق",
+  "Lets the companion exist in this world. Summon it with the chat command جي": "يسمح للرفيق بالوجود في هذا العالم. استدعِه بأمر الدردشة جي",
+  "Chat Provider": "مزوّد الدردشة",
+  "Read-only: the free endpoint its chat goes to": "للقراءة فقط: العنوان المجاني الذي تذهب إليه دردشته"
 }

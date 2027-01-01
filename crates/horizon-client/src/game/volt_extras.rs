@@ -3028,6 +3028,9 @@ impl Game<'_> {
     /// Only ever on the integrated server - `self.lan` is Some only when this
     /// window hosts the world, which is exactly the single-player case.
     pub(super) fn companion_spawn(&mut self) -> bool {
+        if !self.settings.extras.volt.companion.enabled {
+            return false;
+        }
         let Some(mut host) = self.lan.take() else {
             return false;
         };
@@ -3091,7 +3094,7 @@ impl Game<'_> {
     /// Stage 1 brain: follow him, or hold. Runs every other tick, and only ever
     /// moves the guest's own position, so the server sees an ordinary player.
     fn companion_tick(&mut self) {
-        if self.ticks % 2 != 0 {
+        if !self.settings.extras.volt.companion.enabled || self.ticks % 2 != 0 {
             return;
         }
         let following = self.extras.volt.companion_follow;

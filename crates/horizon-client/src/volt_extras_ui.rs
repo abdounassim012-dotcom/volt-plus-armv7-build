@@ -719,6 +719,21 @@ fn base_mod_setting_rows(v: &VoltExtras, idx: u8) -> Vec<SettingRow> {
                 ),
             ]
         }
+        151 => {
+            let c = &v.companion;
+            vec![
+                r_tog(
+                    "Enable Companion",
+                    "Lets the companion exist in this world. Summon it with the chat command جي",
+                    c.enabled,
+                ),
+                r_val(
+                    "Chat Provider",
+                    "Read-only: the free endpoint its chat goes to",
+                    "api.apisfreellm.com".to_owned(),
+                ),
+            ]
+        }
         55 => {
             let c = &v.potion_hud;
             vec![

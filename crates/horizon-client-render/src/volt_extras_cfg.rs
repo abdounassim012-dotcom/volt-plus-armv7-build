@@ -3,7 +3,7 @@
 use crate::extras::Corner;
 use std::fmt::Write as _;
 
-pub const VOLT_MOD_COUNT: usize = 151;
+pub const VOLT_MOD_COUNT: usize = 152;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VoltKeybindMode {
@@ -2663,6 +2663,7 @@ pub struct VoltExtras {
     pub auto_totem: SwitchModConfig,
     pub server_info: SwitchModConfig,
     pub ping_warning: SwitchModConfig,
+    pub companion: SwitchModConfig,
     pub binds: VoltModKeybinds,
 }
 
@@ -2992,6 +2993,7 @@ pub const VOLT_MODS: [VoltModMeta; VOLT_MOD_COUNT] = [
     VoltModMeta { id: 148, key: "auto_totem", title: "Auto Totem", summary: "Puts the next totem into your offhand when one pops. The same swap as the option inside Item Scroller & Quick Inv, on its own card", badge: "AT", category: VoltModCategory::Pvp, modrinth_slugs: &[], search_query: "Auto Totem" },
     VoltModMeta { id: 149, key: "server_info", title: "Server Info Pill", summary: "Shows the server's software brand and your ping, so you know what you are playing on", badge: "SI", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Server Info Pill" },
     VoltModMeta { id: 150, key: "ping_warning", title: "Ping Warning", summary: "Warns once when your ping crosses 250 ms, so a lag spike is not a mystery", badge: "PW", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Ping Warning" },
+    VoltModMeta { id: 151, key: "companion", title: "AI Companion", summary: "A player who follows you, holds a spot and talks, in your own world only", badge: "AI", category: VoltModCategory::Utility, modrinth_slugs: &[], search_query: "AI Companion" },
 ];
 
 pub fn volt_mod_enabled(v: &VoltExtras, idx: u8) -> bool {
@@ -3147,6 +3149,7 @@ pub fn volt_mod_enabled(v: &VoltExtras, idx: u8) -> bool {
         148 => v.auto_totem.enabled,
         149 => v.server_info.enabled,
         150 => v.ping_warning.enabled,
+        151 => v.companion.enabled,
         _ => false,
     }
 }
@@ -3304,6 +3307,7 @@ pub fn set_volt_mod_enabled(v: &mut VoltExtras, idx: u8, on: bool) {
         148 => v.auto_totem.enabled = on,
         149 => v.server_info.enabled = on,
         150 => v.ping_warning.enabled = on,
+        151 => v.companion.enabled = on,
         _ => {}
     }
 }
@@ -4036,6 +4040,9 @@ impl VoltExtras {
             "ping_warning.enabled" => self.ping_warning.enabled = flag(value, self.ping_warning.enabled),
             "ping_warning.saved" => self.ping_warning.saved_q = value.trim().parse().unwrap_or(self.ping_warning.saved_q),
             "ping_warning.captured" => self.ping_warning.captured = flag(value, self.ping_warning.captured),
+            "companion.enabled" => self.companion.enabled = flag(value, self.companion.enabled),
+            "companion.saved" => self.companion.saved_q = value.trim().parse().unwrap_or(self.companion.saved_q),
+            "companion.captured" => self.companion.captured = flag(value, self.companion.captured),
             "camover.enabled" | "camover.strafe" | "camover.turn" | "camover.elytra" | "camover.fov" => {}
 
             "wsound.enabled" => self.weather_sound.enabled = flag(value, self.weather_sound.enabled),
@@ -4718,6 +4725,10 @@ impl VoltExtras {
         if self.ping_warning != SwitchModConfig::default() {
             let x = &self.ping_warning;
             let _ = writeln!(s, "volt.ping_warning.enabled:{}\nvolt.ping_warning.saved:{}\nvolt.ping_warning.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.companion != SwitchModConfig::default() {
+            let x = &self.companion;
+            let _ = writeln!(s, "volt.companion.enabled:{}\nvolt.companion.saved:{}\nvolt.companion.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
         }
         for (server, password) in &self.auto_logins {
             let _ = writeln!(s, "volt.autologin.entry.{}:{}", server, password);

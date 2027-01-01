@@ -2525,5 +2525,11 @@
   "Ping Warning": "Ping Warning",
   "Warns once when your ping crosses 250 ms, so a lag spike is not a mystery": "Warns once when your ping crosses 250 ms, so a lag spike is not a mystery",
   "Server {}": "Server {}",
-  "Ping {} ms": "Ping {} ms"
+  "Ping {} ms": "Ping {} ms",
+  "AI Companion": "AI Companion",
+  "A player who follows you, holds a spot and talks, in your own world only": "A player who follows you, holds a spot and talks, in your own world only",
+  "Enable Companion": "Enable Companion",
+  "Lets the companion exist in this world. Summon it with the chat command جي": "Lets the companion exist in this world. Summon it with the chat command جي",
+  "Chat Provider": "Chat Provider",
+  "Read-only: the free endpoint its chat goes to": "Read-only: the free endpoint its chat goes to"
 }
