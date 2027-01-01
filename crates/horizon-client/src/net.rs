@@ -749,8 +749,12 @@ fn run(
     .encode();
     if let Ok(mut g) = JOIN_DIAG.lock() {
         *g = format!(
-            "\n[join thr={:?} ack=03 info={:02x?} lang={:?} view={} cv={} model={:#x} main={} list={} part={} brand={:02x?}]",
+            "\n[join thr={:?} host={:?} name={:?} xfer={} auth={} ack=03 info={:02x?} lang={:?} view={} cv={} model={:#x} main={} list={} part={} brand={:02x?}]",
             c.threshold(),
+            host,
+            name,
+            transferred,
+            auth.is_some(),
             info_body,
             info.language,
             info.view_distance,
