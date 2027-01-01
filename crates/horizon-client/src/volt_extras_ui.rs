@@ -358,6 +358,7 @@ fn base_mod_setting_rows(v: &VoltExtras, idx: u8) -> Vec<SettingRow> {
                 r_val("Crosshair Style", "Vanilla, Cross, Dot, or Circle", c.style.label().to_owned()),
                 r_val("Crosshair Color", "Tint color for custom crosshair", c.color.label().to_owned()),
                 r_val("Crosshair Size", "Arm radius in pixels", format!("{}px", c.size)),
+                r_tog("Keep It In Third Person", "Draw the crosshair even when the camera is behind you", c.always_visible),
             ]
         }
         15 => {
@@ -734,6 +735,27 @@ fn base_mod_setting_rows(v: &VoltExtras, idx: u8) -> Vec<SettingRow> {
                 ),
             ]
         }
+        152 => {
+            let c = &v.mine.auto_tool;
+            vec![
+                r_tog("Pick For Mobs Too", "Also hold a weapon for the mob you aim at", c.for_mobs),
+                r_tog("Go Back When Done", "Return to the slot you were on when nothing is in reach", c.restore),
+            ]
+        }
+        153 => {
+            let c = &v.mine.durability;
+            let warn = if c.warn_pct == 0 {
+                "Off".to_owned()
+            } else {
+                format!("{}%", c.warn_pct)
+            };
+            vec![
+                r_tog("Include The Inventory", "List the tools in the main inventory, not only the hotbar", c.include_inventory),
+                r_tog("Show Uses Left", "Print the number of uses beside the percentage", c.show_number),
+                r_val("Warn Below", "Say something once when a piece gets this low", warn),
+                r_val("HUD Corner", "Corner for the readout", c.corner.label().to_owned()),
+            ]
+        }
         55 => {
             let c = &v.potion_hud;
             vec![
@@ -932,9 +954,14 @@ fn base_mod_setting_rows(v: &VoltExtras, idx: u8) -> Vec<SettingRow> {
                 r_tog("Scale Sensitivity", "Slow turning while zoomed in, like the spyglass", c.scale_sensitivity),
             ]
         }
-        78 => vec![
-            r_val("Brightness", "Every block is drawn at full light while this mod is on", "Full".into()),
-        ],
+        78 => {
+            let c = &v.fullbright_mod;
+            vec![r_val(
+                "Brightness",
+                "How far the world brightens at night and in caves",
+                format!("{}%", c.gamma_pct),
+            )]
+        }
         79 => {
             let c = &v.minimap_mod;
             vec![
@@ -1239,6 +1266,32 @@ pub fn click_mod_setting_row(v: &mut VoltExtras, idx: u8, row: usize) -> Option<
                 v.crosshair_tweaks.size + 2
             };
         }
+        (14, 4) => v.crosshair_tweaks.always_visible = !v.crosshair_tweaks.always_visible,
+
+        (78, 0) => {
+            v.fullbright_mod.gamma_pct = match v.fullbright_mod.gamma_pct {
+                100 => 200,
+                200 => 400,
+                400 => 800,
+                800 => 1500,
+                _ => 100,
+            };
+        }
+
+        (152, 0) => v.mine.auto_tool.for_mobs = !v.mine.auto_tool.for_mobs,
+        (152, 1) => v.mine.auto_tool.restore = !v.mine.auto_tool.restore,
+
+        (153, 0) => v.mine.durability.include_inventory = !v.mine.durability.include_inventory,
+        (153, 1) => v.mine.durability.show_number = !v.mine.durability.show_number,
+        (153, 2) => {
+            v.mine.durability.warn_pct = match v.mine.durability.warn_pct {
+                20 => 10,
+                10 => 5,
+                5 => 0,
+                _ => 20,
+            };
+        }
+        (153, 3) => v.mine.durability.corner = v.mine.durability.corner.next(),
 
 
         (15, 0) => v.auto_sprint.show_indicator = !v.auto_sprint.show_indicator,

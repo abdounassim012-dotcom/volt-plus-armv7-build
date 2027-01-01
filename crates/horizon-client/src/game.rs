@@ -8237,7 +8237,14 @@ impl Game<'_> {
             // The 3D crosshair (F3) takes the 2D one's place.
             // Android aiming schemes need a visible reticle in spectator too.
             // Tap schemes still suppress it through interaction_crosshair().
-            if self.camera_type.first_person()
+            // #14: the crosshair can stay on screen in third person too.
+            let crosshair_third_person = self.settings.extras.volt.crosshair_tweaks.enabled
+                && self.settings.extras.volt.crosshair_tweaks.always_visible
+                && matches!(
+                    self.settings.extras.volt.crosshair_tweaks.style,
+                    crate::extras::CrosshairStyle::Vanilla
+                );
+            if (self.camera_type.first_person() || crosshair_third_person)
                 && (!spectator || cfg!(target_os = "android") || self.spectator_crosshair())
                 && !self.debug_crosshair()
                 && self.interaction_crosshair()

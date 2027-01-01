@@ -6464,7 +6464,10 @@ impl TouchUi {
 
                     let cat_y = body_y + 62.0;
                     let cat_gap = 4.0;
-                    let cat_w = ((cw - cat_gap * 5.0) / 6.0).max(36.0);
+                    let cat_w = {
+                        let tabs = crate::extras::VoltModCategory::TABS.len() as f32;
+                        ((cw - cat_gap * (tabs - 1.0)) / tabs).max(36.0)
+                    };
                     for (ci, cat) in crate::extras::VoltModCategory::TABS.iter().enumerate() {
                         let bx = cx + ci as f32 * (cat_w + cat_gap);
                         let sel = self.volt_extras_cat == ci as u8;

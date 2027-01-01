@@ -124,6 +124,14 @@ pub(super) struct VoltRuntimeState {
     pub totem_pops_total: u32,
     /// Earliest tick the next totem may be swapped in (#148 and #6 share it).
     pub next_totem_swap_tick: u64,
+    /// #152: the slot Auto Tool switched to, the slot it came from, the target
+    /// it switched for and the tick it last looked.
+    pub auto_tool_slot: Option<usize>,
+    pub auto_tool_prev: Option<usize>,
+    pub auto_tool_target: Option<String>,
+    pub auto_tool_tick: u64,
+    /// #153: when a low-durability item was last called out.
+    pub durab_warn_tick: u64,
     /// Whether the last ping reading was over the warning threshold (#150).
     pub ping_was_bad: bool,
     /// Whether the companion follows (#stage 1).
@@ -1942,18 +1950,11 @@ impl Game<'_> {
             usize::MAX
         };
         let e = &mut self.settings.extras;
-        let (zoom, bright, map) = (
-            e.volt.zoom_mod.enabled,
-            e.volt.fullbright_mod.enabled,
-            e.volt.minimap_mod.enabled,
-        );
+        let (zoom, map) = (e.volt.zoom_mod.enabled, e.volt.minimap_mod.enabled);
         let (smooth, sens) = (e.volt.zoom_mod.smooth, e.volt.zoom_mod.scale_sensitivity);
         let (rotate, round) = (e.volt.minimap_mod.rotate, e.volt.minimap_mod.round);
         if e.zoom != zoom {
             e.zoom = zoom;
-        }
-        if e.fullbright != bright {
-            e.fullbright = bright;
         }
         if e.minimap != map {
             e.minimap = map;
@@ -2312,6 +2313,11 @@ impl Game<'_> {
             self.volt_tick_auto_armor();
         }
 
+        // Auto Tool (#152) and the durability readout's warning (#153).
+        if self.settings.extras.volt.mine.auto_tool.enabled {
+            self.volt_tick_auto_tool();
+        }
+
         // Auto-Eat
         if self.settings.extras.volt.auto_eat.enabled
             && let Some(p) = self.player.as_ref()
@@ -2483,9 +2489,210 @@ impl Game<'_> {
     }
 
     // =========================================================================
-    // 7. World-Space 3D Gizmos (ESP, Trajectories, TNT/Light/Block/Waypoints)
+    // 6b. Our own mods (#152 Auto Tool, #153 Durability Readout)
     // =========================================================================
 
+    /// #152: hold the best tool he carries for the block or mob he aims at.
+    fn volt_tick_auto_tool(&mut self) {
+        let (for_mobs, restore) = {
+            let c = &self.settings.extras.volt.mine.auto_tool;
+            (c.for_mobs, c.restore)
+        };
+        // Gently: it looks a few times a second, not every tick.
+        if self.ticks.saturating_sub(self.extras.volt.auto_tool_tick) < 6 {
+            return;
+        }
+        let mut want: Option<String> = None;
+        let mut best: Option<usize> = None;
+        if let Some(pos) = self.debug_block_hit() {
+            let id = self.world.block(pos[0], pos[1], pos[2]);
+            if let Some(st) = self.pack.assets.registry.state(id) {
+                best = self.auto_tool_slot_for_block(&st.name);
+                want = Some(st.name.clone());
+            }
+        } else if for_mobs
+            && let Some((idx, _)) = self.mob_hit()
+            && let Some(m) = self.mobs.get(idx)
+        {
+            want = Some(format!("mob:{}", m.kind.id));
+            best = self.auto_weapon_slot();
+        }
+        let Some(want) = want else {
+            // Nothing in reach: go back to where he was.
+            if restore
+                && let Some(prev) = self.extras.volt.auto_tool_prev.take()
+                && prev != self.selected
+            {
+                self.selected = prev;
+            }
+            self.extras.volt.auto_tool_slot = None;
+            self.extras.volt.auto_tool_target = None;
+            return;
+        };
+        // The same target keeps the slot it already chose: no flicker.
+        if self.extras.volt.auto_tool_target.as_deref() == Some(want.as_str()) {
+            return;
+        }
+        let Some(slot) = best else {
+            return;
+        };
+        self.extras.volt.auto_tool_target = Some(want);
+        self.extras.volt.auto_tool_tick = self.ticks;
+        if slot == self.selected {
+            return;
+        }
+        if self.extras.volt.auto_tool_prev.is_none() {
+            self.extras.volt.auto_tool_prev = Some(self.selected);
+        }
+        self.selected = slot;
+        self.extras.volt.auto_tool_slot = Some(slot);
+    }
+
+    /// The hotbar slot whose tool breaks `block` fastest, if one beats the hand.
+    fn auto_tool_slot_for_block(&self, block: &str) -> Option<usize> {
+        let items = self.items();
+        let mut best: Option<(usize, f32)> = None;
+        for slot in 0..9 {
+            let Some(stack) = self.inventory.get(slot).and_then(|s| s.as_ref()) else {
+                continue;
+            };
+            let Some(info) = items.get(&stack.item) else {
+                continue;
+            };
+            let mut speed = 0.0f32;
+            for rule in &info.tool {
+                let mut hits = rule.blocks.iter().any(|b| b == block);
+                if !hits {
+                    hits = rule.blocks.iter().any(|b| {
+                        b.strip_prefix('#')
+                            .and_then(|tag| items.block_tags.get(tag))
+                            .is_some_and(|set| set.contains(block))
+                    });
+                }
+                if hits && rule.correct != Some(false) {
+                    speed = speed.max(rule.speed.unwrap_or(info.tool_default_speed.max(1.0)));
+                }
+            }
+            if speed > 1.0 && best.is_none_or(|(_, s)| speed > s) {
+                best = Some((slot, speed));
+            }
+        }
+        best.map(|(slot, _)| slot)
+    }
+
+    /// The hotbar slot whose weapon hits hardest, if it beats a bare hand.
+    fn auto_weapon_slot(&self) -> Option<usize> {
+        let items = self.items();
+        let mut best: Option<(usize, f32)> = None;
+        for slot in 0..9 {
+            let Some(stack) = self.inventory.get(slot).and_then(|s| s.as_ref()) else {
+                continue;
+            };
+            let Some(info) = items.get(&stack.item) else {
+                continue;
+            };
+            let damage = info.attack_damage;
+            if damage > 1.0 && best.is_none_or(|(_, d)| damage > d) {
+                best = Some((slot, damage));
+            }
+        }
+        best.map(|(slot, _)| slot)
+    }
+
+    /// #153: what is left on every tool and armour piece he carries.
+    fn draw_durability_hud(&self, batch: &mut HudBatch, wi: i32, hi: i32) {
+        let cfg = &self.settings.extras.volt.mine.durability;
+        if !cfg.enabled {
+            return;
+        }
+        let atlas = &self.gui.atlas;
+        let items = self.items();
+        // name, uses left, uses at full, how many he carries.
+        let mut rows: Vec<(String, u32, u32, u32)> = Vec::new();
+        let mut stacks: Vec<&ItemStack> = self.armor.iter().flatten().collect();
+        if let Some(s) = self.inventory.get(self.selected).and_then(|s| s.as_ref()) {
+            stacks.push(s);
+        }
+        if let Some(s) = self.offhand.as_ref() {
+            stacks.push(s);
+        }
+        if cfg.include_inventory {
+            for s in self.inventory.iter().flatten() {
+                stacks.push(s);
+            }
+        }
+        for s in stacks {
+            let max = items.get(&s.item).map_or(0, |i| i.max_damage);
+            if max == 0 {
+                continue;
+            }
+            let left = max.saturating_sub(s.damage);
+            if let Some(r) = rows.iter_mut().find(|r| r.0 == *s.item) {
+                r.1 = r.1.min(left);
+                r.3 = r.3.saturating_add(s.count);
+            } else {
+                let name = s
+                    .item
+                    .strip_prefix("minecraft:")
+                    .unwrap_or(&s.item)
+                    .replace('_', " ");
+                rows.push((name, left, max, s.count));
+            }
+        }
+        if rows.is_empty() {
+            return;
+        }
+        // The most worn first.
+        rows.sort_by_key(|r| r.1.saturating_mul(100) / r.2.max(1));
+        let mut lines: Vec<(String, u8)> = Vec::with_capacity(rows.len());
+        for (name, left, max, count) in &rows {
+            let pct = ((*left as f32 / *max as f32) * 100.0).round() as u8;
+            let mut line = if cfg.show_number {
+                format!("{name} {left}/{max} {pct}%")
+            } else {
+                format!("{name} {pct}%")
+            };
+            if *count > 1 {
+                line.push_str(&format!(" x{count}"));
+            }
+            lines.push((line, pct));
+        }
+        let title = "Durability";
+        let mut w = HudBatch::text_width(atlas, title);
+        for (line, _) in &lines {
+            w = w.max(HudBatch::text_width(atlas, line));
+        }
+        let h = 13.0 + lines.len() as f32 * 10.0;
+        let (x, y) = Self::corner_xy(cfg.corner, wi, hi, w + 8.0, h, 18.0);
+        batch.fill(atlas, x, y, w + 8.0, h, rgba(16, 18, 24, 175));
+        batch.text(atlas, title, x + 4.0, y + 2.0, rgba(195, 225, 255, 255), true);
+        let blink = (self.ticks / 10).is_multiple_of(2);
+        let warn = cfg.warn_pct.max(1);
+        for (i, (line, pct)) in lines.iter().enumerate() {
+            let col = if *pct <= warn {
+                if blink {
+                    rgba(255, 70, 70, 255)
+                } else {
+                    rgba(255, 160, 160, 255)
+                }
+            } else if *pct <= 25 {
+                rgba(255, 212, 72, 255)
+            } else {
+                rgba(150, 235, 165, 255)
+            };
+            let ly = y + 14.0 + i as f32 * 10.0;
+            if *pct <= warn {
+                batch.text(atlas, "!", x + 4.0, ly, col, true);
+                batch.text(atlas, line, x + 12.0, ly, col, true);
+            } else {
+                batch.text(atlas, line, x + 4.0, ly, col, true);
+            }
+        }
+    }
+
+    // =========================================================================
+    // 7. World-Space 3D Gizmos (ESP, Trajectories, TNT/Light/Block/Waypoints)
+    // =========================================================================
     pub(super) fn volt_extras_gizmos(&self, _alpha: f32, _camera: [f64; 3], g: &mut Gizmos) {
         let v = &self.settings.extras.volt;
         let Some(p) = self.player.as_ref() else {
@@ -4536,6 +4743,7 @@ impl Game<'_> {
         let next_center_y = self.draw_new_hud_panels(batch, wi, hi);
         self.draw_compass_hud(batch, wi, hi);
         self.draw_look_and_portal_hud(batch, wi, hi);
+        self.draw_durability_hud(batch, wi, hi);
         self.draw_pvp_pills_hud(batch, wi, hi);
         self.draw_pass3_pills_hud(batch, wi, hi);
         self.draw_quick_strip_and_toast(batch, wi, hi, next_center_y);

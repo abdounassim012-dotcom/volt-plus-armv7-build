@@ -3,7 +3,7 @@
 use crate::extras::Corner;
 use std::fmt::Write as _;
 
-pub const VOLT_MOD_COUNT: usize = 152;
+pub const VOLT_MOD_COUNT: usize = 154;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VoltKeybindMode {
@@ -78,16 +78,19 @@ pub enum VoltModCategory {
     Camera,
     World,
     Utility,
+    /// Our own mods, listed after every built-in one («مودات ديالي»).
+    Mine,
 }
 
 impl VoltModCategory {
-    pub const TABS: [Self; 6] = [
+    pub const TABS: [Self; 7] = [
         Self::All,
         Self::Pvp,
         Self::Hud,
         Self::Camera,
         Self::World,
         Self::Utility,
+        Self::Mine,
     ];
     pub fn label(self) -> &'static str {
         match self {
@@ -97,6 +100,7 @@ impl VoltModCategory {
             Self::Camera => "Camera",
             Self::World => "World",
             Self::Utility => "Utility",
+            Self::Mine => "مودات ديالي",
         }
     }
 }
@@ -1027,6 +1031,8 @@ pub struct CrosshairTweaksConfig {
     pub size: u8,
     pub thickness: u8,
     pub dynamic_gap: bool,
+    /// Keep a crosshair on screen in third person too.
+    pub always_visible: bool,
 }
 impl Default for CrosshairTweaksConfig {
     fn default() -> Self {
@@ -1038,6 +1044,7 @@ impl Default for CrosshairTweaksConfig {
             size: 6,
             thickness: 2,
             dynamic_gap: true,
+            always_visible: false,
         }
     }
 }
@@ -2502,6 +2509,56 @@ impl BlocksOutlineConfig {
     }
 }
 
+/// «مودات ديالي»: the mods added on top of the built-in list (#152 and up).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct MineConfig {
+    pub auto_tool: AutoToolConfig,
+    pub durability: DurabilityReadoutConfig,
+}
+
+/// #152 Auto Tool: hold the best tool you carry for what you aim at.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AutoToolConfig {
+    pub enabled: bool,
+    /// Also pick a weapon for the mob you aim at.
+    pub for_mobs: bool,
+    /// Go back to the slot you were on when nothing is in reach.
+    pub restore: bool,
+}
+impl Default for AutoToolConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            for_mobs: true,
+            restore: true,
+        }
+    }
+}
+
+/// #153 Durability Readout: what is left on every tool and armour piece he has.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DurabilityReadoutConfig {
+    pub enabled: bool,
+    /// List the tools in the main inventory too, not only the hotbar and armour.
+    pub include_inventory: bool,
+    /// Show the number of uses left beside the percentage.
+    pub show_number: bool,
+    /// Warn once when a piece drops to this percentage (0 turns the warning off).
+    pub warn_pct: u8,
+    pub corner: Corner,
+}
+impl Default for DurabilityReadoutConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            include_inventory: true,
+            show_number: true,
+            warn_pct: 10,
+            corner: Corner::TopRight,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct VoltExtras {
     pub appleskin: AppleSkinConfig,
@@ -2664,6 +2721,8 @@ pub struct VoltExtras {
     pub server_info: SwitchModConfig,
     pub ping_warning: SwitchModConfig,
     pub companion: SwitchModConfig,
+    /// #152 and up: our own mods, in the «مودات ديالي» tab.
+    pub mine: MineConfig,
     pub binds: VoltModKeybinds,
 }
 
@@ -2672,10 +2731,16 @@ pub struct VoltExtras {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FullbrightModConfig {
     pub enabled: bool,
+    /// How far the world brightens, in percent of vanilla's gamma (100 = as the
+    /// game already is, 1500 = the old all-white lightmap).
+    pub gamma_pct: u16,
 }
 impl Default for FullbrightModConfig {
     fn default() -> Self {
-        Self { enabled: false }
+        Self {
+            enabled: false,
+            gamma_pct: 400,
+        }
     }
 }
 
@@ -2994,6 +3059,8 @@ pub const VOLT_MODS: [VoltModMeta; VOLT_MOD_COUNT] = [
     VoltModMeta { id: 149, key: "server_info", title: "Server Info Pill", summary: "Shows the server's software brand and your ping, so you know what you are playing on", badge: "SI", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Server Info Pill" },
     VoltModMeta { id: 150, key: "ping_warning", title: "Ping Warning", summary: "Warns once when your ping crosses 250 ms, so a lag spike is not a mystery", badge: "PW", category: VoltModCategory::Hud, modrinth_slugs: &[], search_query: "Ping Warning" },
     VoltModMeta { id: 151, key: "companion", title: "AI Companion", summary: "A player who follows you, holds a spot and talks, in your own world only", badge: "AI", category: VoltModCategory::Utility, modrinth_slugs: &[], search_query: "AI Companion" },
+    VoltModMeta { id: 152, key: "auto_tool", title: "Auto Tool", summary: "Holds the best tool you carry for the block or mob you aim at, hotbar only", badge: "AT", category: VoltModCategory::Mine, modrinth_slugs: &[], search_query: "Auto Tool" },
+    VoltModMeta { id: 153, key: "durability_readout", title: "Durability Readout", summary: "How much is left on every tool and armour piece, as a number and a percentage", badge: "DR", category: VoltModCategory::Mine, modrinth_slugs: &[], search_query: "Durability Readout" },
 ];
 
 pub fn volt_mod_enabled(v: &VoltExtras, idx: u8) -> bool {
@@ -3150,6 +3217,8 @@ pub fn volt_mod_enabled(v: &VoltExtras, idx: u8) -> bool {
         149 => v.server_info.enabled,
         150 => v.ping_warning.enabled,
         151 => v.companion.enabled,
+        152 => v.mine.auto_tool.enabled,
+        153 => v.mine.durability.enabled,
         _ => false,
     }
 }
@@ -3308,6 +3377,8 @@ pub fn set_volt_mod_enabled(v: &mut VoltExtras, idx: u8, on: bool) {
         149 => v.server_info.enabled = on,
         150 => v.ping_warning.enabled = on,
         151 => v.companion.enabled = on,
+        152 => v.mine.auto_tool.enabled = on,
+        153 => v.mine.durability.enabled = on,
         _ => {}
     }
 }
@@ -3792,8 +3863,37 @@ impl VoltExtras {
             "zoommod.sensitivity" => {
                 self.zoom_mod.scale_sensitivity = flag(value, self.zoom_mod.scale_sensitivity)
             }
-            "fullbright.enabled" => {
+            "fullbrightmod.enabled" => {
                 self.fullbright_mod.enabled = flag(value, self.fullbright_mod.enabled)
+            }
+            "fullbrightmod.gamma" => {
+                if let Ok(v) = value.trim().parse::<u16>() {
+                    self.fullbright_mod.gamma_pct = v.clamp(100, 1500)
+                }
+            }
+            "autotool.for_mobs" => {
+                self.mine.auto_tool.for_mobs = flag(value, self.mine.auto_tool.for_mobs)
+            }
+            "autotool.restore" => {
+                self.mine.auto_tool.restore = flag(value, self.mine.auto_tool.restore)
+            }
+            "autotool.enabled" => {
+                self.mine.auto_tool.enabled = flag(value, self.mine.auto_tool.enabled)
+            }
+            "durab.enabled" => self.mine.durability.enabled = flag(value, self.mine.durability.enabled),
+            "durab.inventory" => {
+                self.mine.durability.include_inventory = flag(value, self.mine.durability.include_inventory)
+            }
+            "durab.number" => {
+                self.mine.durability.show_number = flag(value, self.mine.durability.show_number)
+            }
+            "durab.warn" => {
+                if let Ok(v) = value.trim().parse::<u8>() {
+                    self.mine.durability.warn_pct = v.min(50)
+                }
+            }
+            "durab.corner" => {
+                self.mine.durability.corner = Corner::parse(value, self.mine.durability.corner)
             }
             "minimap.enabled" => self.minimap_mod.enabled = flag(value, self.minimap_mod.enabled),
             "minimap.rotate" => self.minimap_mod.rotate = flag(value, self.minimap_mod.rotate),
@@ -4729,6 +4829,26 @@ impl VoltExtras {
         if self.companion != SwitchModConfig::default() {
             let x = &self.companion;
             let _ = writeln!(s, "volt.companion.enabled:{}\nvolt.companion.saved:{}\nvolt.companion.captured:{}", bool_s(x.enabled), x.saved_q, bool_s(x.captured));
+        }
+        if self.fullbright_mod != FullbrightModConfig::default() {
+            let x = &self.fullbright_mod;
+            let _ = writeln!(s, "volt.fullbrightmod.enabled:{}\nvolt.fullbrightmod.gamma:{}", bool_s(x.enabled), x.gamma_pct);
+        }
+        if self.mine != MineConfig::default() {
+            let a = &self.mine.auto_tool;
+            let d = &self.mine.durability;
+            let _ = writeln!(
+                s,
+                "volt.autotool.enabled:{}\nvolt.autotool.for_mobs:{}\nvolt.autotool.restore:{}\nvolt.durab.enabled:{}\nvolt.durab.inventory:{}\nvolt.durab.number:{}\nvolt.durab.warn:{}\nvolt.durab.corner:{}",
+                bool_s(a.enabled),
+                bool_s(a.for_mobs),
+                bool_s(a.restore),
+                bool_s(d.enabled),
+                bool_s(d.include_inventory),
+                bool_s(d.show_number),
+                d.warn_pct,
+                d.corner.name()
+            );
         }
         for (server, password) in &self.auto_logins {
             let _ = writeln!(s, "volt.autologin.entry.{}:{}", server, password);

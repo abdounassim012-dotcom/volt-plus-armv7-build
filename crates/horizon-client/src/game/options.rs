@@ -551,6 +551,11 @@ impl Game<'_> {
             } else {
                 s.gamma
             };
+            // #78 Fullbright: its own brightness, as a gamma the world is lit at.
+            if s.extras.volt.fullbright_mod.enabled {
+                let pct = f32::from(s.extras.volt.fullbright_mod.gamma_pct) / 100.0;
+                r.gamma = r.gamma.max(pct.clamp(1.0, 15.0));
+            }
             r.fullbright = s.extras.fullbright || s.extras.volt.fullbright.enabled;
             r.improved_transparency = s.improved_transparency;
             let effective_present = if !s.vsync
