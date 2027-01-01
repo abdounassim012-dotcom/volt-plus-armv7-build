@@ -3181,26 +3181,23 @@ impl Game<'_> {
                 && (m.position.x - target[0]).powi(2) + (m.position.z - target[2]).powi(2)
                     <= 16.0 * 16.0
         });
-        if let Some(guest) = host
+        let guest_index = host
             .hub
             .guests
-            .iter_mut()
-            .find(|g| g.conn == horizon_client::lan::guest::SYNTHETIC_CONN)
+            .iter()
+            .position(|g| g.conn == horizon_client::lan::guest::SYNTHETIC_CONN);
+        if let Some(gi) = guest_index
+            && following
+            && !in_combat
+            && self.extras.volt.companion_job.is_none()
         {
-            if following && !in_combat && self.extras.volt.companion_job.is_none() {
-                let step = 0.30_f64;
-                let mut next = guest.position;
-                for k in 0..3 {
-                    let d = target[k] - guest.position[k];
-                    next[k] = guest.position[k] + d.clamp(-step, step);
-                }
-                // Stay two blocks away rather than walking into him.
-                let gap = ((target[0] - next[0]).powi(2) + (target[2] - next[2]).powi(2)).sqrt();
-                if gap > 2.0 {
-                    guest.previous_position = guest.position;
-                    guest.position = next;
-                }
-            }
+            let here = host.hub.guests[gi].position;
+            // Stay two blocks away rather than walking into him.
+            let gap = ((target[0] - here[0]).powi(2) + (target[2] - here[2]).powi(2)).sqrt();
+            // Standing still still falls to the ground: the same step, aimed
+            // at where it already is.
+            let aim = if gap > 2.0 { target } else { here };
+            self.companion_step_toward(&mut host, gi, aim);
         }
         self.lan = Some(host);
     }
@@ -3506,25 +3503,68 @@ impl Game<'_> {
         ]
     }
 
-    /// One 0.30 step toward a point, the way it follows him; y only when the
-    /// point is on another level, so it is not dragged up and down.
+    /// One walking step toward a point: along the ground, up a one-block step,
+    /// or stopped by a wall, and always falling to the floor under it. The
+    /// guest has no client to send it moves, so this is the walk itself.
     fn companion_step_toward(&self, host: &mut LanHost, gi: usize, at: [f64; 3]) {
-        const STEP: f64 = 0.30;
+        const STEP: f64 = 0.25;
+        const FALL: f64 = 0.30;
         let Some(g) = host.hub.guests.get_mut(gi) else {
             return;
         };
-        let dy = at[1] - g.position[1];
-        let next = [
-            g.position[0] + (at[0] - g.position[0]).clamp(-STEP, STEP),
-            if dy.abs() > 1.5 {
-                g.position[1] + dy.clamp(-STEP, STEP)
-            } else {
-                g.position[1]
-            },
-            g.position[2] + (at[2] - g.position[2]).clamp(-STEP, STEP),
-        ];
+        let (mut x, mut y, mut z) = (g.position[0], g.position[1], g.position[2]);
+        let dx = (at[0] - x).clamp(-STEP, STEP);
+        let dz = (at[2] - z).clamp(-STEP, STEP);
+        let open = |px: f64, pz: f64, py: f64| {
+            self.companion_block_free(px, py, pz) && self.companion_block_free(px, py + 1.0, pz)
+        };
+        if open(x + dx, z + dz, y) {
+            x += dx;
+            z += dz;
+        } else if open(x + dx, z + dz, y + 1.0) {
+            // One block up, as a player climbs a step.
+            x += dx;
+            z += dz;
+            y += 1.0;
+        }
+        // The floor under it, or the fall toward it.
+        let floor = self.companion_floor(x, z, y);
+        if y > floor + 0.001 {
+            y = (y - FALL).max(floor);
+            g.on_ground = false;
+        } else {
+            y = floor;
+            g.on_ground = true;
+        }
         g.previous_position = g.position;
-        g.position = next;
+        g.position = [x, y, z];
+    }
+
+    /// Whether a block is free to stand in.
+    fn companion_block_free(&self, x: f64, y: f64, z: f64) -> bool {
+        let state = self.world.block(
+            x.floor() as i32,
+            y.floor() as i32,
+            z.floor() as i32,
+        );
+        self.res.facts().is_air(state)
+    }
+
+    /// The top of the highest solid block under this column, at most eight
+    /// blocks below the body: the ground it stands on or falls to.
+    fn companion_floor(&self, x: f64, z: f64, y: f64) -> f64 {
+        let (bx, bz) = (x.floor() as i32, z.floor() as i32);
+        let from = y.floor() as i32;
+        let mut top = from;
+        let lowest = (from - 8).max(self.world.shape.min_y);
+        while top > lowest {
+            let state = self.world.block(bx, top - 1, bz);
+            if !self.res.facts().is_air(state) {
+                return f64::from(top);
+            }
+            top -= 1;
+        }
+        y
     }
 
     /// The block's name, or None for air and anything unloaded.
@@ -4111,7 +4151,6 @@ impl Game<'_> {
     fn companion_attack(&mut self) {
         const REACH: f64 = 3.0;
         const SEARCH: f64 = 16.0;
-        const STEP: f64 = 0.30;
         const SWING_EVERY: u64 = 10;
         if !self.extras.volt.companion_follow || self.ticks % 2 != 0 {
             return;
@@ -4162,23 +4201,12 @@ impl Game<'_> {
             self.lan = Some(host);
             return;
         };
+        if distance > REACH
+            && let Some(gi) = host.hub.guests.iter().position(|g| g.conn == conn)
+        {
+            self.companion_step_toward(&mut host, gi, at);
+        }
         if let Some(g) = host.hub.guests.iter_mut().find(|g| g.conn == conn) {
-            if distance > REACH {
-                // Walk toward it; y only when it is on another level, so the
-                // guest is not dragged up and down every tick.
-                let dy = at[1] - g.position[1];
-                let next = [
-                    g.position[0] + (at[0] - g.position[0]).clamp(-STEP, STEP),
-                    if dy.abs() > 1.5 {
-                        g.position[1] + dy.clamp(-STEP, STEP)
-                    } else {
-                        g.position[1]
-                    },
-                    g.position[2] + (at[2] - g.position[2]).clamp(-STEP, STEP),
-                ];
-                g.previous_position = g.position;
-                g.position = next;
-            }
             // Face it, so the swing looks like a player's (yaw 0 is +Z, 90 is -X).
             let dx = at[0] - g.position[0];
             let dz = at[2] - g.position[2];
