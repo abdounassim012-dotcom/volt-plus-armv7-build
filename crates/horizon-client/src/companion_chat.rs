@@ -19,8 +19,12 @@ const ENDPOINTS: [&str; 3] = [
 ];
 /// What his app sends; the free endpoints expect this name.
 const MODEL: &str = "free-ai";
-/// One answer, kept short: the companion says a line, not a paragraph.
-const MAX_TOKENS: u32 = 300;
+/// One answer, kept short: the companion says a line, not a paragraph, unless
+/// he asks it something that needs more.
+const MAX_TOKENS: u32 = 400;
+/// How many exchanges it remembers. Four is a minute of talk, and it keeps the
+/// request small on a phone's connection.
+const HISTORY_TURNS: usize = 4;
 
 /// One answer from the model.
 pub struct Reply {
@@ -33,6 +37,10 @@ pub struct Reply {
 #[derive(Default)]
 pub struct Voice {
     waiting: Option<Receiver<Reply>>,
+    /// The last few exchanges, so it remembers what he said a minute ago.
+    history: Vec<(String, String)>,
+    /// What the request in flight asked, to keep with the answer it gets.
+    asked: Option<String>,
 }
 
 impl Voice {
@@ -51,10 +59,13 @@ impl Voice {
         if self.waiting.is_some() {
             return false;
         }
+        let history = self.history.clone();
         let (sender, receiver) = channel();
+        let asked = user.clone();
         std::thread::spawn(move || {
-            let _ = sender.send(request(&system, &user));
+            let _ = sender.send(request(&system, &history, &user));
         });
+        self.asked = Some(asked);
         self.waiting = Some(receiver);
         true
     }
@@ -65,6 +76,17 @@ impl Voice {
         match receiver.try_recv() {
             Ok(reply) => {
                 self.waiting = None;
+                match self.asked.take() {
+                    // A dead provider's canned line is not something it said:
+                    // only a real answer joins what it remembers.
+                    Some(asked) if reply.online => {
+                        self.history.push((asked, reply.text.clone()));
+                        while self.history.len() > HISTORY_TURNS {
+                            self.history.remove(0);
+                        }
+                    }
+                    _ => {}
+                }
                 Some(reply)
             }
             Err(TryRecvError::Empty) => None,
@@ -77,16 +99,19 @@ impl Voice {
 }
 
 /// The request itself, on the worker thread.
-fn request(system: &str, user: &str) -> Reply {
+fn request(system: &str, history: &[(String, String)], user: &str) -> Reply {
+    let mut messages = vec![serde_json::json!({ "role": "system", "content": system })];
+    for (asked, answered) in history {
+        messages.push(serde_json::json!({ "role": "user", "content": asked }));
+        messages.push(serde_json::json!({ "role": "assistant", "content": answered }));
+    }
+    messages.push(serde_json::json!({ "role": "user", "content": user }));
     let body = serde_json::json!({
         "model": MODEL,
         "stream": false,
         "temperature": 0.8,
         "max_tokens": MAX_TOKENS,
-        "messages": [
-            { "role": "system", "content": system },
-            { "role": "user", "content": user },
-        ],
+        "messages": messages,
     });
     let agent = ureq::AgentBuilder::new()
         .timeout_connect(Duration::from_secs(8))

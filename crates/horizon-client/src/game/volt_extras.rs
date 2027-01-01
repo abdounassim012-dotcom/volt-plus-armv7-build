@@ -3335,20 +3335,96 @@ impl Game<'_> {
             "You are Zemix, a companion player in a Minecraft world. Answer in Moroccan Darija, one short line, in character, and never invent anything about the game you were not told.",
             &[],
         );
-        let user = crate::lang::template(
-            "My health is {}. You are {}. Say one short line.",
-            &[
-                &self
-                    .player
-                    .as_ref()
-                    .map(|p| format!("{:.0}", p.health.health()))
-                    .unwrap_or_else(|| "?".to_owned()),
-                if self.extras.volt.companion_follow { "following" } else { "holding" },
-            ],
+        let user = format!(
+            "{}\nSay one short line in Darija about that.",
+            self.companion_context()
         );
         if !self.extras.volt.companion_voice.ask(system, user) {
             self.companion_chat_line(canned.to_owned());
         }
+    }
+
+    /// What the companion knows right now, in one line for the model: what it
+    /// is doing, his body, the hour, what is around it, what it holds.
+    fn companion_context(&self) -> String {
+        let mut parts: Vec<String> = Vec::new();
+        parts.push(
+            match self.extras.volt.companion_job {
+                Some(CompanionJob::Mine(..)) => "You are digging the block he pointed at",
+                Some(CompanionJob::Use(..)) => "You are using the block he pointed at",
+                Some(CompanionJob::Sleep) => "You are looking for a bed to sleep in",
+                Some(CompanionJob::Gather) => "You are gathering wood nearby",
+                None if self.extras.volt.companion_follow => "You are following him",
+                None => "You are standing still where he left you",
+            }
+            .to_owned(),
+        );
+        if let Some((health, food)) = self.companion_owner_body() {
+            parts.push(format!(
+                "His health is {health:.0} of 20 and his hunger is {food} of 20"
+            ));
+        }
+        parts.push(
+            if self.world.game_time % 24_000 < 12_000 {
+                "It is daytime"
+            } else {
+                "It is night"
+            }
+            .to_owned(),
+        );
+        if let Some(host) = self.lan.as_ref() {
+            if let Some(at) = self.companion_anchor(host) {
+                let near = self
+                    .mobs
+                    .iter()
+                    .filter(|m| {
+                        m.alive()
+                            && m.hostile()
+                            && (m.position.x - at[0]).powi(2) + (m.position.z - at[2]).powi(2)
+                                <= 256.0
+                    })
+                    .count();
+                parts.push(if near == 0 {
+                    "No monster is near".to_owned()
+                } else {
+                    format!("{near} monster(s) are within 16 blocks of him")
+                });
+            }
+            if let Some(g) = host
+                .hub
+                .guests
+                .iter()
+                .find(|g| g.conn == horizon_client::lan::guest::SYNTHETIC_CONN)
+            {
+                let held = g
+                    .inventory
+                    .get(g.selected)
+                    .cloned()
+                    .flatten()
+                    .map(|s| s.item.to_string())
+                    .unwrap_or_else(|| "nothing".to_owned());
+                parts.push(format!(
+                    "You are holding {held} and have {:.0} health of 20",
+                    g.health
+                ));
+            }
+        }
+        parts.join(". ")
+    }
+
+    /// His body: the local player when this game has one, else the owner's
+    /// guest on the world's server.
+    fn companion_owner_body(&self) -> Option<(f32, i32)> {
+        if let Some(p) = self.player.as_ref() {
+            return Some((p.health.health(), p.health.food.food));
+        }
+        let host = self.lan.as_ref()?;
+        let owner = host.hub.singleplayer_owner.unwrap_or(host.host_uuid);
+        host.hub
+            .guests
+            .iter()
+            .find(|g| g.uuid == owner)
+            .map(|g| (g.health, g.food))
     }
 
     /// Whether the companion is in the world right now.
@@ -3758,27 +3834,10 @@ impl Game<'_> {
     /// Answer him: his own words as the message, the voice the commands use.
     fn companion_ask(&mut self, said: &str) {
         let system = crate::lang::template(
-            "You are Zemix, a companion player in a Minecraft world. Answer in Moroccan Darija, one short line, in character, and never invent anything about the game you were not told.",
+            "You are Zemix, a companion player in a Minecraft world, talking to him in chat. Answer in Moroccan Darija, in character. Keep it to a short line unless he asks you something that needs more, then answer it properly. Never invent anything about the game you were not told.",
             &[],
         );
-        let user = format!(
-            "{}\nHe said: {said}",
-            crate::lang::template(
-                "My health is {}. You are {}. Say one short line.",
-                &[
-                    &self
-                        .player
-                        .as_ref()
-                        .map(|p| format!("{:.0}", p.health.health()))
-                        .unwrap_or_else(|| "?".to_owned()),
-                    if self.extras.volt.companion_follow {
-                        "following"
-                    } else {
-                        "holding"
-                    },
-                ],
-            )
-        );
+        let user = format!("{}\nHe said: {said}", self.companion_context());
         if !self.extras.volt.companion_voice.ask(system, user) {
             self.companion_tell("ما سمعتكش، عاود");
         }
