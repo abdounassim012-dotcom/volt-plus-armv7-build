@@ -11241,6 +11241,9 @@ impl Game<'_> {
         if self.volt_autologin_command(command) {
             return true;
         }
+        if self.companion_command(command) {
+            return true;
+        }
         let mut ran = false;
         self.native_command(command, &mut ran);
         ran || self.mod_command(command)

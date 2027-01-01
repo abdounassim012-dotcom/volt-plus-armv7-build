@@ -59,6 +59,9 @@ pub(super) struct DamagePopup {
     pub created_tick: u64,
 }
 
+/// The companion's fixed uuid, so it is the same player every time it is summoned.
+const COMPANION_UUID: u128 = 0x564f_4c54_434f_4d50_414e_494f_4e30_3031;
+
 /// Runtime state for all 149 built-in Zemix Extras mods.
 #[derive(Default)]
 pub(super) struct VoltRuntimeState {
@@ -89,6 +92,10 @@ pub(super) struct VoltRuntimeState {
     pub next_totem_swap_tick: u64,
     /// Whether the last ping reading was over the warning threshold (#150).
     pub ping_was_bad: bool,
+    /// Whether the companion follows (#stage 1).
+    pub companion_follow: bool,
+    /// The companion's voice: one free-endpoint request in flight at most.
+    pub companion_voice: crate::companion_chat::Voice,
     pub totem_pop_feed: VecDeque<(String, u64)>,
 
     /// Last tick's health, to see a hit land (#92..#94).
@@ -1926,6 +1933,8 @@ impl Game<'_> {
         self.tick_pvp_hits();
         self.tick_pvp_input();
         self.tick_auto_login();
+        self.companion_tick();
+        self.companion_poll();
         // #150: one warning when the connection turns bad, not one per tick.
         if self.settings.extras.volt.ping_warning.enabled
             && self.ticks % 20 == 0
@@ -3012,6 +3021,183 @@ impl Game<'_> {
                 batch.fill(atlas, bx, by, tw + 12.0, 16.0, rgba(18, 18, 24, 185));
                 batch.text(atlas, &txt, bx + 6.0, by + 4.0, rgba(255, 214, 92, 255), true);
             }
+        }
+    }
+
+    /// Stage 1 of the companion: a synthetic guest in this window's own world.
+    /// Only ever on the integrated server - `self.lan` is Some only when this
+    /// window hosts the world, which is exactly the single-player case.
+    pub(super) fn companion_spawn(&mut self) -> bool {
+        let Some(mut host) = self.lan.take() else {
+            return false;
+        };
+        let Some(p) = self.player.as_ref() else {
+            self.lan = Some(host);
+            return false;
+        };
+        let at = [p.position.x + 1.0, p.position.y, p.position.z];
+        let conn = crate::lan::guest::SYNTHETIC_CONN;
+        // The borrow ends with this statement, so `host` can be put back after it.
+        let already = host
+            .hub
+            .guests
+            .iter_mut()
+            .find(|g| g.conn == conn)
+            .map(|guest| {
+                guest.previous_position = guest.position;
+                guest.position = at;
+            })
+            .is_some();
+        if already {
+            self.lan = Some(host);
+            return true;
+        }
+        let entity_id = host
+            .hub
+            .guests
+            .iter()
+            .map(|g| g.entity_id)
+            .max()
+            .unwrap_or(0)
+            .saturating_add(1);
+        let guest = crate::lan::guest::Guest::synthetic("Volt", COMPANION_UUID, entity_id, at);
+        host.hub.guests.push(guest);
+        self.lan = Some(host);
+        true
+    }
+
+    /// Removes the companion from the world. Its guest is the one holding the
+    /// synthetic connection, so nothing else can be removed by mistake.
+    pub(super) fn companion_dismiss(&mut self) -> bool {
+        let Some(mut host) = self.lan.take() else {
+            return false;
+        };
+        let before = host.hub.guests.len();
+        host.hub
+            .guests
+            .retain(|g| g.conn != crate::lan::guest::SYNTHETIC_CONN);
+        let removed = host.hub.guests.len() != before;
+        self.lan = Some(host);
+        removed
+    }
+
+    /// A fresh guest with the same name and a full health bar: respawning is a
+    /// dismissal and a spawn, so no half-reset player state can survive.
+    pub(super) fn companion_respawn(&mut self) -> bool {
+        let _ = self.companion_dismiss();
+        self.companion_spawn()
+    }
+
+    /// Stage 1 brain: follow him, or hold. Runs every other tick, and only ever
+    /// moves the guest's own position, so the server sees an ordinary player.
+    fn companion_tick(&mut self) {
+        if self.ticks % 2 != 0 {
+            return;
+        }
+        let following = self.extras.volt.companion_follow;
+        let Some(mut host) = self.lan.take() else {
+            return;
+        };
+        let target = self
+            .player
+            .as_ref()
+            .map(|p| [p.position.x, p.position.y, p.position.z]);
+        let Some(target) = target else {
+            self.lan = Some(host);
+            return;
+        };
+        if let Some(guest) = host
+            .hub
+            .guests
+            .iter_mut()
+            .find(|g| g.conn == crate::lan::guest::SYNTHETIC_CONN)
+        {
+            if following {
+                let step = 0.30_f64;
+                let mut next = guest.position;
+                for k in 0..3 {
+                    let d = target[k] - guest.position[k];
+                    next[k] = guest.position[k] + d.clamp(-step, step);
+                }
+                // Stay two blocks away rather than walking into him.
+                let gap = ((target[0] - next[0]).powi(2) + (target[2] - next[2]).powi(2)).sqrt();
+                if gap > 2.0 {
+                    guest.previous_position = guest.position;
+                    guest.position = next;
+                }
+            }
+        }
+        self.lan = Some(host);
+    }
+
+    /// The companion's chat commands, through the same client hook as the rest.
+    pub(super) fn companion_command(&mut self, command: &str) -> bool {
+        let mut words = command.split_whitespace();
+        let Some(word) = words.next() else {
+            return false;
+        };
+        match word {
+            "جي" | "summon" => {
+                let spawned = self.companion_spawn();
+                self.companion_say(if spawned { "راني هنا" } else { "ما قدرتش نجيك" });
+                true
+            }
+            "رجع" | "respawn" => {
+                let back = self.companion_respawn();
+                self.companion_say(if back { "راني رجعت" } else { "ما قدرتش نرجع" });
+                true
+            }
+            "سير" | "dismiss" => {
+                let gone = self.companion_dismiss();
+                self.companion_say(if gone { "صافي، غادي نمشي" } else { "ما كنتش هنا" });
+                true
+            }
+            "تعال" | "follow" => {
+                self.extras.volt.companion_follow = true;
+                self.companion_say("جاي معاك");
+                true
+            }
+            "وقف" | "stop" => {
+                self.extras.volt.companion_follow = false;
+                self.companion_say("وقفت هنا");
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// A line from the companion: the model's answer when one arrives, the
+    /// canned line when the providers are all down.
+    fn companion_say(&mut self, canned: &str) {
+        let system = crate::lang::template(
+            "You are Volt, a companion player in a Minecraft world. Answer in Moroccan Darija, one short line, in character, and never invent anything about the game you were not told.",
+            &[],
+        );
+        let user = crate::lang::template(
+            "My health is {}. You are {}. Say one short line.",
+            &[
+                &self
+                    .player
+                    .as_ref()
+                    .map(|p| format!("{:.0}", p.health.health()))
+                    .unwrap_or_else(|| "?".to_owned()),
+                if self.extras.volt.companion_follow { "following" } else { "holding" },
+            ],
+        );
+        if !self.extras.volt.companion_voice.ask(system, user) {
+            self.volt_push_toast(canned.to_owned());
+        }
+    }
+
+    /// Picks up an answer when it arrives; never blocks the tick.
+    fn companion_poll(&mut self) {
+        if let Some(reply) = self.extras.volt.companion_voice.poll() {
+            let line = if reply.online {
+                reply.text
+            } else {
+                "ما عنديش الشبكة دابا".to_owned()
+            };
+            self.volt_push_toast(line);
         }
     }
 
