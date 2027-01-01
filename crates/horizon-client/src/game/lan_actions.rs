@@ -786,6 +786,7 @@ impl Game<'_> {
         play.swing = std::mem::replace(&mut self.swing, swing);
         std::mem::swap(&mut self.mount, &mut play.mount);
         self.container = container;
+        self.container_block = None;
         self.screen = screen;
         // A sign the guest's placement opened (SignBlock.openTextEdit).
         let guest_sign = std::mem::replace(&mut self.sign_edit, host_sign);

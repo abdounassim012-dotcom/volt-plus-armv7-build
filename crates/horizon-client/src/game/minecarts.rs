@@ -1590,6 +1590,7 @@ impl Game<'_> {
             .block_entities
             .insert(key, BlockEntity::Chest(c.items.clone()));
         self.container = Some(key);
+        self.container_block = None;
         self.screen = super::Screen::Inventory;
         self.capture(false);
         self.right = false;

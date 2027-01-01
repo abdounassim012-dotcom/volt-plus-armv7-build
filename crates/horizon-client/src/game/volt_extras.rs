@@ -96,21 +96,6 @@ pub(super) enum CompanionJob {
     Craft,
 }
 
-/// A villager's last known offers, keyed by where it stands and what it is (#154).
-pub(super) struct VillagerMemo {
-    pub pos: [i32; 3],
-    pub kind: String,
-    pub profession: String,
-    pub offers: Vec<horizon_client::merchant::MerchantOffer>,
-}
-
-/// What a container held the last time it was open (#155).
-pub(super) struct ContainerMemo {
-    pub pos: [i32; 3],
-    /// slot, item id, count.
-    pub slots: Vec<(u32, String, u32)>,
-}
-
 /// An item id as the HUD prints it: `oak_planks`.
 fn short_item(id: &str) -> String {
     id.strip_prefix("minecraft:").unwrap_or(id).replace('_', " ")
@@ -152,10 +137,7 @@ pub(super) struct VoltRuntimeState {
     pub auto_tool_tick: u64,
     /// #153: when a low-durability item was last called out.
     pub durab_warn_tick: u64,
-    /// #154: what each villager offered the last time it was opened.
-    pub villagers: Vec<VillagerMemo>,
-    /// #155: what each container held, and the last one he had open.
-    pub containers: Vec<ContainerMemo>,
+    /// #155: the last container he had open, and when it was read.
     pub container_last_pos: Option<[i32; 3]>,
     pub container_capture_tick: u64,
     /// #154: when the open trade screen was last read for its offers.
@@ -2769,26 +2751,52 @@ impl Game<'_> {
             )
         };
         let profession = profession.to_owned();
-        let offers = offers.to_vec();
-        if let Some(v) = self
-            .extras
-            .volt
-            .villagers
-            .iter_mut()
-            .find(|v| v.pos == pos && v.kind == kind)
-        {
-            v.profession = profession;
-            v.offers = offers;
+        // What the HUD will show, kept as plain data so it survives a restart.
+        let trades: Vec<horizon_client::extras::SavedTrade> = {
+            let items = self.items();
+            offers
+                .iter()
+                .take(12)
+                .map(|o| {
+                    let a = o.cost_a(items);
+                    horizon_client::extras::SavedTrade {
+                        a: horizon_client::extras::SavedStack {
+                            item: a.item.to_string(),
+                            count: a.count,
+                        },
+                        b: o.cost_b().map(|b| horizon_client::extras::SavedStack {
+                            item: b.item.to_string(),
+                            count: b.count,
+                        }),
+                        out: horizon_client::extras::SavedStack {
+                            item: o.result.item.to_string(),
+                            count: o.result.count,
+                        },
+                        out_of_stock: o.out_of_stock(),
+                    }
+                })
+                .collect()
+        };
+        if trades.is_empty() {
             return;
         }
-        self.extras.volt.villagers.push(VillagerMemo {
+        let saved = horizon_client::extras::SavedVillager {
             pos,
             kind,
             profession,
-            offers,
-        });
-        if self.extras.volt.villagers.len() > 64 {
-            self.extras.volt.villagers.remove(0);
+            trades,
+        };
+        let list = &mut self.settings.extras.volt.mine.villagers;
+        if let Some(v) = list
+            .iter_mut()
+            .find(|v| v.pos == pos && v.kind == saved.kind)
+        {
+            *v = saved;
+            return;
+        }
+        list.push(saved);
+        if list.len() > 64 {
+            list.remove(0);
         }
     }
 
@@ -2829,7 +2837,7 @@ impl Game<'_> {
             m.position.z.floor() as i32,
         ];
         let r = i32::from(cfg.radius.max(1));
-        let Some(memo) = self.extras.volt.villagers.iter().find(|v| {
+        let Some(memo) = self.settings.extras.volt.mine.villagers.iter().find(|v| {
             v.kind == m.kind.id
                 && (v.pos[0] - here[0]).abs() <= r
                 && (v.pos[1] - here[1]).abs() <= 3
@@ -2838,22 +2846,18 @@ impl Game<'_> {
             return;
         };
         let atlas = &self.gui.atlas;
-        let items = self.items();
         let mut lines: Vec<(String, bool)> = Vec::new();
-        for o in memo.offers.iter().take(8) {
-            let a = o.cost_a(items);
-            let mut price = format!("{} {}", a.count, short_item(&a.item));
-            if let Some(b) = o.cost_b() {
+        for t in memo.trades.iter().take(8) {
+            let mut price = format!("{} {}", t.a.count, short_item(&t.a.item));
+            if let Some(b) = &t.b {
                 price.push_str(&format!(" + {} {}", b.count, short_item(&b.item)));
             }
-            let ok = !o.out_of_stock()
-                && self.volt_carries(&a.item, a.count)
-                && o.cost_b().is_none_or(|b| self.volt_carries(&b.item, b.count));
-            let line = format!(
-                "{price} -> {} {}",
-                o.result.count,
-                short_item(&o.result.item)
-            );
+            let ok = !t.out_of_stock
+                && self.volt_carries(&t.a.item, t.a.count)
+                && t.b
+                    .as_ref()
+                    .is_none_or(|b| self.volt_carries(&b.item, b.count));
+            let line = format!("{price} -> {} {}", t.out.count, short_item(&t.out.item));
             lines.push((line, ok));
         }
         if lines.is_empty() {
@@ -2895,11 +2899,16 @@ impl Game<'_> {
 
     /// #155: keep what each container held the last time he had it open.
     fn volt_tick_container_memory(&mut self) {
-        let Some(pos) = self.container else {
+        let Some(open) = self.container else {
             self.extras.volt.container_last_pos = None;
+            self.container_block = None;
             return;
         };
-        let pos = [pos.0, pos.1, pos.2];
+        // A double chest and an ender chest have no block of their own in the
+        // menu, so the block he clicked is what the memory is keyed by.
+        let pos = self
+            .container_block
+            .map_or([open.0, open.1, open.2], |p| [p.0, p.1, p.2]);
         if self.extras.volt.container_last_pos == Some(pos)
             && self.ticks.saturating_sub(self.extras.volt.container_capture_tick) < 20
         {
@@ -2922,13 +2931,14 @@ impl Game<'_> {
         if items.is_empty() {
             return;
         }
-        if let Some(m) = self.extras.volt.containers.iter_mut().find(|m| m.pos == pos) {
+        let list = &mut self.settings.extras.volt.mine.containers;
+        if let Some(m) = list.iter_mut().find(|m| m.pos == pos) {
             m.slots = items;
             return;
         }
-        self.extras.volt.containers.push(ContainerMemo { pos, slots: items });
-        if self.extras.volt.containers.len() > 64 {
-            self.extras.volt.containers.remove(0);
+        list.push(horizon_client::extras::SavedContainer { pos, slots: items });
+        if list.len() > 64 {
+            list.remove(0);
         }
     }
 
@@ -2941,7 +2951,7 @@ impl Game<'_> {
         let Some(pos) = self.debug_block_hit() else {
             return;
         };
-        let Some(memo) = self.extras.volt.containers.iter().find(|m| m.pos == pos) else {
+        let Some(memo) = self.settings.extras.volt.mine.containers.iter().find(|m| m.pos == pos) else {
             return;
         };
         let atlas = &self.gui.atlas;

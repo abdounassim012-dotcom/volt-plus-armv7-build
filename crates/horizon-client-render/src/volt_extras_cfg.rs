@@ -2516,6 +2516,160 @@ pub struct MineConfig {
     pub durability: DurabilityReadoutConfig,
     pub villager: VillagerHelperConfig,
     pub container: ContainerMemoryConfig,
+    /// What each villager offered last time, kept across restarts.
+    pub villagers: Vec<SavedVillager>,
+    /// What each container held last time, kept across restarts.
+    pub containers: Vec<SavedContainer>,
+}
+
+/// One stack as a memory keeps it: the item id and how many.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SavedStack {
+    pub item: String,
+    pub count: u32,
+}
+impl SavedStack {
+    fn write(&self, s: &mut String) {
+        let _ = write!(s, "{}*{}", self.item, self.count);
+    }
+    fn parse(v: &str) -> Option<Self> {
+        let (item, count) = v.rsplit_once('*')?;
+        if item.is_empty() {
+            return None;
+        }
+        Some(Self {
+            item: item.to_owned(),
+            count: count.parse().ok()?,
+        })
+    }
+}
+
+/// One trade as a memory keeps it: what it costs, what it gives, and whether it
+/// had run out the last time it was seen.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SavedTrade {
+    pub a: SavedStack,
+    pub b: Option<SavedStack>,
+    pub out: SavedStack,
+    pub out_of_stock: bool,
+}
+impl SavedTrade {
+    fn write(&self, s: &mut String) {
+        self.a.write(s);
+        if let Some(b) = &self.b {
+            s.push('+');
+            b.write(s);
+        }
+        s.push('>');
+        self.out.write(s);
+        s.push(if self.out_of_stock { '!' } else { '.' });
+    }
+    fn parse(v: &str) -> Option<Self> {
+        let (rest, flag) = v.split_at(v.len().checked_sub(1)?);
+        let (cost, out) = rest.split_once('>')?;
+        let (a, b) = match cost.split_once('+') {
+            Some((a, b)) => (a, Some(b)),
+            None => (cost, None),
+        };
+        Some(Self {
+            a: SavedStack::parse(a)?,
+            b: match b {
+                Some(b) => Some(SavedStack::parse(b)?),
+                None => None,
+            },
+            out: SavedStack::parse(out)?,
+            out_of_stock: flag == "!",
+        })
+    }
+}
+
+/// A villager's remembered offers, by where it stands.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SavedVillager {
+    pub pos: [i32; 3],
+    pub kind: String,
+    pub profession: String,
+    pub trades: Vec<SavedTrade>,
+}
+impl SavedVillager {
+    /// `x,y,z|kind|profession|cost>out.|cost+b>out!`
+    pub fn to_line(&self) -> String {
+        let mut s = format!(
+            "{},{},{}|{}|{}|",
+            self.pos[0], self.pos[1], self.pos[2], self.kind, self.profession
+        );
+        for (i, t) in self.trades.iter().enumerate() {
+            if i > 0 {
+                s.push(';');
+            }
+            t.write(&mut s);
+        }
+        s
+    }
+    pub fn from_line(v: &str) -> Option<Self> {
+        let mut parts = v.splitn(4, '|');
+        let pos = parse_pos(parts.next()?)?;
+        let kind = parts.next()?.to_owned();
+        let profession = parts.next()?.to_owned();
+        let trades = parts
+            .next()?
+            .split(';')
+            .filter(|t| !t.is_empty())
+            .filter_map(SavedTrade::parse)
+            .collect();
+        Some(Self {
+            pos,
+            kind,
+            profession,
+            trades,
+        })
+    }
+}
+
+/// A container's remembered contents, by position.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SavedContainer {
+    pub pos: [i32; 3],
+    /// slot, item id, count.
+    pub slots: Vec<(u32, String, u32)>,
+}
+impl SavedContainer {
+    /// `x,y,z|slot:item*count;slot:item*count`
+    pub fn to_line(&self) -> String {
+        let mut s = format!("{},{},{}|", self.pos[0], self.pos[1], self.pos[2]);
+        for (i, (slot, item, count)) in self.slots.iter().enumerate() {
+            if i > 0 {
+                s.push(';');
+            }
+            let _ = write!(s, "{slot}:{item}*{count}");
+        }
+        s
+    }
+    pub fn from_line(v: &str) -> Option<Self> {
+        let (pos, slots) = v.split_once('|')?;
+        let slots = slots
+            .split(';')
+            .filter(|s| !s.is_empty())
+            .filter_map(|s| {
+                let (slot, rest) = s.split_once(':')?;
+                let (item, count) = rest.rsplit_once('*')?;
+                Some((slot.parse().ok()?, item.to_owned(), count.parse().ok()?))
+            })
+            .collect();
+        Some(Self {
+            pos: parse_pos(pos)?,
+            slots,
+        })
+    }
+}
+
+fn parse_pos(v: &str) -> Option<[i32; 3]> {
+    let mut it = v.split(',');
+    Some([
+        it.next()?.parse().ok()?,
+        it.next()?.parse().ok()?,
+        it.next()?.parse().ok()?,
+    ])
 }
 
 /// #152 Auto Tool: hold the best tool you carry for what you aim at.
@@ -3951,6 +4105,16 @@ impl VoltExtras {
             "cmem.hover" => {
                 self.mine.container.show_on_hover = flag(value, self.mine.container.show_on_hover)
             }
+            "mine.villager" => {
+                if let Some(v) = SavedVillager::from_line(value) {
+                    self.mine.villagers.push(v);
+                }
+            }
+            "mine.container" => {
+                if let Some(c) = SavedContainer::from_line(value) {
+                    self.mine.containers.push(c);
+                }
+            }
             "minimap.enabled" => self.minimap_mod.enabled = flag(value, self.minimap_mod.enabled),
             "minimap.rotate" => self.minimap_mod.rotate = flag(value, self.minimap_mod.rotate),
             "minimap.round" => self.minimap_mod.round = flag(value, self.minimap_mod.round),
@@ -4912,6 +5076,12 @@ impl VoltExtras {
                 bool_s(cm.enabled),
                 bool_s(cm.show_on_hover)
             );
+            for v in &self.mine.villagers {
+                let _ = writeln!(s, "volt.mine.villager:{}", v.to_line());
+            }
+            for c in &self.mine.containers {
+                let _ = writeln!(s, "volt.mine.container:{}", c.to_line());
+            }
         }
         for (server, password) in &self.auto_logins {
             let _ = writeln!(s, "volt.autologin.entry.{}:{}", server, password);

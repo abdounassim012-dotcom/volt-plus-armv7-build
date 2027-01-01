@@ -2221,6 +2221,10 @@ struct Game<'a> {
     last_quick_moved: Option<ItemStack>,
     /// Open container block entity, if any.
     container: Option<(i32, i32, i32)>,
+    /// The block he clicked to open it: a double chest and an ender chest have
+    /// no block of their own in the menu, so this is what the container memory
+    /// is keyed by (extras #155).
+    container_block: Option<(i32, i32, i32)>,
     /// Open workstation menu (enchanting table, anvil, ...).
     station: Option<stations::Station>,
     /// Status effects and thrown potions (game/potions.rs).
@@ -19305,6 +19309,7 @@ impl<'a> Game<'a> {
             last_inv_click: None,
             last_quick_moved: None,
             container: None,
+            container_block: None,
             station: None,
             potions: Default::default(),
             scratch_slot: None,

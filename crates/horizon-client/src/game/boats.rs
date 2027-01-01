@@ -1246,6 +1246,7 @@ impl Game<'_> {
             .block_entities
             .insert(key, horizon_client::containers::BlockEntity::Chest(items));
         self.container = Some(key);
+        self.container_block = None;
         self.screen = super::Screen::Inventory;
         self.capture(false);
         self.right = false;
