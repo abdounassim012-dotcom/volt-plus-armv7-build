@@ -520,7 +520,13 @@ impl Settings {
             model_customisation: self.file.model_customisation(),
             main_hand: i32::from(!self.main_hand_left),
             allows_listing: self.file.bool("allowServerListing"),
-            particle_status: i32::from(self.particles),
+            // ParticleStatus is a three-value enum on the server (0 all, 1
+            // decreased, 2 minimal) and a value outside it makes the whole
+            // client_information packet fail to decode, which the server
+            // reports as "Failed to decode packet serverbound/
+            // minecraft:client_information" and refuses the join. The local
+            // "off" mode (3) is sent as the closest value the server knows.
+            particle_status: i32::from(self.particles.min(2)),
             ..ClientInformation::new(view_distance)
         }
     }
