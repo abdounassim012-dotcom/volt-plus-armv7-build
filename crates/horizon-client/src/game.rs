@@ -8242,7 +8242,7 @@ impl Game<'_> {
                 && self.settings.extras.volt.crosshair_tweaks.always_visible
                 && matches!(
                     self.settings.extras.volt.crosshair_tweaks.style,
-                    crate::extras::CrosshairStyle::Vanilla
+                    horizon_client::extras::CrosshairStyle::Vanilla
                 );
             if (self.camera_type.first_person() || crosshair_third_person)
                 && (!spectator || cfg!(target_os = "android") || self.spectator_crosshair())
