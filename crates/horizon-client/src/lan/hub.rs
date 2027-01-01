@@ -839,6 +839,20 @@ impl Hub {
     /// ClientboundPlayerInfoUpdatePacket.createPlayerInitializing: every action.
     const INFO_ACTIONS: u8 = 0xFF;
 
+    /// The player list entry for a guest that joined without a connection of
+    /// its own (the companion): the same `PlayerInfoUpdate` a real join
+    /// broadcasts, so every client knows its name and draws its body.
+    pub fn announce_guest(&self, conn: u32) {
+        let Some(g) = self.guests.iter().find(|g| g.conn == conn) else {
+            return;
+        };
+        let entry = self.player_info(g.uuid, &g.name, g.game_mode, 0);
+        self.broadcast(&C::PlayerInfoUpdate(play::PlayerInfoUpdate {
+            actions: Self::INFO_ACTIONS,
+            entries: vec![entry],
+        }));
+    }
+
     // ---- joining -------------------------------------------------------
 
     /// `CommonPlayerSpawnInfo`, with the player's `portalCooldown`.

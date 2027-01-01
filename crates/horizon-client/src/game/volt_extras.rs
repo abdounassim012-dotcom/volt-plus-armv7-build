@@ -3130,6 +3130,9 @@ impl Game<'_> {
         // In the level the world is in, so the hub ticks it and the host sees it.
         guest.dimension = host.hub.config.dimension.clone();
         host.hub.guests.push(guest);
+        // Tell every client it exists: its body is in their entity stream, but
+        // without a player-list entry they have no name or skin to draw it with.
+        host.hub.announce_guest(conn);
         self.extras.volt.companion_follow = true;
         self.lan = Some(host);
         Ok(())
