@@ -73,6 +73,7 @@ fn companion_reason(reason: &str) -> &'static str {
         "no-world" => "ما عنديش سيرفر فهاد العالم باش نجيك فيه",
         "server-gone" => "السيرفر ديال العالم ما جاوبش",
         "no-anchor" => "ما لقيتكش فالعالم، عاود جي",
+        "no-block" => "ما شفتش بلوك قدامك",
         _ => "ما قدرتش نجيك",
     }
 }
@@ -89,6 +90,8 @@ pub(super) enum CompanionJob {
     Sleep,
     /// Keep mining wood nearby, picking up what it walks over.
     Gather,
+    /// Place the cells in `companion_build`, one at a time.
+    Build,
 }
 
 /// Runtime state for all 149 built-in Zemix Extras mods.
@@ -132,6 +135,9 @@ pub(super) struct VoltRuntimeState {
     /// Walk onto this block until this hub tick, so the drops of a dig go into
     /// its inventory (`guest_pickups` takes what it touches).
     pub companion_walk: Option<([i32; 3], u64)>,
+    /// The cells a build still has to place, and how far along it is.
+    pub companion_build: Vec<[i32; 3]>,
+    pub companion_build_at: usize,
     pub totem_pop_feed: VecDeque<(String, u64)>,
 
     /// Last tick's health, to see a hit land (#92..#94).
@@ -3315,6 +3321,37 @@ impl Game<'_> {
                 self.companion_say("غادي نقلب على سرير");
                 true
             }
+            "لبس" | "armor" => {
+                if !self.companion_here() {
+                    self.companion_say("ما رانيش هنا، قول جي");
+                    return true;
+                }
+                let worn = self.companion_wear_armor();
+                if worn == 0 {
+                    self.companion_tell("ما عنديش دروع نلبسهم");
+                } else {
+                    self.companion_say("لبست الدروع");
+                }
+                true
+            }
+            "ابني" | "build" => {
+                if !self.companion_here() {
+                    self.companion_say("ما رانيش هنا، قول جي");
+                    return true;
+                }
+                let shape = words.next().unwrap_or("خط");
+                let len: i32 = words.next().and_then(|n| n.parse().ok()).unwrap_or(5);
+                match self.companion_plan_build(shape, len.clamp(1, 16), aimed) {
+                    Ok(cells) => {
+                        self.extras.volt.companion_build = cells;
+                        self.extras.volt.companion_build_at = 0;
+                        self.extras.volt.companion_job = Some(CompanionJob::Build);
+                        self.companion_say("غادي نبني");
+                    }
+                    Err(reason) => self.companion_tell(companion_reason(reason)),
+                }
+                true
+            }
             "اجمع" | "gather" => {
                 if !self.companion_here() {
                     self.companion_say("ما رانيش هنا، قول جي");
@@ -3530,6 +3567,136 @@ impl Game<'_> {
             || name.ends_with("_hyphae")
     }
 
+    /// The armour slot an item belongs in: head, chest, legs, feet.
+    fn armor_slot_of(item: &str) -> Option<usize> {
+        if item.ends_with("_helmet") {
+            Some(0)
+        } else if item.ends_with("_chestplate") || item == "minecraft:elytra" {
+            Some(1)
+        } else if item.ends_with("_leggings") {
+            Some(2)
+        } else if item.ends_with("_boots") {
+            Some(3)
+        } else {
+            None
+        }
+    }
+
+    /// Where he stands: the local player, else the owner's guest.
+    fn companion_owner_pos(&self) -> Option<[f64; 3]> {
+        if let Some(p) = self.player.as_ref() {
+            return Some([p.position.x, p.position.y, p.position.z]);
+        }
+        let host = self.lan.as_ref()?;
+        let owner = host.hub.singleplayer_owner.unwrap_or(host.host_uuid);
+        host.hub
+            .guests
+            .iter()
+            .find(|g| g.uuid == owner)
+            .map(|g| g.position)
+    }
+
+    /// The cells of a line, a wall or a floor, starting in the empty space in
+    /// front of the face he clicked and running the way he is looking.
+    fn companion_plan_build(
+        &self,
+        shape: &str,
+        len: i32,
+        aimed: Option<Hit>,
+    ) -> Result<Vec<[i32; 3]>, &'static str> {
+        let Some(hit) = aimed else {
+            return Err("no-block");
+        };
+        let base = [
+            hit.pos[0] + hit.face[0],
+            hit.pos[1] + hit.face[1],
+            hit.pos[2] + hit.face[2],
+        ];
+        let Some(owner) = self.companion_owner_pos() else {
+            return Err("no-anchor");
+        };
+        let dx = f64::from(base[0]) + 0.5 - owner[0];
+        let dz = f64::from(base[2]) + 0.5 - owner[2];
+        let dir = if dx.abs() >= dz.abs() {
+            [if dx >= 0.0 { 1 } else { -1 }, 0, 0]
+        } else {
+            [0, 0, if dz >= 0.0 { 1 } else { -1 }]
+        };
+        let across = [-dir[2], 0, dir[0]];
+        let mut cells: Vec<[i32; 3]> = Vec::new();
+        match shape {
+            "حيط" | "wall" => {
+                for row in 0..2 {
+                    for k in 0..len {
+                        cells.push([
+                            base[0] + dir[0] * k,
+                            base[1] + row,
+                            base[2] + dir[2] * k,
+                        ]);
+                    }
+                }
+            }
+            "أرضية" | "floor" => {
+                for r in 0..len {
+                    for c in 0..len {
+                        cells.push([
+                            base[0] + dir[0] * c + across[0] * r,
+                            base[1],
+                            base[2] + dir[2] * c + across[2] * r,
+                        ]);
+                    }
+                }
+            }
+            _ => {
+                for k in 0..len {
+                    cells.push([base[0] + dir[0] * k, base[1], base[2] + dir[2] * k]);
+                }
+            }
+        }
+        // A build is a sentence, not a project: 64 blocks is the most it takes
+        // on in one go.
+        cells.truncate(64);
+        if cells.is_empty() {
+            return Err("no-block");
+        }
+        Ok(cells)
+    }
+
+    /// Put on the armour it carries, one piece per slot, through the same two
+    /// inventory clicks a player makes: pick the piece up, then click the slot.
+    fn companion_wear_armor(&mut self) -> usize {
+        let Some(mut host) = self.lan.take() else {
+            return 0;
+        };
+        let Some(gi) = host.hub.guests.iter().position(|g| {
+            g.conn == horizon_client::lan::guest::SYNTHETIC_CONN && !g.dead
+        }) else {
+            self.lan = Some(host);
+            return 0;
+        };
+        let mut worn = 0;
+        for slot in 0..4usize {
+            if host.hub.guests[gi].armor[slot].is_some() {
+                continue;
+            }
+            let Some(index) = host.hub.guests[gi].inventory.iter().position(|s| {
+                s.as_ref()
+                    .is_some_and(|s| Self::armor_slot_of(&s.item) == Some(slot))
+            }) else {
+                continue;
+            };
+            // The menu's slots: 36..44 the hotbar, 9..35 the inventory, 5..8
+            // the armour.
+            let from = (if index < 9 { 36 + index } else { index }) as i32;
+            if self.companion_inventory_click(&mut host, gi, from, 0, 0) {
+                self.companion_inventory_click(&mut host, gi, 5 + slot as i32, 0, 0);
+                worn += 1;
+            }
+        }
+        self.lan = Some(host);
+        worn
+    }
+
     /// Walk to a block and start digging it, or say it could not.
     fn companion_dig_block(
         &mut self,
@@ -3649,6 +3816,50 @@ impl Game<'_> {
                     None => {
                         self.extras.volt.companion_job = None;
                         self.companion_say("ما لقيتش سرير قريب");
+                    }
+                }
+            }
+            Some(CompanionJob::Build) => {
+                let cell = self
+                    .extras
+                    .volt
+                    .companion_build
+                    .get(self.extras.volt.companion_build_at)
+                    .copied();
+                let Some(cell) = cell else {
+                    self.extras.volt.companion_job = None;
+                    self.companion_tell("كملت البني");
+                    self.lan = Some(host);
+                    return;
+                };
+                // Each cell is placed against the one before it, which the
+                // server already put down.
+                let support = if self.extras.volt.companion_build_at == 0 {
+                    [cell[0], cell[1] - 1, cell[2]]
+                } else {
+                    self.extras.volt.companion_build[self.extras.volt.companion_build_at - 1]
+                };
+                if !self.companion_in_reach(&mut host, gi, support) {
+                    self.companion_step_toward(&mut host, gi, Self::companion_block_centre(cell));
+                } else {
+                    let face = [
+                        cell[0] - support[0],
+                        cell[1] - support[1],
+                        cell[2] - support[2],
+                    ];
+                    let point = [
+                        f64::from(support[0]) + 0.5,
+                        f64::from(support[1]) + 0.5,
+                        f64::from(support[2]) + 0.5,
+                    ];
+                    if self.guest_use_at(&mut host, conn, Hit { pos: support, face, point }, Hand::Main)
+                    {
+                        self.extras.volt.companion_build_at += 1;
+                    } else {
+                        let left = self.extras.volt.companion_build.len()
+                            - self.extras.volt.companion_build_at;
+                        self.extras.volt.companion_job = None;
+                        self.companion_tell(&format!("ما بقاش عندي بلوك، بقاو {left}"));
                     }
                 }
             }

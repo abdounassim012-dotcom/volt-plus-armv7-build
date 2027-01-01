@@ -206,6 +206,45 @@ impl Game<'_> {
         true
     }
 
+    /// A click the companion makes on its own inventory menu, with no client
+    /// packet behind it: the same `menu.click` a guest's click runs, with the
+    /// grid and the result kept on the guest as a client's would be.
+    pub(super) fn companion_inventory_click(
+        &mut self,
+        host: &mut LanHost,
+        gi: usize,
+        slot: i32,
+        button: i32,
+        input_id: i32,
+    ) -> bool {
+        let Some(conn) = host.hub.guests.get(gi).map(|g| g.conn) else {
+            return false;
+        };
+        if host.hub.guests[gi].spectator() {
+            return false;
+        }
+        let crafting = host.play.entry(conn).or_default();
+        let mut menu = crafting
+            .crafting
+            .inventory
+            .take()
+            .unwrap_or_else(|| Box::new(Menu::new(Kind::Inventory)));
+        let grid = host.hub.guests[gi].craft_grid.clone();
+        self.guest_menu_op(host, gi, &mut menu, |menu, env| {
+            for (k, s) in grid.into_iter().enumerate() {
+                menu.set_slot(env, 1 + k, s);
+            }
+            let _ = menu.click(env, slot, button, input(input_id));
+        });
+        let g = &mut host.hub.guests[gi];
+        for k in 0..4 {
+            g.craft_grid[k] = menu.slot(1 + k).cloned();
+        }
+        g.craft_result = menu.slot(0).cloned();
+        host.play.entry(conn).or_default().crafting.inventory = Some(menu);
+        true
+    }
+
     /// A click on the guest's open furnace, blast furnace, smoker or brewing stand:
     /// the host's `AbstractFurnaceMenu` (fuel slot, take-only result, quick moves by
     /// recipe and fuel) or `BrewingStandMenu` (one bottle per slot, ingredient and
