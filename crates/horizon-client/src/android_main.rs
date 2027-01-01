@@ -22,6 +22,8 @@ mod autologin;
 // `crate::lang` must resolve from this crate root too: android_lib.rs is the
 // horizon-android root, and lib.rs (which re-exports lang) is not compiled there.
 pub use horizon_client::lang;
+mod companion_chat;
+mod lan;
 #[rustfmt::skip]
 #[allow(dead_code)]
 #[path = "../../../launcher/src/browser.rs"]
