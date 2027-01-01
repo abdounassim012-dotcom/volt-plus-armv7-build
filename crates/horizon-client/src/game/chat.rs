@@ -656,6 +656,7 @@ impl Game<'_> {
         self.ui.chat_draft_shown = false;
         self.ui.chat_screen = None;
         self.ui.chat_commands_open = false;
+        self.extras.volt.rename_waypoint = None;
         self.ui.chat.reset_scroll();
         if self.screen == Screen::Chat {
             self.screen = Screen::Playing;
@@ -908,6 +909,17 @@ impl Game<'_> {
     /// a chat line. The Chat option's restrictions stop the message here too,
     /// so a control-socket `chat` cannot send what the player's setting hides.
     pub(super) fn handle_chat_input(&mut self, message: &str) {
+        // A waypoint being renamed: this line is its new name, not a message.
+        if let Some(idx) = self.extras.volt.rename_waypoint.take() {
+            let name = message.trim();
+            if !name.is_empty()
+                && let Some(wp) = self.extras.volt.waypoints.get_mut(idx)
+            {
+                wp.name = name.to_owned();
+                self.volt_push_toast(crate::lang::template("Renamed to {}", &[name]));
+            }
+            return;
+        }
         let message = normalize_chat_message(message);
         if message.is_empty() || !self.chat_abilities().allows(&message) {
             return;

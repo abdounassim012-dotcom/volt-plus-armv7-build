@@ -771,6 +771,16 @@ fn base_mod_setting_rows(v: &VoltExtras, idx: u8) -> Vec<SettingRow> {
                 c.show_on_hover,
             )]
         }
+        156 => {
+            let c = &v.mine.hud_bar;
+            vec![
+                r_val("HUD Corner", "Corner the line sits in", c.corner.label().to_owned()),
+                r_tog("Show FPS", "Frames per second", c.fps),
+                r_tog("Show Ping", "Milliseconds to the server", c.ping),
+                r_tog("Show Coordinates", "Your position", c.coords),
+                r_tog("Show Time", "The in-game clock", c.time),
+            ]
+        }
         55 => {
             let c = &v.potion_hud;
             vec![
@@ -1319,6 +1329,12 @@ pub fn click_mod_setting_row(v: &mut VoltExtras, idx: u8, row: usize) -> Option<
         }
 
         (155, 0) => v.mine.container.show_on_hover = !v.mine.container.show_on_hover,
+
+        (156, 0) => v.mine.hud_bar.corner = v.mine.hud_bar.corner.next(),
+        (156, 1) => v.mine.hud_bar.fps = !v.mine.hud_bar.fps,
+        (156, 2) => v.mine.hud_bar.ping = !v.mine.hud_bar.ping,
+        (156, 3) => v.mine.hud_bar.coords = !v.mine.hud_bar.coords,
+        (156, 4) => v.mine.hud_bar.time = !v.mine.hud_bar.time,
 
 
         (15, 0) => v.auto_sprint.show_indicator = !v.auto_sprint.show_indicator,

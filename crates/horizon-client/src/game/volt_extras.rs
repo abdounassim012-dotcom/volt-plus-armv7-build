@@ -101,6 +101,22 @@ fn short_item(id: &str) -> String {
     id.strip_prefix("minecraft:").unwrap_or(id).replace('_', " ")
 }
 
+/// A dimension as the extras file keeps it: 0 overworld, 1 nether, 2 end.
+fn dim_index(d: Dim) -> u8 {
+    match d {
+        Dim::Overworld => 0,
+        Dim::Nether => 1,
+        Dim::End => 2,
+    }
+}
+fn dim_from_index(i: u8) -> Dim {
+    match i {
+        1 => Dim::Nether,
+        2 => Dim::End,
+        _ => Dim::Overworld,
+    }
+}
+
 /// Runtime state for all 149 built-in Zemix Extras mods.
 #[derive(Default)]
 pub(super) struct VoltRuntimeState {
@@ -140,6 +156,12 @@ pub(super) struct VoltRuntimeState {
     /// #155: the last container he had open, and when it was read.
     pub container_last_pos: Option<[i32; 3]>,
     pub container_capture_tick: u64,
+    /// #9: the waypoint the arrow points at, and the one being renamed.
+    pub active_waypoint: Option<usize>,
+    pub rename_waypoint: Option<usize>,
+    /// The saved spots have been read from the extras file once.
+    pub waypoints_loaded: bool,
+    pub waypoints_sync_tick: u64,
     /// #154: when the open trade screen was last read for its offers.
     pub villager_tick: u64,
     /// Whether the last ping reading was over the warning threshold (#150).
@@ -1276,6 +1298,30 @@ impl Game<'_> {
             }
             VoltQuickAction::SwapChestElytra => self.volt_swap_chestplate_elytra(),
             VoltQuickAction::QuickOffhandTotem => self.volt_quick_offhand_totem(),
+            VoltQuickAction::SelectWaypoint(idx) => {
+                let name = self
+                    .extras
+                    .volt
+                    .waypoints
+                    .get(idx)
+                    .map(|w| w.name.clone());
+                if let Some(name) = name {
+                    self.extras.volt.active_waypoint = Some(idx);
+                    self.volt_push_toast(crate::lang::template("Tracking {}", &[&name]));
+                }
+            }
+            VoltQuickAction::RenameWaypoint(idx) => {
+                let name = self
+                    .extras
+                    .volt
+                    .waypoints
+                    .get(idx)
+                    .map(|w| w.name.clone());
+                if let Some(name) = name {
+                    self.extras.volt.rename_waypoint = Some(idx);
+                    self.open_chat(&name);
+                }
+            }
             VoltQuickAction::AddWaypointHere => {
                 let count = self.extras.volt.waypoints.len() + 1;
                 self.volt_add_waypoint(&crate::lang::template("WP #{}", &[&count.to_string()]), false);
@@ -2330,6 +2376,8 @@ impl Game<'_> {
         if self.settings.extras.volt.mine.container.enabled {
             self.volt_tick_container_memory();
         }
+        // #9: the saved spots live in the extras file.
+        self.volt_sync_waypoints();
         // #154: a server sends the offers after the screen opens, so read them
         // from the open trade screen now and then.
         if self.settings.extras.volt.mine.villager.enabled
@@ -2998,6 +3046,177 @@ impl Game<'_> {
                 rgba(205, 205, 210, 255),
                 true,
             );
+        }
+    }
+
+    // =========================================================================
+    // 6c. The HUD bar (#156) and the waypoint arrow (#9)
+    // =========================================================================
+
+    /// #156: one small line with the numbers he wants in a corner.
+    fn draw_hud_bar(&self, batch: &mut HudBatch, wi: i32, hi: i32) {
+        let cfg = &self.settings.extras.volt.mine.hud_bar;
+        if !cfg.enabled {
+            return;
+        }
+        let atlas = &self.gui.atlas;
+        let mut parts: Vec<String> = Vec::new();
+        if cfg.fps {
+            parts.push(format!("{:.0} fps", self.fps));
+        }
+        if cfg.ping
+            && let Some(ms) = self.debug_charts.ping.latest()
+        {
+            parts.push(format!("{ms} ms"));
+        }
+        if cfg.coords
+            && let Some(p) = self.player.as_ref()
+        {
+            parts.push(format!(
+                "{:.0} {:.0} {:.0}",
+                p.position.x, p.position.y, p.position.z
+            ));
+        }
+        if cfg.time {
+            let t = self.world.day_time.rem_euclid(24000);
+            let hours = (t / 1000 + 6).rem_euclid(24);
+            let minutes = (t % 1000) * 60 / 1000;
+            parts.push(format!("{hours:02}:{minutes:02}"));
+        }
+        if parts.is_empty() {
+            return;
+        }
+        let line = parts.join("  ·  ");
+        let w = HudBatch::text_width(atlas, &line);
+        let (x, y) = Self::corner_xy(cfg.corner, wi, hi, w + 8.0, 13.0, 2.0);
+        batch.fill(atlas, x, y, w + 8.0, 13.0, rgba(16, 18, 24, 150));
+        batch.text(atlas, &line, x + 4.0, y + 2.5, rgba(235, 240, 250, 255), true);
+    }
+
+    /// #9: an arrow to the waypoint he picked, and a plain line when he is
+    /// already looking at it.
+    fn draw_waypoint_arrow_hud(&self, batch: &mut HudBatch, wi: i32, hi: i32) {
+        if !self.settings.extras.volt.waypoints.enabled {
+            return;
+        }
+        let Some(wp) = self
+            .extras
+            .volt
+            .active_waypoint
+            .and_then(|i| self.extras.volt.waypoints.get(i))
+        else {
+            return;
+        };
+        let Some(p) = self.player.as_ref() else {
+            return;
+        };
+        let atlas = &self.gui.atlas;
+        let cx = wi as f32 * 0.5;
+        let cy = hi as f32 * 0.5;
+        if wp.dim != self.dim {
+            let line = format!("{} · another dimension", wp.name);
+            let w = HudBatch::text_width(atlas, &line);
+            batch.text(
+                atlas,
+                &line,
+                cx - w * 0.5,
+                cy + 16.0,
+                rgba(255, 214, 96, 255),
+                true,
+            );
+            return;
+        }
+        let dx = wp.pos[0] - p.position.x;
+        let dz = wp.pos[2] - p.position.z;
+        let dy = wp.pos[1] - (p.position.y + 1.62);
+        let dist = (dx * dx + dy * dy + dz * dz).sqrt();
+        let yaw = f64::from(self.yaw).to_radians();
+        let (sin_y, cos_y) = (yaw.sin(), yaw.cos());
+        // Forward is (-sin, cos) and right is (-cos, -sin) in the player's frame.
+        let right = dx * -cos_y + dz * -sin_y;
+        let forward = dx * -sin_y + dz * cos_y;
+        let angle = right.atan2(forward) as f32;
+        let line = format!("{} · {:.0} m", wp.name, dist);
+        if angle.abs() < 0.15 {
+            // Straight ahead: say so, no arrow needed.
+            let w = HudBatch::text_width(atlas, &line);
+            batch.text(
+                atlas,
+                &line,
+                cx - w * 0.5,
+                cy + 16.0,
+                rgba(150, 235, 165, 255),
+                true,
+            );
+            return;
+        }
+        let (sx, sy) = (angle.sin(), angle.cos());
+        let col = rgba(105, 225, 255, 235);
+        for k in 1..=3 {
+            let f = k as f32;
+            let px = cx + sx * (14.0 + f * 6.0);
+            let py = cy - sy * (14.0 + f * 6.0);
+            let size = 5.0 - f;
+            batch.fill(atlas, px - size * 0.5, py - size * 0.5, size, size, col);
+        }
+        let tw = HudBatch::text_width(atlas, &line);
+        batch.text(
+            atlas,
+            &line,
+            cx + sx * 44.0 - tw * 0.5,
+            cy - sy * 44.0 - 6.0,
+            rgba(215, 235, 255, 255),
+            true,
+        );
+    }
+
+    /// #9: the saved spots come from the extras file, and go back to it.
+    fn volt_sync_waypoints(&mut self) {
+        if !self.extras.volt.waypoints_loaded {
+            self.extras.volt.waypoints_loaded = true;
+            self.extras.volt.waypoints = self
+                .settings
+                .extras
+                .volt
+                .mine
+                .waypoints
+                .iter()
+                .map(|w| VoltWaypoint {
+                    name: w.name.clone(),
+                    pos: [
+                        f64::from(w.pos[0]) / 1000.0,
+                        f64::from(w.pos[1]) / 1000.0,
+                        f64::from(w.pos[2]) / 1000.0,
+                    ],
+                    dim: dim_from_index(w.dim),
+                    is_death: w.is_death,
+                    color: w.color,
+                })
+                .collect();
+        }
+        if self.ticks.saturating_sub(self.extras.volt.waypoints_sync_tick) < 40 {
+            return;
+        }
+        self.extras.volt.waypoints_sync_tick = self.ticks;
+        let saved: Vec<horizon_client::extras::SavedWaypoint> = self
+            .extras
+            .volt
+            .waypoints
+            .iter()
+            .map(|w| horizon_client::extras::SavedWaypoint {
+                name: w.name.clone(),
+                pos: [
+                    (w.pos[0] * 1000.0).round() as i32,
+                    (w.pos[1] * 1000.0).round() as i32,
+                    (w.pos[2] * 1000.0).round() as i32,
+                ],
+                dim: dim_index(w.dim),
+                is_death: w.is_death,
+                color: w.color,
+            })
+            .collect();
+        if self.settings.extras.volt.mine.waypoints != saved {
+            self.settings.extras.volt.mine.waypoints = saved;
         }
     }
 
@@ -5057,6 +5276,8 @@ impl Game<'_> {
         self.draw_durability_hud(batch, wi, hi);
         self.draw_villager_helper_hud(batch, wi, hi);
         self.draw_container_memory_hud(batch, wi, hi);
+        self.draw_hud_bar(batch, wi, hi);
+        self.draw_waypoint_arrow_hud(batch, wi, hi);
         self.draw_pvp_pills_hud(batch, wi, hi);
         self.draw_pass3_pills_hud(batch, wi, hi);
         self.draw_quick_strip_and_toast(batch, wi, hi, next_center_y);

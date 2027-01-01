@@ -2628,9 +2628,21 @@ impl TouchUi {
                 let del_r = [mdx + mdw - 68.0, ry + 7.0, 54.0, 26.0];
                 let share_r = [del_r[0] - 54.0, ry + 7.0, 48.0, 26.0];
                 let col_r = [share_r[0] - 32.0, ry + 7.0, 26.0, 26.0];
+                let trk_r = [col_r[0] - 46.0, ry + 7.0, 42.0, 26.0];
+                let ren_r = [trk_r[0] - 46.0, ry + 7.0, 42.0, 26.0];
                 if inside(del_r) {
                     return Some(InGameMenuAction::VoltQuickAction(
                         crate::extras::VoltQuickAction::DeleteWaypoint(wp_idx),
+                    ));
+                }
+                if inside(trk_r) {
+                    return Some(InGameMenuAction::VoltQuickAction(
+                        crate::extras::VoltQuickAction::SelectWaypoint(wp_idx),
+                    ));
+                }
+                if inside(ren_r) {
+                    return Some(InGameMenuAction::VoltQuickAction(
+                        crate::extras::VoltQuickAction::RenameWaypoint(wp_idx),
                     ));
                 }
                 if inside(share_r) {
@@ -6917,8 +6929,10 @@ impl TouchUi {
                     let del_r = [mdx + mdw - 68.0, ry + 7.0, 54.0, 26.0];
                     let share_r = [del_r[0] - 54.0, ry + 7.0, 48.0, 26.0];
                     let col_r = [share_r[0] - 32.0, ry + 7.0, 26.0, 26.0];
+                    let trk_r = [col_r[0] - 46.0, ry + 7.0, 42.0, 26.0];
+                    let ren_r = [trk_r[0] - 46.0, ry + 7.0, 42.0, 26.0];
                     let tx = mdx + 40.0;
-                    let tw = (col_r[0] - tx - 8.0).max(40.0);
+                    let tw = (ren_r[0] - tx - 8.0).max(40.0);
                     let tag = if wp.is_death { " [Death]" } else { "" };
                     ui.text_clipped(
                         Face::SemiBold,
@@ -6943,6 +6957,12 @@ impl TouchUi {
                     );
                     ui.rounded(col_r[0], col_r[1], col_r[2], col_r[3], 7.0, wp.color);
                     ui.border(col_r[0], col_r[1], col_r[2], col_r[3], 7.0, border_c);
+                    ui.rounded(trk_r[0], trk_r[1], trk_r[2], trk_r[3], 7.0, card_sel);
+                    ui.border(trk_r[0], trk_r[1], trk_r[2], trk_r[3], 7.0, border_c);
+                    ui.centered_fit(Face::Medium, 8.6, trk_r, text_c, "Track");
+                    ui.rounded(ren_r[0], ren_r[1], ren_r[2], ren_r[3], 7.0, card_bg);
+                    ui.border(ren_r[0], ren_r[1], ren_r[2], ren_r[3], 7.0, border_c);
+                    ui.centered_fit(Face::Medium, 8.6, ren_r, text_c, "Name");
                     ui.rounded(share_r[0], share_r[1], share_r[2], share_r[3], 7.0, card_sel);
                     ui.border(share_r[0], share_r[1], share_r[2], share_r[3], 7.0, border_c);
                     ui.centered_fit(Face::Medium, 8.6, share_r, text_c, "Share");
