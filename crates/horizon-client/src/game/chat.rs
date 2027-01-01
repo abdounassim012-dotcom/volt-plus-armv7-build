@@ -894,6 +894,10 @@ impl Game<'_> {
             {
                 return;
             }
+            // A plain line is also something the companion hears.
+            if !message.starts_with('/') {
+                self.companion_heard(&message);
+            }
             self.send_chat(&message);
             return;
         }
@@ -921,6 +925,7 @@ impl Game<'_> {
                 self.mods_chat(&line);
             }
             self.lan_host_chat(&message);
+            self.companion_heard(&message);
             self.mod_player_chat(super::server_mods::Who::Local, &message);
         }
     }

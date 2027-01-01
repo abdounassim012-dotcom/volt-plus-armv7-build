@@ -325,7 +325,7 @@ impl Guest {
     /// being hit by mobs - is an ordinary guest's.
     pub fn synthetic(name: &str, uuid: u128, entity_id: i32, position: [f64; 3]) -> Self {
         let (sender, _receiver) = std::sync::mpsc::channel();
-        Self::new(
+        let mut guest = Self::new(
             Joined {
                 conn: SYNTHETIC_CONN,
                 uuid,
@@ -343,7 +343,12 @@ impl Guest {
             entity_id,
             position,
             10,
-        )
+        );
+        // A placed, loaded player: the host's client draws it with a name tag
+        // and a face in the tab list, and the hub ticks it like any guest.
+        guest.placed = true;
+        guest.loaded = true;
+        guest
     }
 
     pub fn new(j: Joined, entity_id: i32, position: [f64; 3], view_distance: i32) -> Self {

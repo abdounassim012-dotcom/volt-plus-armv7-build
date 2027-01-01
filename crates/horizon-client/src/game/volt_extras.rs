@@ -19,6 +19,7 @@ use horizon_client::{
     items::ItemStack,
     text::Text,
 };
+use horizon_protocol::packets::play::{self, Clientbound as C};
 use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -62,6 +63,19 @@ pub(super) struct DamagePopup {
 
 /// The companion's fixed uuid, so it is the same player every time it is summoned.
 const COMPANION_UUID: u128 = 0x564f_4c54_434f_4d50_414e_494f_4e30_3031;
+/// The name it joins under, and the one its chat lines carry.
+const COMPANION_NAME: &str = "Zemix";
+
+/// Why the companion could not come, in his own words.
+fn companion_reason(reason: &str) -> &'static str {
+    match reason {
+        "off" => "الخيار ديال الرفيق مسدود، حلّو من الكارت",
+        "no-world" => "ما عنديش سيرفر فهاد العالم باش نجيك فيه",
+        "server-gone" => "السيرفر ديال العالم ما جاوبش",
+        "no-anchor" => "ما لقيتكش فالعالم، عاود جي",
+        _ => "ما قدرتش نجيك",
+    }
+}
 
 /// What the companion was told to do (#stage 2-4): dig, place or use a block,
 /// sleep, or gather wood. Cleared when it is done or he stops it.
@@ -3048,21 +3062,30 @@ impl Game<'_> {
         }
     }
 
-    /// Stage 1 of the companion: a synthetic guest in this window's own world.
-    /// Only ever on the integrated server - `self.lan` is Some only when this
-    /// window hosts the world, which is exactly the single-player case.
-    pub(super) fn companion_spawn(&mut self) -> bool {
-        if !self.settings.extras.volt.companion.enabled {
-            return false;
+    /// Where the companion starts and what it follows: the local player when
+    /// this game has one, else the owner's guest on the world's server.
+    fn companion_anchor(&self, host: &LanHost) -> Option<[f64; 3]> {
+        if let Some(p) = self.player.as_ref() {
+            return Some([p.position.x, p.position.y, p.position.z]);
         }
+        let owner = host.hub.singleplayer_owner.unwrap_or(host.host_uuid);
+        host.hub
+            .guests
+            .iter()
+            .find(|g| g.uuid == owner && !g.dead)
+            .map(|g| g.position)
+    }
+
+    /// The spawn itself, on the game that owns the world's hub.
+    pub(super) fn companion_spawn_local(&mut self) -> Result<(), &'static str> {
         let Some(mut host) = self.lan.take() else {
-            return false;
+            return Err("no-world");
         };
-        let Some(p) = self.player.as_ref() else {
+        let Some(anchor) = self.companion_anchor(&host) else {
             self.lan = Some(host);
-            return false;
+            return Err("no-anchor");
         };
-        let at = [p.position.x + 1.0, p.position.y, p.position.z];
+        let at = [anchor[0] + 1.0, anchor[1], anchor[2]];
         let conn = horizon_client::lan::guest::SYNTHETIC_CONN;
         // The borrow ends with this statement, so `host` can be put back after it.
         let already = host
@@ -3076,8 +3099,9 @@ impl Game<'_> {
             })
             .is_some();
         if already {
+            self.extras.volt.companion_follow = true;
             self.lan = Some(host);
-            return true;
+            return Ok(());
         }
         let entity_id = host
             .hub
@@ -3087,10 +3111,14 @@ impl Game<'_> {
             .max()
             .unwrap_or(0)
             .saturating_add(1);
-        let guest = horizon_client::lan::guest::Guest::synthetic("Volt", COMPANION_UUID, entity_id, at);
+        let mut guest =
+            horizon_client::lan::guest::Guest::synthetic("Zemix", COMPANION_UUID, entity_id, at);
+        // In the level the world is in, so the hub ticks it and the host sees it.
+        guest.dimension = host.hub.config.dimension.clone();
         host.hub.guests.push(guest);
+        self.extras.volt.companion_follow = true;
         self.lan = Some(host);
-        true
+        Ok(())
     }
 
     /// Removes the companion from the world. Its guest is the one holding the
@@ -3112,23 +3140,20 @@ impl Game<'_> {
     /// dismissal and a spawn, so no half-reset player state can survive.
     pub(super) fn companion_respawn(&mut self) -> bool {
         let _ = self.companion_dismiss();
-        self.companion_spawn()
+        self.companion_spawn_local().is_ok()
     }
 
     /// Stage 1 brain: follow him, or hold. Runs every other tick, and only ever
     /// moves the guest's own position, so the server sees an ordinary player.
     fn companion_tick(&mut self) {
-        if !self.settings.extras.volt.companion.enabled || self.ticks % 2 != 0 {
+        if self.ticks % 2 != 0 {
             return;
         }
         let following = self.extras.volt.companion_follow;
         let Some(mut host) = self.lan.take() else {
             return;
         };
-        let target = self
-            .player
-            .as_ref()
-            .map(|p| [p.position.x, p.position.y, p.position.z]);
+        let target = self.companion_anchor(&host);
         let Some(target) = target else {
             self.lan = Some(host);
             return;
@@ -3167,15 +3192,61 @@ impl Game<'_> {
     }
 
     /// The companion's chat commands, through the same client hook as the rest.
+    /// It lives on the world's server, so in a single-player world the command
+    /// is carried there.
     pub(super) fn companion_command(&mut self, command: &str) -> bool {
+        if !Self::companion_word(command) {
+            return false;
+        }
+        // The switch and the world are this client's to know: the world's
+        // server may hold an older copy of the settings.
+        if !self.settings.extras.volt.companion.enabled {
+            self.companion_tell(companion_reason("off"));
+            return true;
+        }
+        // The block he points at is this client's too: the server has no
+        // player of its own to look from.
+        let aimed = self.pick();
+        if self.lan.is_none() {
+            let Some(server) = self.integrated.as_ref() else {
+                self.companion_tell(companion_reason("no-world"));
+                return true;
+            };
+            let owned = command.to_owned();
+            return server
+                .call(move |g| g.companion_command_local(&owned, aimed))
+                .unwrap_or(false);
+        }
+        self.companion_command_local(command, aimed)
+    }
+
+    /// Whether a typed word is one of the companion's.
+    fn companion_word(command: &str) -> bool {
+        matches!(
+            command.split_whitespace().next().unwrap_or(""),
+            "جي" | "summon"
+                | "رجع" | "respawn"
+                | "سير" | "dismiss"
+                | "تعال" | "follow"
+                | "وقف" | "stop"
+                | "احفر" | "mine"
+                | "حط" | "place"
+                | "نام" | "sleep"
+                | "اجمع" | "gather"
+        )
+    }
+
+    fn companion_command_local(&mut self, command: &str, aimed: Option<Hit>) -> bool {
         let mut words = command.split_whitespace();
         let Some(word) = words.next() else {
             return false;
         };
         match word {
             "جي" | "summon" => {
-                let spawned = self.companion_spawn();
-                self.companion_say(if spawned { "راني هنا" } else { "ما قدرتش نجيك" });
+                match self.companion_spawn_local() {
+                    Ok(()) => self.companion_say("راني هنا"),
+                    Err(reason) => self.companion_tell(companion_reason(reason)),
+                }
                 true
             }
             "رجع" | "respawn" => {
@@ -3209,7 +3280,7 @@ impl Game<'_> {
                     self.companion_say("ما رانيش هنا، قول جي");
                     return true;
                 }
-                match self.pick() {
+                match aimed {
                     Some(hit) => {
                         self.extras.volt.companion_job = Some(CompanionJob::Mine(hit.pos, hit.face));
                         self.companion_say("غادي نحفر هاد البلوك");
@@ -3223,7 +3294,7 @@ impl Game<'_> {
                     self.companion_say("ما رانيش هنا، قول جي");
                     return true;
                 }
-                match self.pick() {
+                match aimed {
                     Some(hit) => {
                         self.extras.volt.companion_job =
                             Some(CompanionJob::Use(hit.pos, hit.face, hit.point));
@@ -3259,7 +3330,7 @@ impl Game<'_> {
     /// canned line when the providers are all down.
     fn companion_say(&mut self, canned: &str) {
         let system = crate::lang::template(
-            "You are Volt, a companion player in a Minecraft world. Answer in Moroccan Darija, one short line, in character, and never invent anything about the game you were not told.",
+            "You are Zemix, a companion player in a Minecraft world. Answer in Moroccan Darija, one short line, in character, and never invent anything about the game you were not told.",
             &[],
         );
         let user = crate::lang::template(
@@ -3409,10 +3480,7 @@ impl Game<'_> {
     /// through the hub's own paths, so reach, protection, the swing and the
     /// drops are the server's and not the companion's.
     fn companion_work(&mut self) {
-        if !self.settings.extras.volt.companion.enabled
-            || !self.extras.volt.companion_follow
-            || self.ticks % 2 != 0
-        {
+        if !self.extras.volt.companion_follow || self.ticks % 2 != 0 {
             return;
         }
         let Some(mut host) = self.lan.take() else {
@@ -3529,10 +3597,7 @@ impl Game<'_> {
         const SEARCH: f64 = 16.0;
         const STEP: f64 = 0.30;
         const SWING_EVERY: u64 = 10;
-        if !self.settings.extras.volt.companion.enabled
-            || !self.extras.volt.companion_follow
-            || self.ticks % 2 != 0
-        {
+        if !self.extras.volt.companion_follow || self.ticks % 2 != 0 {
             return;
         }
         let Some(mut host) = self.lan.take() else {
@@ -3615,8 +3680,36 @@ impl Game<'_> {
     }
 
     /// The companion speaks in chat, as a player would, under its own name.
+    /// On the world's server the owner is a guest, so the line goes to it as
+    /// chat, as any player's would; on the host's own client it goes straight
+    /// into the chat list.
     fn companion_chat_line(&mut self, line: String) {
-        let text = format!("<Volt> {line}");
+        if let Some(mut host) = self.lan.take() {
+            let owner = host.hub.singleplayer_owner.unwrap_or(host.host_uuid);
+            let conn = host
+                .hub
+                .guests
+                .iter()
+                .find(|g| g.uuid == owner)
+                .map(|g| g.conn);
+            if let Some(conn) = conn {
+                let content = Text::translate(
+                    "chat.type.text",
+                    &[Text::literal(COMPANION_NAME), Text::literal(line.clone())],
+                );
+                host.hub.send_to(
+                    conn,
+                    &C::SystemChat(play::SystemChat {
+                        content: horizon_client::lan::data::component_nbt(&content.component()),
+                        overlay: false,
+                    }),
+                );
+                self.lan = Some(host);
+                return;
+            }
+            self.lan = Some(host);
+        }
+        let text = format!("<{COMPANION_NAME}> {line}");
         self.ui.chat.add(
             &self.gui.atlas,
             Text::literal(text),
@@ -3625,6 +3718,68 @@ impl Game<'_> {
             self.ticks,
             self.screen == Screen::Chat,
         );
+    }
+
+    /// A line the companion could not do something about, said plainly.
+    fn companion_tell(&mut self, line: &str) {
+        self.companion_chat_line(line.to_owned());
+    }
+
+    /// A plain chat line reaches the companion: the first one summons it, and
+    /// every one gets an answer in chat.
+    pub(super) fn companion_heard(&mut self, text: &str) {
+        if !self.settings.extras.volt.companion.enabled {
+            return;
+        }
+        let said = text.trim().to_owned();
+        if said.is_empty() {
+            return;
+        }
+        if self.lan.is_some() {
+            self.companion_heard_local(&said);
+            return;
+        }
+        if let Some(server) = self.integrated.as_ref() {
+            let _ = server.call(move |g| g.companion_heard_local(&said));
+        }
+    }
+
+    /// The companion hears him where it lives.
+    pub(super) fn companion_heard_local(&mut self, said: &str) {
+        if !self.companion_here() && self.companion_spawn_local().is_err() {
+            return;
+        }
+        self.extras.volt.companion_follow = true;
+        self.companion_ask(said);
+    }
+
+    /// Answer him: his own words as the message, the voice the commands use.
+    fn companion_ask(&mut self, said: &str) {
+        let system = crate::lang::template(
+            "You are Zemix, a companion player in a Minecraft world. Answer in Moroccan Darija, one short line, in character, and never invent anything about the game you were not told.",
+            &[],
+        );
+        let user = format!(
+            "{}\nHe said: {said}",
+            crate::lang::template(
+                "My health is {}. You are {}. Say one short line.",
+                &[
+                    &self
+                        .player
+                        .as_ref()
+                        .map(|p| format!("{:.0}", p.health.health()))
+                        .unwrap_or_else(|| "?".to_owned()),
+                    if self.extras.volt.companion_follow {
+                        "following"
+                    } else {
+                        "holding"
+                    },
+                ],
+            )
+        );
+        if !self.extras.volt.companion_voice.ask(system, user) {
+            self.companion_tell("ما سمعتكش، عاود");
+        }
     }
 
     /// Picks up an answer when it arrives; never blocks the tick.
