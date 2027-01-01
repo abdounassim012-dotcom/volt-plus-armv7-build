@@ -1934,6 +1934,7 @@ impl Game<'_> {
         self.tick_pvp_input();
         self.tick_auto_login();
         self.companion_tick();
+        self.companion_attack();
         self.companion_poll();
         // #150: one warning when the connection turns bad, not one per tick.
         if self.settings.extras.volt.ping_warning.enabled
@@ -3109,13 +3110,22 @@ impl Game<'_> {
             self.lan = Some(host);
             return;
         };
+        // A monster within reach of a fight takes priority over following:
+        // companion_attack walks the guest into range instead, and two steps
+        // of 0.30 in opposite directions in one tick would cancel out.
+        let in_combat = self.mobs.iter().any(|m| {
+            m.alive()
+                && m.hostile()
+                && (m.position.x - target[0]).powi(2) + (m.position.z - target[2]).powi(2)
+                    <= 16.0 * 16.0
+        });
         if let Some(guest) = host
             .hub
             .guests
             .iter_mut()
             .find(|g| g.conn == horizon_client::lan::guest::SYNTHETIC_CONN)
         {
-            if following {
+            if following && !in_combat {
                 let step = 0.30_f64;
                 let mut next = guest.position;
                 for k in 0..3 {
@@ -3190,6 +3200,93 @@ impl Game<'_> {
         if !self.extras.volt.companion_voice.ask(system, user) {
             self.companion_chat_line(canned.to_owned());
         }
+    }
+
+    /// Stage 1 combat: the nearest hostile mob within 16 blocks, closed to
+    /// reach and struck through the guest's own attack path, so the hub's
+    /// range check, cooldown and knockback apply exactly as for a player.
+    /// "وقف" (follow off) holds it still: it fights only while it is with him.
+    fn companion_attack(&mut self) {
+        const REACH: f64 = 3.0;
+        const SEARCH: f64 = 16.0;
+        const STEP: f64 = 0.30;
+        const SWING_EVERY: u64 = 10;
+        if !self.settings.extras.volt.companion.enabled
+            || !self.extras.volt.companion_follow
+            || self.ticks % 2 != 0
+        {
+            return;
+        }
+        let Some(mut host) = self.lan.take() else {
+            return;
+        };
+        let conn = crate::lan::guest::SYNTHETIC_CONN;
+        let guest_pos = host
+            .hub
+            .guests
+            .iter()
+            .find(|g| g.conn == conn)
+            .filter(|g| !g.dead)
+            .map(|g| g.position);
+        let Some(guest_pos) = guest_pos else {
+            self.lan = Some(host);
+            return;
+        };
+        // The nearest monster by ground distance, copied out so the mob list is
+        // not borrowed while the hub is edited.
+        let mut nearest: Option<(f64, i32, [f64; 3])> = None;
+        for m in &self.mobs {
+            if !m.alive() || !m.hostile() {
+                continue;
+            }
+            if self.dragon.as_ref().is_some_and(|d| d.id == m.id) {
+                continue;
+            }
+            let d = ((m.position.x - guest_pos[0]).powi(2)
+                + (m.position.z - guest_pos[2]).powi(2))
+            .sqrt();
+            if d > SEARCH {
+                continue;
+            }
+            if nearest.as_ref().is_none_or(|(best, _, _)| d < *best) {
+                nearest = Some((d, m.id as i32, [m.position.x, m.position.y, m.position.z]));
+            }
+        }
+        let Some((distance, id, at)) = nearest else {
+            self.lan = Some(host);
+            return;
+        };
+        if let Some(g) = host.hub.guests.iter_mut().find(|g| g.conn == conn) {
+            if distance > REACH {
+                // Walk toward it; y only when it is on another level, so the
+                // guest is not dragged up and down every tick.
+                let dy = at[1] - g.position[1];
+                let next = [
+                    g.position[0] + (at[0] - g.position[0]).clamp(-STEP, STEP),
+                    if dy.abs() > 1.5 {
+                        g.position[1] + dy.clamp(-STEP, STEP)
+                    } else {
+                        g.position[1]
+                    },
+                    g.position[2] + (at[2] - g.position[2]).clamp(-STEP, STEP),
+                ];
+                g.previous_position = g.position;
+                g.position = next;
+            }
+            // Face it, so the swing looks like a player's (yaw 0 is +Z, 90 is -X).
+            let dx = at[0] - g.position[0];
+            let dz = at[2] - g.position[2];
+            if dx != 0.0 || dz != 0.0 {
+                g.yaw = (-(dx as f32)).atan2(dz as f32).to_degrees();
+                g.head_yaw = g.yaw;
+            }
+            let eye = at[1] + 1.0 - (g.position[1] + 1.62);
+            g.pitch = (-(eye as f32)).atan2(((dx * dx + dz * dz) as f32).sqrt()).to_degrees();
+        }
+        if distance <= REACH && self.ticks % SWING_EVERY == 0 {
+            self.guest_attack(&mut host, conn, id);
+        }
+        self.lan = Some(host);
     }
 
     /// The companion speaks in chat, as a player would, under its own name.

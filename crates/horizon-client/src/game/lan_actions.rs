@@ -2652,7 +2652,7 @@ impl Game<'_> {
             .map(|p| p.bounds())
     }
 
-    fn guest_attack(&mut self, host: &mut LanHost, conn: u32, id: i32) {
+    pub(super) fn guest_attack(&mut self, host: &mut LanHost, conn: u32, id: i32) {
         let Some(gi) = host.hub.guests.iter().position(|g| g.conn == conn) else {
             return;
         };
