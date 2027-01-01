@@ -27,6 +27,7 @@ pub mod attack_strength;
 pub mod attribute_updates;
 pub mod auto_jump;
 pub mod autologin;
+pub mod companion_chat;
 pub mod banner;
 pub mod beehive;
 pub mod benchmark;

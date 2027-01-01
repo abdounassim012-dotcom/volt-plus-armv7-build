@@ -3039,7 +3039,7 @@ impl Game<'_> {
             return false;
         };
         let at = [p.position.x + 1.0, p.position.y, p.position.z];
-        let conn = crate::lan::guest::SYNTHETIC_CONN;
+        let conn = horizon_client::lan::guest::SYNTHETIC_CONN;
         // The borrow ends with this statement, so `host` can be put back after it.
         let already = host
             .hub
@@ -3063,7 +3063,7 @@ impl Game<'_> {
             .max()
             .unwrap_or(0)
             .saturating_add(1);
-        let guest = crate::lan::guest::Guest::synthetic("Volt", COMPANION_UUID, entity_id, at);
+        let guest = horizon_client::lan::guest::Guest::synthetic("Volt", COMPANION_UUID, entity_id, at);
         host.hub.guests.push(guest);
         self.lan = Some(host);
         true
@@ -3078,7 +3078,7 @@ impl Game<'_> {
         let before = host.hub.guests.len();
         host.hub
             .guests
-            .retain(|g| g.conn != crate::lan::guest::SYNTHETIC_CONN);
+            .retain(|g| g.conn != horizon_client::lan::guest::SYNTHETIC_CONN);
         let removed = host.hub.guests.len() != before;
         self.lan = Some(host);
         removed
@@ -3113,7 +3113,7 @@ impl Game<'_> {
             .hub
             .guests
             .iter_mut()
-            .find(|g| g.conn == crate::lan::guest::SYNTHETIC_CONN)
+            .find(|g| g.conn == horizon_client::lan::guest::SYNTHETIC_CONN)
         {
             if following {
                 let step = 0.30_f64;
