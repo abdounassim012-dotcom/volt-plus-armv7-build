@@ -3224,9 +3224,13 @@ impl Game<'_> {
                 return true;
             };
             let owned = command.to_owned();
-            return server
-                .call(move |g| g.companion_command_local(&owned, aimed))
-                .unwrap_or(false);
+            return match server.call(move |g| g.companion_command_local(&owned, aimed)) {
+                Some(handled) => handled,
+                None => {
+                    self.companion_tell(companion_reason("server-gone"));
+                    true
+                }
+            };
         }
         self.companion_command_local(command, aimed)
     }
@@ -4273,6 +4277,9 @@ impl Game<'_> {
     /// every one gets an answer in chat.
     pub(super) fn companion_heard(&mut self, text: &str) {
         if !self.settings.extras.volt.companion.enabled {
+            // Silent before: the card being off looked exactly like a broken
+            // companion. Say it once per line instead.
+            self.companion_tell(companion_reason("off"));
             return;
         }
         let said = text.trim().to_owned();
@@ -4283,18 +4290,44 @@ impl Game<'_> {
             self.companion_heard_local(&said);
             return;
         }
-        if let Some(server) = self.integrated.as_ref() {
-            let _ = server.call(move |g| g.companion_heard_local(&said));
+        let Some(server) = self.integrated.as_ref() else {
+            self.companion_tell(companion_reason("no-world"));
+            return;
+        };
+        if server
+            .call(move |g| g.companion_heard_local(&said))
+            .is_none()
+        {
+            self.companion_tell(companion_reason("server-gone"));
         }
     }
 
     /// The companion hears him where it lives.
     pub(super) fn companion_heard_local(&mut self, said: &str) {
-        if !self.companion_here() && self.companion_spawn_local().is_err() {
-            return;
+        if !self.companion_here() {
+            match self.companion_spawn_local() {
+                Ok(()) => {
+                    // Said straight away, not through the voice: the summon
+                    // has to be visible even with no network at all.
+                    self.companion_tell("راني هنا");
+                }
+                Err(reason) => {
+                    self.companion_tell(companion_reason(reason));
+                    return;
+                }
+            }
+            if !self.companion_drawn() {
+                self.companion_tell("راني هنا ولكن ما قدرتش نرسمك، الموديل ديال اللاعب ما تحملش");
+            }
         }
         self.extras.volt.companion_follow = true;
         self.companion_ask(said);
+    }
+
+    /// Whether the world has the player model this guest is drawn with: without
+    /// it `lan_update_models` draws nothing and the companion is invisible.
+    fn companion_drawn(&self) -> bool {
+        self.res.player_type().is_some()
     }
 
     /// Answer him: his own words as the message, the voice the commands use.
