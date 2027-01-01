@@ -568,6 +568,13 @@ fn connection_lost(e: horizon_protocol::Error, lang: &Language) -> String {
     }
 }
 
+/// Join diagnostic: the bytes the client sent, kept so the disconnect screen
+/// shows what went out when a server refuses the join.
+static JOIN_DIAG: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+fn join_diag() -> String {
+    JOIN_DIAG.lock().map(|g| g.clone()).unwrap_or_default()
+}
+
 /// `ClientHandshakePacketListenerImpl.handleHello`: the whole connection.
 /// Ok: why it ended for good (the server's reason, or
 /// a refusal no retry fixes); Err: the connection failed.
@@ -646,8 +653,14 @@ fn run(
         match login::Clientbound::decode(id, &payload).map_err(e)? {
             login::Clientbound::Compression(p) => c.set_compression(p.threshold),
             login::Clientbound::LoginFinished(p) => {
-                c.send(&login::Serverbound::LoginAcknowledged(Empty).encode())
-                    .map_err(e)?;
+                // Join diagnostic: the first frame after compression is on.
+                let ack = login::Serverbound::LoginAcknowledged(Empty).encode();
+                log::info!(
+                    "join ack: threshold={:?} body={:02x?}",
+                    c.threshold(),
+                    ack
+                );
+                c.send(&ack).map_err(e)?;
                 break p.profile;
             }
             login::Clientbound::Disconnect(p) => {
@@ -727,16 +740,47 @@ fn run(
         }
     };
     status(send, &tr(lang, "connect.joining"));
-    c.send(&cfg::Serverbound::ClientInformation(info).encode())
-        .map_err(e)?;
-    c.send(
-        &cfg::Serverbound::CustomPayload(cfg::CustomPayload {
-            channel: "minecraft:brand".into(),
-            data: brand(),
-        })
-        .encode(),
-    )
-    .map_err(e)?;
+    // Join diagnostic: the values we fill and the exact body we send.
+    let info_body = cfg::Serverbound::ClientInformation(info).encode();
+    let brand_body = cfg::Serverbound::CustomPayload(cfg::CustomPayload {
+        channel: "minecraft:brand".into(),
+        data: brand(),
+    })
+    .encode();
+    if let Ok(mut g) = JOIN_DIAG.lock() {
+        *g = format!(
+            "\n[join thr={:?} ack=03 info={:02x?} lang={:?} view={} cv={} model={:#x} main={} list={} part={} brand={:02x?}]",
+            c.threshold(),
+            info_body,
+            info.language,
+            info.view_distance,
+            info.chat_visibility,
+            info.model_customisation,
+            info.main_hand,
+            info.allows_listing,
+            info.particle_status,
+            brand_body
+        );
+    }
+    log::info!(
+        "join info: threshold={:?} body={:02x?} lang={:?} view={} chatvis={} model={:#x} main={} listing={} particles={}",
+        c.threshold(),
+        info_body,
+        info.language,
+        info.view_distance,
+        info.chat_visibility,
+        info.model_customisation,
+        info.main_hand,
+        info.allows_listing,
+        info.particle_status
+    );
+    c.send(&info_body).map_err(e)?;
+    log::info!(
+        "join brand: threshold={:?} body={:02x?}",
+        c.threshold(),
+        brand_body
+    );
+    c.send(&brand_body).map_err(e)?;
     let (mut reader, writer) = c.split();
     *shared_writer.lock().unwrap() = Some(writer);
     let registries = configure(
@@ -956,7 +1000,11 @@ fn configure(
                 });
                 return Err(Reason::keyed("disconnect.transfer", lang));
             }
-            cfg::Clientbound::Disconnect(d) => return Err(Reason::tag(&d.reason, lang)),
+            cfg::Clientbound::Disconnect(d) => {
+                let mut reason = Reason::tag(&d.reason, lang);
+                reason.text.push_str(&join_diag());
+                return Err(reason);
+            }
             cfg::Clientbound::FinishConfiguration(_) => {
                 registries.custom_components = content_verified;
                 let mut w = writer.lock().unwrap_or_else(|e| e.into_inner());

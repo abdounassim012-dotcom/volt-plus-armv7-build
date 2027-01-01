@@ -772,6 +772,11 @@ impl Connection {
         self.reader.threshold = t;
         self.writer.threshold = t;
     }
+    /// The compression threshold both directions use (None: off). For the
+    /// join diagnostic: what the frame that carries a packet will look like.
+    pub fn threshold(&self) -> Option<usize> {
+        self.writer.threshold
+    }
     /// Connection.setEncryptionKey: both directions keyed with the shared secret.
     pub fn enable_encryption(&mut self, secret: &[u8; 16]) {
         let mut decrypt = Cfb8::new(secret, secret);
