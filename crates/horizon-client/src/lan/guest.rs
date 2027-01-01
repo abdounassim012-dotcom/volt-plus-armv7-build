@@ -313,7 +313,39 @@ pub struct Guest {
     pub recipes_unlocked: Vec<String>,
 }
 
+/// The `conn` a guest with no connection behind it holds. No real connection
+/// can take it, so nothing is ever routed to the companion by mistake.
+pub const SYNTHETIC_CONN: u32 = u32::MAX;
+
 impl Guest {
+    /// A player with no connection behind it: the companion. Its sender's
+    /// receiver is dropped, so everything the server would send it is a
+    /// harmless no-op, and it holds [`SYNTHETIC_CONN`] so no lookup by
+    /// connection ever finds it. Everything else - position, view, health,
+    /// being hit by mobs - is an ordinary guest's.
+    pub fn synthetic(name: &str, uuid: u128, entity_id: i32, position: [f64; 3]) -> Self {
+        let (sender, _receiver) = std::sync::mpsc::channel();
+        Self::new(
+            Joined {
+                conn: SYNTHETIC_CONN,
+                uuid,
+                name: name.to_owned(),
+                properties: Vec::new(),
+                info: ClientInformation::new(8),
+                brand: String::new(),
+                sender: PlayerSender::new(
+                    sender,
+                    Arc::new(std::sync::atomic::AtomicUsize::new(0)),
+                ),
+                latency: Arc::new(AtomicI32::new(0)),
+                address: "127.0.0.1:1".parse().expect("a literal address parses"),
+            },
+            entity_id,
+            position,
+            10,
+        )
+    }
+
     pub fn new(j: Joined, entity_id: i32, position: [f64; 3], view_distance: i32) -> Self {
         Self {
             conn: j.conn,
