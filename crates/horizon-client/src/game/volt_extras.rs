@@ -2534,6 +2534,11 @@ impl Game<'_> {
         if self.ticks.saturating_sub(self.extras.volt.auto_tool_tick) < 6 {
             return;
         }
+        // Only ever act while he holds a tool: a block in his hand is his, and
+        // the slot stays where he put it.
+        if !self.held_is_tool() {
+            return;
+        }
         let mut want: Option<String> = None;
         let mut best: Option<usize> = None;
         if let Some(pos) = self.debug_block_hit() {
@@ -2578,6 +2583,18 @@ impl Game<'_> {
         }
         self.selected = slot;
         self.extras.volt.auto_tool_slot = Some(slot);
+    }
+
+    /// Is the held item a tool (not a weapon, not a block)? Tools are the items
+    /// with both durability and tool rules: pickaxes, axes, shovels, hoes, shears.
+    fn held_is_tool(&self) -> bool {
+        let Some(stack) = self.inventory.get(self.selected).and_then(|s| s.as_ref()) else {
+            return false;
+        };
+        let Some(info) = self.items().get(&stack.item) else {
+            return false;
+        };
+        info.max_damage > 0 && !info.tool.is_empty()
     }
 
     /// The hotbar slot whose tool breaks `block` fastest, if one beats the hand.

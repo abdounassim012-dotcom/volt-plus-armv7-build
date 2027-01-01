@@ -3794,6 +3794,11 @@ impl TouchUi {
                     let rows = crate::volt_extras_ui::mod_setting_rows(&self.volt_extras, mod_idx);
                     for r in 0..rows.len() {
                         let ry = body_y + 42.0 + r as f32 * 54.0;
+                        // Only the rows he can see: a tap on the clipped part
+                        // must not reach a row scrolled out of the body.
+                        if ry + 48.0 < body_top || ry > body_top + body_h {
+                            continue;
+                        }
                         if inside([cx, ry, cw, 46.0]) {
                             if let Some(act) = crate::volt_extras_ui::click_mod_setting_row(
                                 &mut self.volt_extras,
@@ -3864,14 +3869,18 @@ impl TouchUi {
                         px_cur += pw_i + pill_gap;
                     }
 
-                    // Category filter pills (6 tabs: All, PvP, HUD, Camera, World, Utility)
+                    // Category filter pills: the same widths the draw uses, so a
+                    // tap lands on the pill under the finger.
                     let cat_y = body_y + 62.0;
                     let cat_gap = 4.0;
-                    let cat_w = ((cw - cat_gap * 5.0) / 6.0).max(36.0);
-                    for ci in 0..6u8 {
+                    let cat_w = {
+                        let tabs = crate::extras::VoltModCategory::TABS.len() as f32;
+                        ((cw - cat_gap * (tabs - 1.0)) / tabs).max(36.0)
+                    };
+                    for (ci, _) in crate::extras::VoltModCategory::TABS.iter().enumerate() {
                         let bx = cx + ci as f32 * (cat_w + cat_gap);
                         if inside([bx, cat_y, cat_w, 22.0]) {
-                            self.volt_extras_cat = ci;
+                            self.volt_extras_cat = ci as u8;
                             self.hub_scroll = 0.0;
                             return Some(InGameMenuAction::Close);
                         }
@@ -3886,6 +3895,10 @@ impl TouchUi {
                     let list_y = body_y + 92.0;
                     for (pos_i, &mod_idx) in filtered.iter().enumerate() {
                         let ry = list_y + pos_i as f32 * 68.0;
+                        // The rows the draw skipped are not touch targets.
+                        if ry + 64.0 < body_top || ry > body_top + body_h {
+                            continue;
+                        }
                         let cfg_r = [cx + cw - 124.0, ry + 16.0, 64.0, 28.0];
                         let sw_r = [cx + cw - 54.0, ry + 11.0, 48.0, 40.0];
                         if inside(cfg_r) {

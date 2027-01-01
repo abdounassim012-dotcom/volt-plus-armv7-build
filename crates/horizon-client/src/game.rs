@@ -16426,6 +16426,14 @@ impl Game<'_> {
                 (cam_pos.x.floor() as i32) >> 4,
                 (cam_pos.z.floor() as i32) >> 4,
             );
+        } else if self.extras.volt.freecam_active {
+            // Free cam: the world loads and draws around the camera, not around
+            // the body standing still behind it.
+            let c = self.extras.volt.freecam_pos;
+            self.streaming.center = (
+                (c[0].floor() as i32) >> 4,
+                (c[2].floor() as i32) >> 4,
+            );
         } else if let Some(p) = &self.player {
             self.streaming.center = (
                 (p.position.x.floor() as i32) >> 4,
@@ -16446,6 +16454,17 @@ impl Game<'_> {
         self.streaming
             .extra
             .extend(waiting.into_iter().map(|chunk| (chunk, 0)));
+        // Free cam: the chunk he stands in stays loaded, so flying the camera
+        // away never drops the ground out from under the body.
+        if self.extras.volt.freecam_active
+            && let Some(p) = &self.player
+        {
+            let here = (
+                (p.position.x.floor() as i32) >> 4,
+                (p.position.z.floor() as i32) >> 4,
+            );
+            self.streaming.extra.push((here, 0));
+        }
         let (uploads, unloaded) =
             horizon_client::spans::time("streaming", || self.streaming.update(&mut self.world));
         self.streaming.extra.truncate(areas);
