@@ -3284,7 +3284,7 @@ impl Game<'_> {
             host.hub
                 .guests
                 .iter()
-                .any(|g| g.conn == horizon_client::lan::guest::SYNTHETIC_CONN && !g.dead)
+                .any(|g| g.conn == crate::lan::guest::SYNTHETIC_CONN && !g.dead)
         })
     }
 
@@ -3393,7 +3393,7 @@ impl Game<'_> {
             self.companion_step_toward(host, gi, Self::companion_block_centre(pos));
             return;
         }
-        let conn = horizon_client::lan::guest::SYNTHETIC_CONN;
+        let conn = crate::lan::guest::SYNTHETIC_CONN;
         if self.guest_start_dig(host, conn, pos, face) {
             self.extras.volt.companion_dig = Some((pos, host.hub.ticks));
         } else {
@@ -3418,7 +3418,7 @@ impl Game<'_> {
         let Some(mut host) = self.lan.take() else {
             return;
         };
-        let conn = horizon_client::lan::guest::SYNTHETIC_CONN;
+        let conn = crate::lan::guest::SYNTHETIC_CONN;
         let guest_index = host
             .hub
             .guests
@@ -3538,7 +3538,7 @@ impl Game<'_> {
         let Some(mut host) = self.lan.take() else {
             return;
         };
-        let conn = horizon_client::lan::guest::SYNTHETIC_CONN;
+        let conn = crate::lan::guest::SYNTHETIC_CONN;
         // On a job it keeps working: it answers only a monster that comes
         // within reach instead of walking off the block it was given.
         let search = if self.extras.volt.companion_job.is_some() {
