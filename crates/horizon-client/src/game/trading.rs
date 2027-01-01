@@ -384,6 +384,12 @@ impl Game<'_> {
         });
     }
     fn open_merchant_state(&mut self, state: MerchantState) {
+        // #154: remember what this villager offers, by where it stands.
+        self.volt_remember_villager(
+            state.mob,
+            &state.session.profession,
+            &state.session.offers,
+        );
         let mut s = Station::new_kind(Kind::Merchant, [0, 0, 0]);
         s.merchant = Some(Box::new(state));
         self.station = Some(s);

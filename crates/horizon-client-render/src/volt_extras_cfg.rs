@@ -3,7 +3,7 @@
 use crate::extras::Corner;
 use std::fmt::Write as _;
 
-pub const VOLT_MOD_COUNT: usize = 154;
+pub const VOLT_MOD_COUNT: usize = 156;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VoltKeybindMode {
@@ -2514,6 +2514,8 @@ impl BlocksOutlineConfig {
 pub struct MineConfig {
     pub auto_tool: AutoToolConfig,
     pub durability: DurabilityReadoutConfig,
+    pub villager: VillagerHelperConfig,
+    pub container: ContainerMemoryConfig,
 }
 
 /// #152 Auto Tool: hold the best tool you carry for what you aim at.
@@ -2555,6 +2557,41 @@ impl Default for DurabilityReadoutConfig {
             show_number: true,
             warn_pct: 10,
             corner: Corner::TopRight,
+        }
+    }
+}
+
+/// #154 Villager Trade Helper: what a villager offered the last time it was opened.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct VillagerHelperConfig {
+    pub enabled: bool,
+    /// Mark the trades he already carries the payment for.
+    pub show_affordable: bool,
+    /// How near (in blocks) a villager is recognised as the one remembered.
+    pub radius: u8,
+}
+impl Default for VillagerHelperConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            show_affordable: true,
+            radius: 2,
+        }
+    }
+}
+
+/// #155 Container Memory: what a container held the last time it was open.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ContainerMemoryConfig {
+    pub enabled: bool,
+    /// Draw the remembered contents when he looks at the block.
+    pub show_on_hover: bool,
+}
+impl Default for ContainerMemoryConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            show_on_hover: true,
         }
     }
 }
@@ -3061,6 +3098,8 @@ pub const VOLT_MODS: [VoltModMeta; VOLT_MOD_COUNT] = [
     VoltModMeta { id: 151, key: "companion", title: "AI Companion", summary: "A player who follows you, holds a spot and talks, in your own world only", badge: "AI", category: VoltModCategory::Utility, modrinth_slugs: &[], search_query: "AI Companion" },
     VoltModMeta { id: 152, key: "auto_tool", title: "Auto Tool", summary: "Holds the best tool you carry for the block or mob you aim at, hotbar only", badge: "AT", category: VoltModCategory::Mine, modrinth_slugs: &[], search_query: "Auto Tool" },
     VoltModMeta { id: 153, key: "durability_readout", title: "Durability Readout", summary: "How much is left on every tool and armour piece, as a number and a percentage", badge: "DR", category: VoltModCategory::Mine, modrinth_slugs: &[], search_query: "Durability Readout" },
+    VoltModMeta { id: 154, key: "villager_helper", title: "Villager Trade Helper", summary: "What each villager offered the last time you opened it, shown when you look at it", badge: "VT", category: VoltModCategory::Mine, modrinth_slugs: &[], search_query: "Villager Trade Helper" },
+    VoltModMeta { id: 155, key: "container_memory", title: "Container Memory", summary: "What a chest, barrel or shulker held the last time you opened it", badge: "CM", category: VoltModCategory::Mine, modrinth_slugs: &[], search_query: "Container Memory" },
 ];
 
 pub fn volt_mod_enabled(v: &VoltExtras, idx: u8) -> bool {
@@ -3219,6 +3258,8 @@ pub fn volt_mod_enabled(v: &VoltExtras, idx: u8) -> bool {
         151 => v.companion.enabled,
         152 => v.mine.auto_tool.enabled,
         153 => v.mine.durability.enabled,
+        154 => v.mine.villager.enabled,
+        155 => v.mine.container.enabled,
         _ => false,
     }
 }
@@ -3379,6 +3420,8 @@ pub fn set_volt_mod_enabled(v: &mut VoltExtras, idx: u8, on: bool) {
         151 => v.companion.enabled = on,
         152 => v.mine.auto_tool.enabled = on,
         153 => v.mine.durability.enabled = on,
+        154 => v.mine.villager.enabled = on,
+        155 => v.mine.container.enabled = on,
         _ => {}
     }
 }
@@ -3894,6 +3937,19 @@ impl VoltExtras {
             }
             "durab.corner" => {
                 self.mine.durability.corner = Corner::parse(value, self.mine.durability.corner)
+            }
+            "villager.enabled" => self.mine.villager.enabled = flag(value, self.mine.villager.enabled),
+            "villager.affordable" => {
+                self.mine.villager.show_affordable = flag(value, self.mine.villager.show_affordable)
+            }
+            "villager.radius" => {
+                if let Ok(v) = value.trim().parse::<u8>() {
+                    self.mine.villager.radius = v.clamp(1, 8)
+                }
+            }
+            "cmem.enabled" => self.mine.container.enabled = flag(value, self.mine.container.enabled),
+            "cmem.hover" => {
+                self.mine.container.show_on_hover = flag(value, self.mine.container.show_on_hover)
             }
             "minimap.enabled" => self.minimap_mod.enabled = flag(value, self.minimap_mod.enabled),
             "minimap.rotate" => self.minimap_mod.rotate = flag(value, self.minimap_mod.rotate),
@@ -4837,9 +4893,11 @@ impl VoltExtras {
         if self.mine != MineConfig::default() {
             let a = &self.mine.auto_tool;
             let d = &self.mine.durability;
+            let vh = &self.mine.villager;
+            let cm = &self.mine.container;
             let _ = writeln!(
                 s,
-                "volt.autotool.enabled:{}\nvolt.autotool.for_mobs:{}\nvolt.autotool.restore:{}\nvolt.durab.enabled:{}\nvolt.durab.inventory:{}\nvolt.durab.number:{}\nvolt.durab.warn:{}\nvolt.durab.corner:{}",
+                "volt.autotool.enabled:{}\nvolt.autotool.for_mobs:{}\nvolt.autotool.restore:{}\nvolt.durab.enabled:{}\nvolt.durab.inventory:{}\nvolt.durab.number:{}\nvolt.durab.warn:{}\nvolt.durab.corner:{}\nvolt.villager.enabled:{}\nvolt.villager.affordable:{}\nvolt.villager.radius:{}\nvolt.cmem.enabled:{}\nvolt.cmem.hover:{}",
                 bool_s(a.enabled),
                 bool_s(a.for_mobs),
                 bool_s(a.restore),
@@ -4847,7 +4905,12 @@ impl VoltExtras {
                 bool_s(d.include_inventory),
                 bool_s(d.show_number),
                 d.warn_pct,
-                d.corner.name()
+                d.corner.name(),
+                bool_s(vh.enabled),
+                bool_s(vh.show_affordable),
+                vh.radius,
+                bool_s(cm.enabled),
+                bool_s(cm.show_on_hover)
             );
         }
         for (server, password) in &self.auto_logins {

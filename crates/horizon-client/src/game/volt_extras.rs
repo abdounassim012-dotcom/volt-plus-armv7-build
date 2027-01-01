@@ -96,6 +96,26 @@ pub(super) enum CompanionJob {
     Craft,
 }
 
+/// A villager's last known offers, keyed by where it stands and what it is (#154).
+pub(super) struct VillagerMemo {
+    pub pos: [i32; 3],
+    pub kind: String,
+    pub profession: String,
+    pub offers: Vec<horizon_client::merchant::MerchantOffer>,
+}
+
+/// What a container held the last time it was open (#155).
+pub(super) struct ContainerMemo {
+    pub pos: [i32; 3],
+    /// slot, item id, count.
+    pub slots: Vec<(u32, String, u32)>,
+}
+
+/// An item id as the HUD prints it: `oak_planks`.
+fn short_item(id: &str) -> String {
+    id.strip_prefix("minecraft:").unwrap_or(id).replace('_', " ")
+}
+
 /// Runtime state for all 149 built-in Zemix Extras mods.
 #[derive(Default)]
 pub(super) struct VoltRuntimeState {
@@ -132,6 +152,14 @@ pub(super) struct VoltRuntimeState {
     pub auto_tool_tick: u64,
     /// #153: when a low-durability item was last called out.
     pub durab_warn_tick: u64,
+    /// #154: what each villager offered the last time it was opened.
+    pub villagers: Vec<VillagerMemo>,
+    /// #155: what each container held, and the last one he had open.
+    pub containers: Vec<ContainerMemo>,
+    pub container_last_pos: Option<[i32; 3]>,
+    pub container_capture_tick: u64,
+    /// #154: when the open trade screen was last read for its offers.
+    pub villager_tick: u64,
     /// Whether the last ping reading was over the warning threshold (#150).
     pub ping_was_bad: bool,
     /// Whether the companion follows (#stage 1).
@@ -2317,6 +2345,28 @@ impl Game<'_> {
         if self.settings.extras.volt.mine.auto_tool.enabled {
             self.volt_tick_auto_tool();
         }
+        if self.settings.extras.volt.mine.container.enabled {
+            self.volt_tick_container_memory();
+        }
+        // #154: a server sends the offers after the screen opens, so read them
+        // from the open trade screen now and then.
+        if self.settings.extras.volt.mine.villager.enabled
+            && self.ticks.saturating_sub(self.extras.volt.villager_tick) >= 10
+            && let Some((mob, profession, offers)) = self
+                .station
+                .as_ref()
+                .and_then(|s| s.merchant.as_deref())
+                .map(|m| {
+                    (
+                        m.mob,
+                        m.session.profession.clone(),
+                        m.session.offers.clone(),
+                    )
+                })
+        {
+            self.extras.volt.villager_tick = self.ticks;
+            self.volt_remember_villager(mob, &profession, &offers);
+        }
 
         // Auto-Eat
         if self.settings.extras.volt.auto_eat.enabled
@@ -2687,6 +2737,240 @@ impl Game<'_> {
             } else {
                 batch.text(atlas, line, x + 4.0, ly, col, true);
             }
+        }
+    }
+
+    /// #154: remember what a villager offers, by where it stands.
+    pub(super) fn volt_remember_villager(
+        &mut self,
+        mob: Option<u32>,
+        profession: &str,
+        offers: &[horizon_client::merchant::MerchantOffer],
+    ) {
+        if !self.settings.extras.volt.mine.villager.enabled || offers.is_empty() {
+            return;
+        }
+        // The menu's villager, or the one he was looking at when it opened.
+        let (pos, kind) = {
+            let mob = mob
+                .and_then(|id| self.mobs.iter().find(|m| m.id == id))
+                .or_else(|| self.mob_hit().and_then(|(i, _)| self.mobs.get(i)));
+            let Some(m) = mob else { return };
+            if !(m.kind.id.contains("villager") || m.kind.id.contains("wandering_trader")) {
+                return;
+            }
+            (
+                [
+                    m.position.x.floor() as i32,
+                    m.position.y.floor() as i32,
+                    m.position.z.floor() as i32,
+                ],
+                m.kind.id.clone(),
+            )
+        };
+        let profession = profession.to_owned();
+        let offers = offers.to_vec();
+        if let Some(v) = self
+            .extras
+            .volt
+            .villagers
+            .iter_mut()
+            .find(|v| v.pos == pos && v.kind == kind)
+        {
+            v.profession = profession;
+            v.offers = offers;
+            return;
+        }
+        self.extras.volt.villagers.push(VillagerMemo {
+            pos,
+            kind,
+            profession,
+            offers,
+        });
+        if self.extras.volt.villagers.len() > 64 {
+            self.extras.volt.villagers.remove(0);
+        }
+    }
+
+    /// Does he carry `count` of `item` in the inventory, hotbar or offhand?
+    fn volt_carries(&self, item: &str, count: u32) -> bool {
+        let mut have = 0u32;
+        for s in self
+            .inventory
+            .iter()
+            .chain(std::iter::once(&self.offhand))
+            .flatten()
+        {
+            if s.item.as_ref() == item {
+                have = have.saturating_add(s.count);
+            }
+        }
+        have >= count
+    }
+
+    /// #154: what the villager he looks at offered last time, and what he carries for it.
+    fn draw_villager_helper_hud(&self, batch: &mut HudBatch, wi: i32, hi: i32) {
+        let cfg = &self.settings.extras.volt.mine.villager;
+        if !cfg.enabled {
+            return;
+        }
+        let Some((idx, _)) = self.mob_hit() else {
+            return;
+        };
+        let Some(m) = self.mobs.get(idx) else {
+            return;
+        };
+        if !(m.kind.id.contains("villager") || m.kind.id.contains("wandering_trader")) {
+            return;
+        }
+        let here = [
+            m.position.x.floor() as i32,
+            m.position.y.floor() as i32,
+            m.position.z.floor() as i32,
+        ];
+        let r = i32::from(cfg.radius.max(1));
+        let Some(memo) = self.extras.volt.villagers.iter().find(|v| {
+            v.kind == m.kind.id
+                && (v.pos[0] - here[0]).abs() <= r
+                && (v.pos[1] - here[1]).abs() <= 3
+                && (v.pos[2] - here[2]).abs() <= r
+        }) else {
+            return;
+        };
+        let atlas = &self.gui.atlas;
+        let items = self.items();
+        let mut lines: Vec<(String, bool)> = Vec::new();
+        for o in memo.offers.iter().take(8) {
+            let a = o.cost_a(items);
+            let mut price = format!("{} {}", a.count, short_item(&a.item));
+            if let Some(b) = o.cost_b() {
+                price.push_str(&format!(" + {} {}", b.count, short_item(&b.item)));
+            }
+            let ok = !o.out_of_stock()
+                && self.volt_carries(&a.item, a.count)
+                && o.cost_b().is_none_or(|b| self.volt_carries(&b.item, b.count));
+            let line = format!(
+                "{price} -> {} {}",
+                o.result.count,
+                short_item(&o.result.item)
+            );
+            lines.push((line, ok));
+        }
+        if lines.is_empty() {
+            return;
+        }
+        let title = if memo.profession.is_empty() {
+            short_item(&memo.kind)
+        } else {
+            short_item(&memo.profession)
+        };
+        let mut w = HudBatch::text_width(atlas, &title);
+        for (line, _) in &lines {
+            w = w.max(HudBatch::text_width(atlas, line));
+        }
+        let h = 14.0 + lines.len() as f32 * 10.0;
+        let x = ((wi as f32 - w - 8.0) * 0.5).max(4.0);
+        let y = (hi as f32 - 40.0 - h).max(4.0);
+        batch.fill(atlas, x, y, w + 8.0, h, rgba(16, 18, 24, 200));
+        batch.text(atlas, &title, x + 4.0, y + 2.0, rgba(195, 225, 255, 255), true);
+        for (i, (line, ok)) in lines.iter().enumerate() {
+            let col = if *ok && cfg.show_affordable {
+                rgba(150, 235, 165, 255)
+            } else {
+                rgba(205, 205, 210, 255)
+            };
+            batch.text(atlas, line, x + 4.0, y + 14.0 + i as f32 * 10.0, col, true);
+        }
+    }
+
+    /// The open menu's slots, for the container memory (#155).
+    fn menu_snapshot(&mut self) -> Vec<Option<ItemStack>> {
+        let mut out: Vec<Option<ItemStack>> = Vec::new();
+        self.menu_session(|m, _env, _to_menu| {
+            out = (0..m.slot_count()).map(|i| m.slot(i).cloned()).collect();
+            None
+        });
+        out
+    }
+
+    /// #155: keep what each container held the last time he had it open.
+    fn volt_tick_container_memory(&mut self) {
+        let Some(pos) = self.container else {
+            self.extras.volt.container_last_pos = None;
+            return;
+        };
+        let pos = [pos.0, pos.1, pos.2];
+        if self.extras.volt.container_last_pos == Some(pos)
+            && self.ticks.saturating_sub(self.extras.volt.container_capture_tick) < 20
+        {
+            return;
+        }
+        self.extras.volt.container_last_pos = Some(pos);
+        self.extras.volt.container_capture_tick = self.ticks;
+        let slots = self.menu_snapshot();
+        // The container's own slots come first; the player's 36 are last.
+        let own = slots.len().saturating_sub(36);
+        if own == 0 {
+            return;
+        }
+        let mut items: Vec<(u32, String, u32)> = Vec::new();
+        for (i, s) in slots.iter().take(own).enumerate() {
+            if let Some(s) = s {
+                items.push((i as u32, s.item.to_string(), s.count));
+            }
+        }
+        if items.is_empty() {
+            return;
+        }
+        if let Some(m) = self.extras.volt.containers.iter_mut().find(|m| m.pos == pos) {
+            m.slots = items;
+            return;
+        }
+        self.extras.volt.containers.push(ContainerMemo { pos, slots: items });
+        if self.extras.volt.containers.len() > 64 {
+            self.extras.volt.containers.remove(0);
+        }
+    }
+
+    /// #155: what the container he looks at held last time.
+    fn draw_container_memory_hud(&self, batch: &mut HudBatch, wi: i32, hi: i32) {
+        let cfg = &self.settings.extras.volt.mine.container;
+        if !cfg.enabled || !cfg.show_on_hover {
+            return;
+        }
+        let Some(pos) = self.debug_block_hit() else {
+            return;
+        };
+        let Some(memo) = self.extras.volt.containers.iter().find(|m| m.pos == pos) else {
+            return;
+        };
+        let atlas = &self.gui.atlas;
+        let mut lines: Vec<String> = Vec::new();
+        for (_, item, count) in memo.slots.iter().take(12) {
+            lines.push(format!("{} x{}", short_item(item), count));
+        }
+        if lines.is_empty() {
+            return;
+        }
+        let title = "Container";
+        let mut w = HudBatch::text_width(atlas, title);
+        for line in &lines {
+            w = w.max(HudBatch::text_width(atlas, line));
+        }
+        let h = 14.0 + lines.len() as f32 * 10.0;
+        let x = ((wi as f32 - w - 8.0) * 0.5).max(4.0);
+        let y = (hi as f32 - 40.0 - h).max(4.0);
+        batch.fill(atlas, x, y, w + 8.0, h, rgba(16, 18, 24, 200));
+        batch.text(atlas, title, x + 4.0, y + 2.0, rgba(195, 225, 255, 255), true);
+        for (i, line) in lines.iter().enumerate() {
+            batch.text(
+                atlas,
+                line,
+                x + 4.0,
+                y + 14.0 + i as f32 * 10.0,
+                rgba(205, 205, 210, 255),
+                true,
+            );
         }
     }
 
@@ -4744,6 +5028,8 @@ impl Game<'_> {
         self.draw_compass_hud(batch, wi, hi);
         self.draw_look_and_portal_hud(batch, wi, hi);
         self.draw_durability_hud(batch, wi, hi);
+        self.draw_villager_helper_hud(batch, wi, hi);
+        self.draw_container_memory_hud(batch, wi, hi);
         self.draw_pvp_pills_hud(batch, wi, hi);
         self.draw_pass3_pills_hud(batch, wi, hi);
         self.draw_quick_strip_and_toast(batch, wi, hi, next_center_y);

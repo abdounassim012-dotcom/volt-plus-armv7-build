@@ -756,6 +756,21 @@ fn base_mod_setting_rows(v: &VoltExtras, idx: u8) -> Vec<SettingRow> {
                 r_val("HUD Corner", "Corner for the readout", c.corner.label().to_owned()),
             ]
         }
+        154 => {
+            let c = &v.mine.villager;
+            vec![
+                r_tog("Mark What He Can Pay", "Green for the trades he carries the payment for", c.show_affordable),
+                r_val("Recognition Radius", "How near a villager counts as the one remembered", format!("{} blocks", c.radius)),
+            ]
+        }
+        155 => {
+            let c = &v.mine.container;
+            vec![r_tog(
+                "Show On Look",
+                "Draw the remembered contents when you look at the container",
+                c.show_on_hover,
+            )]
+        }
         55 => {
             let c = &v.potion_hud;
             vec![
@@ -1292,6 +1307,18 @@ pub fn click_mod_setting_row(v: &mut VoltExtras, idx: u8, row: usize) -> Option<
             };
         }
         (153, 3) => v.mine.durability.corner = v.mine.durability.corner.next(),
+
+        (154, 0) => v.mine.villager.show_affordable = !v.mine.villager.show_affordable,
+        (154, 1) => {
+            v.mine.villager.radius = match v.mine.villager.radius {
+                1 => 2,
+                2 => 4,
+                4 => 8,
+                _ => 1,
+            };
+        }
+
+        (155, 0) => v.mine.container.show_on_hover = !v.mine.container.show_on_hover,
 
 
         (15, 0) => v.auto_sprint.show_indicator = !v.auto_sprint.show_indicator,
