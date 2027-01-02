@@ -1124,6 +1124,58 @@ pub fn inset_overlay(batch: &mut HudBatch, margins: [f32; 2], draw: impl FnOnce(
     [batch.width, batch.height] = full;
 }
 /// One frame of overlay geometry in GUI pixels.
+/// One shaped glyph: pen x, the glyph, its colour, any custom shadow colour,
+/// bold, italic, underline, strikethrough, first-of-a-sequence, advance and any
+/// inline object it stands for.
+pub type GlyphQuad = (
+    f32,
+    crate::font::Glyph,
+    u32,
+    Option<u32>,
+    bool,
+    bool,
+    bool,
+    bool,
+    bool,
+    f32,
+    Option<crate::text::InlineObject>,
+);
+
+/// Shaped plain lines, kept across frames. The HUD draws the same short strings
+/// every frame, and shaping one costs a pass over its characters plus a font
+/// lookup per glyph. Bounded, and cleared when it fills, so a screen of changing
+/// numbers cannot grow it without end.
+fn shape_cache() -> &'static std::sync::Mutex<
+    std::collections::HashMap<(String, u32, bool, bool, u32), (std::sync::Arc<Vec<GlyphQuad>>, f32)>,
+> {
+    static CACHE: std::sync::OnceLock<
+        std::sync::Mutex<
+            std::collections::HashMap<
+                (String, u32, bool, bool, u32),
+                (std::sync::Arc<Vec<GlyphQuad>>, f32),
+            >,
+        >,
+    > = std::sync::OnceLock::new();
+    CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()))
+}
+
+fn shape_cache_get(
+    key: &(String, u32, bool, bool, u32),
+) -> Option<(std::sync::Arc<Vec<GlyphQuad>>, f32)> {
+    let map = shape_cache().lock().ok()?;
+    map.get(key).cloned()
+}
+
+fn shape_cache_put(key: (String, u32, bool, bool, u32), quads: &[GlyphQuad], width: f32) {
+    let Ok(mut map) = shape_cache().lock() else {
+        return;
+    };
+    if map.len() >= 512 {
+        map.clear();
+    }
+    map.insert(key, (std::sync::Arc::new(quads.to_vec()), width));
+}
+
 pub struct HudBatch {
     pub vertices: Vec<HudVertex>,
     pub scale: f32,
@@ -1554,12 +1606,63 @@ impl HudBatch {
         color: u32,
         shadow: bool,
     ) -> f32 {
-        let t = if text.contains('§') {
-            crate::text::Text::legacy(text)
+        self.text_cached(atlas, text, x, y, color, shadow, false, 1.0)
+    }
+
+    /// A plain line drawn through the shaping cache.
+    #[allow(clippy::too_many_arguments)]
+    fn text_cached(
+        &mut self,
+        atlas: &HudAtlas,
+        s: &str,
+        x: f32,
+        y: f32,
+        color: u32,
+        shadow: bool,
+        world: bool,
+        scale: f32,
+    ) -> f32 {
+        // A line with an inline object or obfuscated characters changes every
+        // frame, so it is never kept.
+        let cacheable = !s.is_empty() && !s.contains('\u{fffc}') && !s.contains("§k");
+        let key = (s.to_owned(), color, shadow, world, scale.to_bits());
+        if cacheable
+            && let Some((quads, width)) = shape_cache_get(&key)
+        {
+            self.emit_shaped(
+                atlas,
+                quads.as_slice(),
+                x,
+                y,
+                (color >> 24) as u8,
+                shadow,
+                world,
+                scale,
+            );
+            return width;
+        }
+        let t = if s.contains('§') {
+            crate::text::Text::legacy(s)
         } else {
-            crate::text::Text::literal(text)
+            crate::text::Text::literal(s)
         };
-        self.text_styled(atlas, &t, x, y, color, shadow)
+        let resolved = t.resolved();
+        let visual = crate::bidi::visual(&resolved);
+        let (quads, width) = self.shape_line(atlas, &visual, color, shadow, world, scale);
+        if cacheable {
+            shape_cache_put(key, &quads, width);
+        }
+        self.emit_shaped(
+            atlas,
+            &quads,
+            x,
+            y,
+            (color >> 24) as u8,
+            shadow,
+            world,
+            scale,
+        );
+        width
     }
     /// `text` drawn `scale` times its normal size, anchored at `x, y`. A scale
     /// of 1 draws exactly what `text` draws.
@@ -1576,12 +1679,7 @@ impl HudBatch {
         if (scale - 1.0).abs() < 0.001 {
             return self.text(atlas, text, x, y, color, shadow);
         }
-        let t = if text.contains('§') {
-            crate::text::Text::legacy(text)
-        } else {
-            crate::text::Text::literal(text)
-        };
-        self.styled_text(atlas, &t, x, y, color, shadow, false, scale)
+        self.text_cached(atlas, text, x, y, color, shadow, false, scale)
     }
 
     /// Font.drawInternal: styled glyphs, shadows first, with bold, italic,
@@ -1613,18 +1711,18 @@ impl HudBatch {
     ) -> f32 {
         self.styled_text(atlas, text, x, y, color, shadow, true, 1.0)
     }
-    #[allow(clippy::too_many_arguments)]
-    fn styled_text(
+    /// A styled line shaped into glyph quads, positioned from a zero origin so
+    /// the same line can be drawn at any x. Returns the quads and the width.
+    #[allow(clippy::type_complexity)]
+    fn shape_line(
         &mut self,
         atlas: &HudAtlas,
         text: &crate::text::Text,
-        x: f32,
-        y: f32,
         color: u32,
         shadow: bool,
         world: bool,
         scale: f32,
-    ) -> f32 {
+    ) -> (Vec<GlyphQuad>, f32) {
         // StringDecomposer.iterateFormatted inside Font.drawInternal:
         // `§` codes inside a span restyle what follows and are not drawn.
         let text = text.resolved();
@@ -1633,7 +1731,7 @@ impl HudBatch {
         let font = &atlas.font;
         let alpha = (color >> 24) as u8;
         let mut glyphs = Vec::new();
-        let mut cursor = x;
+        let mut cursor = 0.0;
         let mut previous = None;
         for (i, (ch, style)) in text.chars().enumerate() {
             let object = (ch == '\u{fffc}')
@@ -1689,6 +1787,23 @@ impl HudBatch {
             ));
             cursor += advance;
         }
+        (glyphs, cursor)
+    }
+
+    /// Draw glyph quads made by `shape_line`, or a cached copy of them.
+    #[allow(clippy::too_many_arguments)]
+    fn emit_shaped(
+        &mut self,
+        atlas: &HudAtlas,
+        glyphs: &[GlyphQuad],
+        x: f32,
+        y: f32,
+        alpha: u8,
+        shadow: bool,
+        world: bool,
+        scale: f32,
+    ) {
+        let font = &atlas.font;
         self.patches.extend(font.take_patches());
         let white = font.white();
         let has_shadow = shadow
@@ -1719,11 +1834,11 @@ impl HudBatch {
                 first,
                 advance,
                 object,
-            ) in &glyphs
+            ) in glyphs
             {
                 if let Some(object) = object {
                     if !is_shadow {
-                        self.draw_inline_object(atlas, object, *gx, y, alpha);
+                        self.draw_inline_object(atlas, object, x + *gx, y, alpha);
                     }
                     continue;
                 }
@@ -1817,7 +1932,29 @@ impl HudBatch {
                 }
             }
         }
-        cursor - x
+    }
+
+    /// Font.drawInternal: styled glyphs, shadows first, with bold, italic,
+    /// underline and strikethrough. `color` is the default colour and alpha.
+    #[allow(clippy::too_many_arguments)]
+    fn styled_text(
+        &mut self,
+        atlas: &HudAtlas,
+        text: &crate::text::Text,
+        x: f32,
+        y: f32,
+        color: u32,
+        shadow: bool,
+        world: bool,
+        scale: f32,
+    ) -> f32 {
+        let resolved = text.resolved();
+        // Language.getVisualOrder: shaped and reordered for right-to-left text.
+        let visual = crate::bidi::visual(&resolved);
+        let alpha = (color >> 24) as u8;
+        let (glyphs, width) = self.shape_line(atlas, &visual, color, shadow, world, scale);
+        self.emit_shaped(atlas, &glyphs, x, y, alpha, shadow, world, scale);
+        width
     }
 
     fn draw_inline_object(
