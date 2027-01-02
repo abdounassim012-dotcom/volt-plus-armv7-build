@@ -96,6 +96,21 @@ pub(super) enum CompanionJob {
     Craft,
 }
 
+/// The companion on a server: its own connection, as the offline player Zemi.
+pub(super) struct FriendBot {
+    pub session: horizon_client::net::Session,
+    pub ready: bool,
+    pub stopped: bool,
+    pub tick: u64,
+    pub joined_at: u64,
+    pub pos: [f64; 3],
+    pub target: Option<[i32; 3]>,
+    pub mining: Option<([i32; 3], u64)>,
+    pub dump: bool,
+    pub carried: u32,
+    pub auth_sent: u8,
+}
+
 /// An item id as the HUD prints it: `oak_planks`.
 fn short_item(id: &str) -> String {
     id.strip_prefix("minecraft:").unwrap_or(id).replace('_', " ")
@@ -158,6 +173,8 @@ pub(super) struct VoltRuntimeState {
     pub container_capture_tick: u64,
     /// #9: the waypoint the arrow points at, and the one being renamed.
     pub active_waypoint: Option<usize>,
+    /// The companion's own connection while he is on a server.
+    pub friend: Option<FriendBot>,
     pub rename_waypoint: Option<usize>,
     /// The saved spots have been read from the extras file once.
     pub waypoints_loaded: bool,
@@ -2042,6 +2059,7 @@ impl Game<'_> {
         self.companion_attack();
         self.companion_work();
         self.companion_poll();
+        self.friend_tick();
         // #150: one warning when the connection turns bad, not one per tick.
         if self.settings.extras.volt.ping_warning.enabled
             && self.ticks % 20 == 0
@@ -5026,6 +5044,25 @@ impl Game<'_> {
         if said.is_empty() {
             return;
         }
+        // On someone else's server there is no world of ours to act in: it
+        // talks, walks beside him on his own screen, and nothing leaves it.
+        if self.remote.is_some() {
+            // On a server it can be a real second player: «جي» brings it in,
+            // «أفرغ» makes it walk over and drop what it gathered.
+            if said.contains("جي") && self.friend.is_none() {
+                self.friend_join();
+                return;
+            }
+            if said.contains("أفرغ") {
+                if let Some(bot) = self.friend.as_mut() {
+                    bot.dump = true;
+                }
+                self.companion_heard_private(&said);
+                return;
+            }
+            self.companion_heard_private(&said);
+            return;
+        }
         if self.lan.is_some() {
             self.companion_heard_local(&said);
             return;
@@ -5082,6 +5119,42 @@ impl Game<'_> {
         }
     }
 
+    /// Whether a line on a server is meant for the companion: its name, or the
+    /// summon word. Ordinary server chat is left alone.
+    fn companion_addressed(said: &str) -> bool {
+        let s = said.trim();
+        let lower = s.to_lowercase();
+        lower.starts_with("zemix")
+            || lower.starts_with("@zemix")
+            || s.starts_with("زيميكس")
+            || s.starts_with("زيمكس")
+            || s == "جي"
+            || s.starts_with("جي ")
+    }
+
+    /// On a server: talk only. The reply is a line in his own chat, which on a
+    /// remote connection never leaves the screen (`companion_chat_line`), and
+    /// nothing in the world moves or is sent.
+    fn companion_heard_private(&mut self, said: &str) {
+        if !Self::companion_addressed(said) {
+            return;
+        }
+        self.extras.volt.companion_follow = true;
+        let system = crate::lang::template(
+            "You are Zemix, a companion player in a Minecraft world, but you are a guest on someone else's server: there you can only talk and walk beside him. Answer in Moroccan Darija, one short line, in character. Never claim you can fight, mine, build or use anything on a server; if he asks for that, say plainly that on a server you can only talk.",
+            &[],
+        );
+        let user = format!(
+            "{}\nHe says: {said}\nSay one short line in Darija.",
+            self.companion_context()
+        );
+        if !self.extras.volt.companion_voice.ask(system, user) {
+            self.companion_chat_line(
+                "فالسيرفر غير نهدر معاك و نمشي معاك، ما نقدرش نحفر ولا نقاتل".to_owned(),
+            );
+        }
+    }
+
     /// Picks up an answer when it arrives; never blocks the tick.
     fn companion_poll(&mut self) {
         if let Some(reply) = self.extras.volt.companion_voice.poll() {
@@ -5091,6 +5164,223 @@ impl Game<'_> {
                 "ما عنديش الشبكة دابا".to_owned()
             };
             self.companion_chat_line(line);
+        }
+    }
+
+    /// «جي»: the companion joins the server as its own offline player, Zemi.
+    fn friend_join(&mut self) {
+        if self.friend.is_some() {
+            self.companion_tell("راني هنا معاك");
+            return;
+        }
+        let Some(address) = self.server_address().map(str::to_owned) else {
+            self.companion_tell("ما عرفتش السيرفر");
+            return;
+        };
+        let root = self.options.resources.clone();
+        let lang = std::sync::Arc::new(horizon_client::net::load_language(&root));
+        let info = self.settings.client_information(8);
+        let session =
+            horizon_client::net::Session::connect(&address, "Zemi", None, info, lang, root);
+        self.friend = Some(FriendBot {
+            session,
+            ready: false,
+            stopped: false,
+            tick: 0,
+            joined_at: 0,
+            pos: [0.0; 3],
+            target: None,
+            mining: None,
+            dump: false,
+            carried: 0,
+            auth_sent: 0,
+        });
+        self.companion_tell("راني كندخل للسيرفر باسم Zemi");
+    }
+
+    /// What Zemi should break next: wood, stone, coal or iron near it, read
+    /// from the client's own copy of the world. `None` when nothing is near.
+    fn friend_target(&self, at: [f64; 3]) -> Option<[i32; 3]> {
+        let (bx, by, bz) = (at[0] as i32, at[1] as i32, at[2] as i32);
+        let mut best: Option<([i32; 3], i32)> = None;
+        for dy in -2..=2 {
+            for dx in -8..=8 {
+                for dz in -8..=8 {
+                    let pos = [bx + dx, by + dy, bz + dz];
+                    let state = self.world.block(pos[0], pos[1], pos[2]);
+                    let Some(s) = self.pack.assets.registry.state(state) else {
+                        continue;
+                    };
+                    let n = s.name.as_str();
+                    let wanted = n.ends_with("_log")
+                        || n.ends_with("_wood")
+                        || n == "minecraft:stone"
+                        || n == "minecraft:deepslate"
+                        || n == "minecraft:coal_ore"
+                        || n == "minecraft:iron_ore"
+                        || n == "minecraft:deepslate_coal_ore"
+                        || n == "minecraft:deepslate_iron_ore";
+                    if !wanted {
+                        continue;
+                    }
+                    let d = dx * dx + dy * dy + dz * dz;
+                    if best.is_none_or(|(_, bd)| d < bd) {
+                        best = Some((pos, d));
+                    }
+                }
+            }
+        }
+        best.map(|(pos, _)| pos)
+    }
+
+    /// The companion's own connection: register, follow, gather, drop. One
+    /// private line if the server refuses it, then it stops for good.
+    fn friend_tick(&mut self) {
+        let Some(p) = self.player.as_ref() else {
+            return;
+        };
+        let (px, py, pz) = (p.position.x, p.position.y, p.position.z);
+        let mut refused: Option<String> = None;
+        let mut joined = false;
+        {
+            let Some(bot) = self.friend.as_mut() else {
+                return;
+            };
+            bot.tick += 1;
+            while let Some(event) = bot.session.poll() {
+                match event {
+                    horizon_client::net::Event::Joined { .. } => {
+                        joined = true;
+                        bot.ready = true;
+                        bot.joined_at = bot.tick;
+                        bot.pos = [px, py, pz];
+                    }
+                    horizon_client::net::Event::Disconnected { reason, .. } => {
+                        refused = Some(reason);
+                        bot.stopped = true;
+                    }
+                    _ => {}
+                }
+            }
+        }
+        if let Some(reason) = refused {
+            self.friend = None;
+            self.companion_tell(&format!("السيرفر رفضني: {reason}"));
+            return;
+        }
+        if joined {
+            self.companion_tell("دخلت للسيرفر");
+        }
+        let want_dump = self
+            .friend
+            .as_ref()
+            .is_some_and(|b| b.dump || b.carried >= 32);
+        let target = if want_dump {
+            None
+        } else {
+            self.friend_target([px, py, pz])
+        };
+        let Some(bot) = self.friend.as_mut() else {
+            return;
+        };
+        if !bot.ready {
+            return;
+        }
+        use horizon_protocol::packets::play;
+        // /register then /login, once each, two seconds after joining.
+        if bot.auth_sent < 2 && bot.tick >= bot.joined_at + 40 && bot.tick % 20 == 0 {
+            let address = bot.session.address.clone();
+            // The same password every time, made from the address, so the
+            // account it registered on a server keeps working next session.
+            // Never shown anywhere.
+            let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+            for byte in address.bytes() {
+                hash ^= byte as u64;
+                hash = hash.wrapping_mul(0x100_0000_01b3);
+            }
+            let password = format!("z{hash:016x}");
+            let command = if bot.auth_sent == 0 {
+                format!("register {password}")
+            } else {
+                format!("login {password}")
+            };
+            bot.session
+                .send(play::Serverbound::ChatCommand(play::ChatCommand { command }));
+            bot.auth_sent += 1;
+        }
+        // Walk toward him, or toward the block it means to break.
+        let aim = match (want_dump, target) {
+            (true, _) => [px, py, pz],
+            (false, Some(t)) => [t[0] as f64 + 0.5, t[1] as f64, t[2] as f64 + 0.5],
+            (false, None) => [px, py, pz],
+        };
+        let (mut x, mut y, mut z) = (bot.pos[0], bot.pos[1], bot.pos[2]);
+        let (dx, dz) = (aim[0] - x, aim[2] - z);
+        let dist = (dx * dx + dz * dz).sqrt();
+        if dist > 2.5 {
+            let step = 0.28_f64.min(dist);
+            x += dx / dist * step;
+            z += dz / dist * step;
+            y = aim[1];
+            bot.pos = [x, y, z];
+            bot.session.send(play::Serverbound::MovePlayerPos(play::MovePlayerPos {
+                x,
+                y,
+                z,
+                flags: 0,
+            }));
+        }
+        // Drop what it carries: every hotbar slot, one after the other.
+        if want_dump && dist <= 3.0 {
+            for slot in 0..9_i32 {
+                bot.session
+                    .send(play::Serverbound::SetCarriedItem(play::SetCarriedItem {
+                        slot: slot as i32,
+                    }));
+                bot.session
+                    .send(play::Serverbound::PlayerAction(play::PlayerAction {
+                        action: 4,
+                        pos: [x as i32, y as i32, z as i32],
+                        direction: 1,
+                        sequence: 0,
+                    }));
+            }
+            bot.carried = 0;
+            bot.dump = false;
+            self.companion_tell("فرغت اللي جمعت");
+            return;
+        }
+        // Break the block: start, wait, stop. Only one at a time.
+        if let Some(pos) = target {
+            let close = dist <= 3.0;
+            if !close {
+                return;
+            }
+            match bot.mining {
+                None => {
+                    bot.session
+                        .send(play::Serverbound::PlayerAction(play::PlayerAction {
+                            action: 0,
+                            pos,
+                            direction: 1,
+                            sequence: 0,
+                        }));
+                    bot.mining = Some((pos, bot.tick));
+                }
+                Some((pos, at)) if bot.tick >= at + 20 => {
+                    bot.session
+                        .send(play::Serverbound::PlayerAction(play::PlayerAction {
+                            action: 2,
+                            pos,
+                            direction: 1,
+                            sequence: 0,
+                        }));
+                    bot.mining = None;
+                    bot.target = None;
+                    bot.carried += 1;
+                }
+                Some(_) => {}
+            }
         }
     }
 

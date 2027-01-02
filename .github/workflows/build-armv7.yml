@@ -1,11 +1,11 @@
 name: Zemix armv7 APK
 
-# Builds the 32-bit ARM (armeabi-v7a) Zemix 1.4.6 APK with the mod runtime on,
+# Builds the 32-bit ARM (armeabi-v7a) Zemix 1.4.7 APK with the mod runtime on,
 # on a GitHub-hosted runner: 4 cores, 16 GB RAM, which is the part the local
 # 2 GB box could not do (rustc's peak for the horizon-android cdylib).
 #
-# Primary output:  Zemix-1.4.6-armv7-mods.apk    (default features: mods + audio)
-# Fallback output: Zemix-1.4.6-armv7-nomods.apk  (VOLT_LEGACY_FEATURES=audio)
+# Primary output:  Zemix-1.4.7-armv7-mods.apk    (default features: mods + audio)
+# Fallback output: Zemix-1.4.7-armv7-nomods.apk  (VOLT_LEGACY_FEATURES=audio)
 # Both are dev-key signed, package vp.net.voltplus, versionCode 43.
 
 on:
@@ -146,7 +146,7 @@ jobs:
           import hashlib, json, os, shutil, subprocess
           from pathlib import Path
 
-          name = 'Zemix-1.4.6-armv7-mods.apk'
+          name = 'Zemix-1.4.7-armv7-mods.apk'
           source = Path('.local/android/apk/armeabi-v7a/horizon-android-public.apk')
           if not source.is_file():
               raise SystemExit(f'missing APK: {source}')
@@ -169,14 +169,14 @@ jobs:
               'abi': 'armeabi-v7a',
               'profile': 'release',
               'features': 'audio,mods',
-              'version': '1.4.6',
+              'version': '1.4.7',
               'package': 'vp.net.voltplus',
               'signing': 'development key (not the upstream release key)',
               'sha256': digest,
               'run': f'https://github.com/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{os.environ["GITHUB_RUN_ID"]}',
           }, indent=2) + '\n')
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
-              summary.write(f'### Zemix 1.4.6 armeabi-v7a (mods on)\n\n'
+              summary.write(f'### Zemix 1.4.7 armeabi-v7a (mods on)\n\n'
                             f'`{name}` — {apk.stat().st_size / 1e6:.1f} MB\n\n'
                             f'SHA-256 `{digest}`\n\n'
                             'Dev-key signed: uninstall any existing Zemix before installing.\n')
@@ -188,7 +188,7 @@ jobs:
           python3 - <<'PY'
           import zipfile
           from pathlib import Path
-          apk = Path('dist/Zemix-1.4.6-armv7-mods.apk')
+          apk = Path('dist/Zemix-1.4.7-armv7-mods.apk')
           with zipfile.ZipFile(apk) as archive:
               libs = [n for n in archive.namelist() if n.startswith('lib/')]
               print('\n'.join(libs))
@@ -210,11 +210,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="v1.4.6-armv7"
+          tag="v1.4.7-armv7"
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" \
-            --title "Zemix 1.4.6 — armeabi-v7a" \
-            --notes "32-bit ARM build of Zemix 1.4.6 with the Arabic UI and the mod runtime on. Dev-key signed."
-          gh release upload "$tag" dist/Zemix-1.4.6-armv7-mods.apk dist/SHA256SUMS.txt --clobber
+            --title "Zemix 1.4.7 — armeabi-v7a" \
+            --notes "32-bit ARM build of Zemix 1.4.7 with the Arabic UI and the mod runtime on. Dev-key signed."
+          gh release upload "$tag" dist/Zemix-1.4.7-armv7-mods.apk dist/SHA256SUMS.txt --clobber
 
   build-nomods:
     name: armv7 APK (no mods, fallback)
@@ -320,7 +320,7 @@ jobs:
           import hashlib, json, os, shutil
           from pathlib import Path
 
-          name = 'Zemix-1.4.6-armv7-nomods.apk'
+          name = 'Zemix-1.4.7-armv7-nomods.apk'
           source = Path('.local/android/apk/armeabi-v7a/horizon-android-public.apk')
           if not source.is_file():
               raise SystemExit(f'missing APK: {source}')
@@ -336,7 +336,7 @@ jobs:
               'abi': 'armeabi-v7a',
               'profile': 'release',
               'features': 'audio',
-              'version': '1.4.6',
+              'version': '1.4.7',
               'package': 'vp.net.voltplus',
               'signing': 'development key (not the upstream release key)',
               'sha256': digest,
@@ -355,8 +355,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="v1.4.6-armv7"
+          tag="v1.4.7-armv7"
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" \
-            --title "Zemix 1.4.6 — armeabi-v7a" \
-            --notes "32-bit ARM build of Zemix 1.4.6 with the Arabic UI and the mod runtime on. Dev-key signed."
-          gh release upload "$tag" dist/Zemix-1.4.6-armv7-nomods.apk --clobber
+            --title "Zemix 1.4.7 — armeabi-v7a" \
+            --notes "32-bit ARM build of Zemix 1.4.7 with the Arabic UI and the mod runtime on. Dev-key signed."
+          gh release upload "$tag" dist/Zemix-1.4.7-armv7-nomods.apk --clobber
