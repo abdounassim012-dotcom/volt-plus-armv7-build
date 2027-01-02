@@ -5335,7 +5335,7 @@ impl Game<'_> {
             for slot in 0..9_i32 {
                 bot.session
                     .send(play::Serverbound::SetCarriedItem(play::SetCarriedItem {
-                        slot: slot as i32,
+                        slot: slot as i16,
                     }));
                 bot.session
                     .send(play::Serverbound::PlayerAction(play::PlayerAction {

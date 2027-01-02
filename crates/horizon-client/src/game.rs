@@ -2728,6 +2728,8 @@ struct Game<'a> {
     replay_swing_off: bool,
     /// This world is open to the network (game/lan.rs).
     lan: Option<lan::LanHost>,
+    /// Zemi as a second player on a remote server (game/volt_extras.rs).
+    friend: Option<volt_extras::FriendBot>,
     /// Single player's server thread, which `remote` is connected to.
     integrated: Option<integrated::Integrated>,
     /// The shapes of the open world's levels, from its dimension types.
@@ -19639,6 +19641,7 @@ impl<'a> Game<'a> {
             replay_swing_main: false,
             replay_swing_off: false,
             lan: None,
+            friend: None,
             integrated: None,
             level_shapes: Default::default(),
             serving: None,
