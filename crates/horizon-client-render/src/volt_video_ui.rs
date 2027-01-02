@@ -103,6 +103,16 @@ pub(crate) fn tab_rows(tab: VoltTab) -> Vec<VideoRow> {
                 High,
                 "Full-detail terrain range. LOD Distance can extend local worlds farther.",
             ),
+            hopt(
+                H::MeshCache,
+                None,
+                "How much built terrain may wait for upload. Lower caps memory on a small phone.",
+            ),
+            hopt(
+                H::TextureBudget,
+                None,
+                "Block texture memory. Lower fits a small phone; applies the next time resources load.",
+            ),
             opt(
                 Opt::SimulationDistance,
                 Medium,

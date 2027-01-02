@@ -33,6 +33,10 @@ pub enum H {
     EntityCulling,
     ChunkUpdates,
     UploadBudget,
+    /// `Graphics::mesh_cache_mib`: how much built terrain waits for upload.
+    MeshCache,
+    /// `Graphics::texture_budget_mib`: how much block-texture memory to use.
+    TextureBudget,
     Sky,
     Fog,
     Weather,
@@ -373,6 +377,10 @@ pub fn rows(level: Level) -> Vec<Row> {
 }
 
 const UPLOAD_STEPS: [u32; 8] = [0, 256, 512, 1024, 2048, 4096, 8192, 16384];
+/// What the Mesh Cache slider stops at, in MiB: unlimited, then 64 up to 512.
+const MESH_STEPS: [u32; 5] = [0, 64, 128, 256, 512];
+/// What the Texture Memory slider stops at, in MiB: automatic, then 64 to 1024.
+const TEXTURE_STEPS: [u32; 5] = [0, 64, 128, 512, 1024];
 /// What the LOD Distance slider stops at, in chunks: off, then each doubling
 /// up to the whole world.
 const LOD_STEPS: [u32; 19] = [
@@ -474,6 +482,20 @@ impl H {
         let g = &s.horizon;
         match self {
             H::ChunkUpdates => Some(g.chunk_updates as f32 / 64.0),
+            H::TextureBudget => {
+                let i = TEXTURE_STEPS
+                    .iter()
+                    .position(|&b| b >= g.texture_budget_mib)
+                    .unwrap_or(TEXTURE_STEPS.len() - 1);
+                Some(i as f32 / (TEXTURE_STEPS.len() - 1) as f32)
+            }
+            H::MeshCache => {
+                let i = MESH_STEPS
+                    .iter()
+                    .position(|&b| b >= g.mesh_cache_mib)
+                    .unwrap_or(MESH_STEPS.len() - 1);
+                Some(i as f32 / (MESH_STEPS.len() - 1) as f32)
+            }
             H::UploadBudget => {
                 let i = UPLOAD_STEPS
                     .iter()
@@ -506,6 +528,8 @@ impl H {
         match self {
             H::ChunkUpdates => Some(64),
             H::UploadBudget => Some((UPLOAD_STEPS.len() - 1) as u32),
+            H::MeshCache => Some((MESH_STEPS.len() - 1) as u32),
+            H::TextureBudget => Some((TEXTURE_STEPS.len() - 1) as u32),
             H::Workers => Some(max_workers()),
             H::ResolutionScale => Some(30),
             H::HdrPaperWhite => Some(41),
@@ -530,6 +554,14 @@ impl H {
             H::ChunkUpdates => match g.chunk_updates {
                 0 => labelled("Chunk Updates", "Unlimited"),
                 n => labelled("Chunk Updates", lang::tr("%s per frame", &[&n])),
+            },
+            H::TextureBudget => match g.texture_budget_mib {
+                0 => labelled("Texture Memory", "Automatic"),
+                m => labelled("Texture Memory", lang::tr("%s MiB", &[&m])),
+            },
+            H::MeshCache => match g.mesh_cache_mib {
+                0 => labelled("Mesh Cache", "Unlimited"),
+                m => labelled("Mesh Cache", lang::tr("%s MiB", &[&m])),
             },
             H::UploadBudget => match g.upload_budget_kib {
                 0 => labelled("Upload Budget", "Unlimited"),
@@ -620,6 +652,14 @@ impl H {
         let g = &mut s.horizon;
         match self {
             H::ChunkUpdates => g.chunk_updates = (v * 64.0).round() as u32,
+            H::TextureBudget => {
+                g.texture_budget_mib =
+                    TEXTURE_STEPS[(v * (TEXTURE_STEPS.len() - 1) as f32).round() as usize]
+            }
+            H::MeshCache => {
+                g.mesh_cache_mib =
+                    MESH_STEPS[(v * (MESH_STEPS.len() - 1) as f32).round() as usize]
+            }
             H::UploadBudget => {
                 g.upload_budget_kib =
                     UPLOAD_STEPS[(v * (UPLOAD_STEPS.len() - 1) as f32).round() as usize]

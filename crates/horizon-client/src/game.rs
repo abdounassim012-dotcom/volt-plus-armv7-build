@@ -16582,6 +16582,25 @@ impl Game<'_> {
                         |k: &(i32, i32, i32)| (k.0 - centre.0).pow(2) + (k.2 - centre.1).pow(2);
                     pending.sort_unstable_by_key(|(k, _)| std::cmp::Reverse(far(k)));
                 }
+                // The video setting bounds how much built terrain may wait for
+                // upload: a phone that meshes faster than it uploads would
+                // otherwise hold every section it ever built. The queue is
+                // sorted far to near, so the furthest go first. 0 keeps
+                // everything, as it did before the option existed.
+                let mesh_bytes = |m: &horizon_client::mesher::SectionMesh| {
+                    ((m.solid.len() + m.translucent.len())
+                        * std::mem::size_of::<horizon_client::mesher::TerrainVertex>())
+                        as u64
+                };
+                let cap = u64::from(g.mesh_cache_mib) * 1024 * 1024;
+                if cap > 0 {
+                    let mut total: u64 = pending.iter().map(|(_, m)| mesh_bytes(m)).sum();
+                    while total > cap && !pending.is_empty() {
+                        let (key, mesh) = pending.remove(0);
+                        total = total.saturating_sub(mesh_bytes(&mesh));
+                        spent.push((key, mesh));
+                    }
+                }
                 let frame_dt = Duration::from_secs_f32((self.frame_ticks / 20.0).max(0.0));
                 let interactive = self.screen != Screen::Playing
                     || self.last_input.elapsed() < Duration::from_millis(120);
