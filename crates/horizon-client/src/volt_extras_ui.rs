@@ -201,6 +201,11 @@ pub fn advanced_rows(v: &VoltExtras) -> Vec<SettingRow> {
     let at = &v.mine.auto_tool;
     let fc = &v.freecam;
     vec![
+        r_val(
+            "Reset To Defaults",
+            "Put every value on this page back to what it was before",
+            "Reset".to_owned(),
+        ),
         adv_hdr("HUD BAR"),
         r_val("HUD Corner", "Which corner the bar sits in", hb.corner.label().to_owned()),
         r_tog("Show FPS", "Frames per second in the bar", hb.fps),
@@ -258,6 +263,20 @@ pub fn click_advanced_row(
     // Every arm yields both halves: whether a value changed, and any action
     // the row stands for (the waypoint colours row opens the manager).
     match r.title {
+        "Reset To Defaults" => {
+            // Only the values this page shows: a reset here must not switch a
+            // mod off or touch a setting that lives on the mod's own page.
+            v.advanced = crate::extras::AdvancedConfig::default();
+            let hb = crate::extras::HudBarConfig::default();
+            v.mine.hud_bar.corner = hb.corner;
+            v.mine.hud_bar.fps = hb.fps;
+            v.mine.hud_bar.ping = hb.ping;
+            v.mine.hud_bar.coords = hb.coords;
+            v.mine.hud_bar.time = hb.time;
+            v.waypoints.show_hud_distances = true;
+            v.freecam.speed = crate::extras::FreecamConfig::default().speed;
+            (true, None)
+        }
         "HUD Corner" => {
             v.mine.hud_bar.corner = v.mine.hud_bar.corner.next();
             (true, None)
