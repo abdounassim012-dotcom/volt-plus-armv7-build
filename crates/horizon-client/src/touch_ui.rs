@@ -78,6 +78,14 @@ pub struct TouchUi {
     pub volt_extras_search: String,
     /// Whether the Zemix Extras search bar is focused for typing / Android OSK.
     pub volt_extras_search_focused: bool,
+    /// #146: the server password he is typing, kept only while the field is open.
+    pub volt_pw_buffer: String,
+    /// Whether the Auto Login password field has the keyboard.
+    pub volt_pw_focused: bool,
+    /// Whether the password is shown as text instead of dots.
+    pub volt_pw_reveal: bool,
+    /// The address the password field saves to, refreshed from the game each tick.
+    pub volt_pw_addr: String,
     /// Zemix Extras enabled filter (`0=All, 1=Enabled, 2=Disabled`).
     pub volt_extras_filter: u8,
     /// When true, sort enabled mods to the top of the list.
@@ -171,6 +179,10 @@ impl Default for TouchUi {
             volt_extras_cat: 0,
             volt_extras_search: String::new(),
             volt_extras_search_focused: false,
+            volt_pw_buffer: String::new(),
+            volt_pw_focused: false,
+            volt_pw_reveal: false,
+            volt_pw_addr: String::new(),
             volt_extras_filter: 0,
             volt_extras_sort_enabled: false,
             volt_timelapse_status: None,
@@ -308,6 +320,8 @@ pub enum InGameMenuAction {
     UpdateVoltExtras(crate::extras::VoltExtras),
     VoltQuickAction(crate::extras::VoltQuickAction),
     FocusVoltExtrasSearch,
+    /// #146: open the keyboard on the Auto Login password field.
+    FocusVoltExtrasPassword,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -321,6 +335,28 @@ pub struct VoltWaypointUiRow {
 
 fn volt_extras_modrinth_icon_url(key: &'static str) -> Option<String> {
     crate::volt_extras_ui::modrinth_icon_url(key)
+}
+
+/// #146: what the Auto Login password row shows: dots, the text when he asked to
+/// see it, or "Set" when this server has no password saved yet. The saved
+/// password itself is only ever read here, never logged or sent to chat.
+fn volt_pw_display(
+    typed: &str,
+    reveal: bool,
+    addr: &str,
+    v: &crate::extras::VoltExtras,
+) -> String {
+    let shown = if typed.is_empty() {
+        crate::autologin::password_for(&v.auto_logins, addr).map(str::to_owned)
+    } else {
+        Some(typed.to_owned())
+    };
+    match shown {
+        None => "Set".to_owned(),
+        Some(p) if p.is_empty() => "Set".to_owned(),
+        Some(p) if reveal => p,
+        Some(p) => "\u{2022}".repeat(p.chars().count().min(12)),
+    }
 }
 
 impl TouchUi {
@@ -3804,7 +3840,24 @@ impl TouchUi {
                         return Some(InGameMenuAction::Close);
                     }
                     let rows = crate::volt_extras_ui::mod_setting_rows(&self.volt_extras, mod_idx);
+                    let rows_len = rows.len();
                     for r in 0..rows.len() {
+                        // #146: the password field and its show/hide toggle are
+                        // the last two rows, and both are handled here.
+                        if mod_idx == 146 && r + 2 == rows_len {
+                            self.volt_pw_buffer = crate::autologin::password_for(
+                                &self.volt_extras.auto_logins,
+                                &self.volt_pw_addr,
+                            )
+                            .unwrap_or_default()
+                            .to_owned();
+                            self.volt_pw_focused = true;
+                            return Some(InGameMenuAction::FocusVoltExtrasPassword);
+                        }
+                        if mod_idx == 146 && r + 1 == rows_len {
+                            self.volt_pw_reveal = !self.volt_pw_reveal;
+                            return Some(InGameMenuAction::Close);
+                        }
                         let ry = body_y + 42.0 + r as f32 * 54.0;
                         // Only the rows he can see: a tap on the clipped part
                         // must not reach a row scrolled out of the body.
@@ -6354,11 +6407,28 @@ impl TouchUi {
                     );
 
                     let rows = crate::volt_extras_ui::mod_setting_rows(&self.volt_extras, mod_idx);
+                    let rows_len = rows.len();
                     for (r, row) in rows.into_iter().enumerate() {
                         let ry = body_y + 42.0 + r as f32 * 54.0;
                         if ry + 48.0 < body_top || ry > body_top + body_h {
                             continue;
                         }
+                        let pw_badge = if mod_idx == 146 && r + 2 == rows_len {
+                            Some(volt_pw_display(
+                                &self.volt_pw_buffer,
+                                self.volt_pw_reveal,
+                                &self.volt_pw_addr,
+                                &self.volt_extras,
+                            ))
+                        } else if mod_idx == 146 && r + 1 == rows_len {
+                            Some(if self.volt_pw_reveal {
+                                "Hide".to_owned()
+                            } else {
+                                "Show".to_owned()
+                            })
+                        } else {
+                            None
+                        };
                         let badge_override = if mod_idx == 75 && r == 0 {
                             self.volt_timelapse_status.as_deref()
                         } else {
@@ -6370,7 +6440,10 @@ impl TouchUi {
                             row.title,
                             row.sub,
                             row.toggle,
-                            badge_override.or(row.badge.as_deref()),
+                            pw_badge
+                                .as_deref()
+                                .or(badge_override)
+                                .or(row.badge.as_deref()),
                         );
                     }
                 } else {

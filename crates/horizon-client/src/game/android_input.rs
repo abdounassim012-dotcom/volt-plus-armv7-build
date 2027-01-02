@@ -1702,6 +1702,10 @@ impl Game<'_> {
                     self.volt_extras_quick_action(act);
                     self.settings.extras.save(std::path::Path::new("."));
                 }
+                InGameMenuAction::FocusVoltExtrasPassword => {
+                    self.pad.touch_ui.volt_pw_focused = true;
+                    crate::platform::show(&self.pad.touch_ui.volt_pw_buffer);
+                }
                 InGameMenuAction::FocusVoltExtrasSearch => {
                     self.pad.touch_ui.volt_extras_search_focused = true;
                     crate::platform::show(&self.pad.touch_ui.volt_extras_search);
@@ -2066,6 +2070,47 @@ impl Game<'_> {
                                 if let Some(ch) = horizon_client::touch_ui::key_code_to_char(*code) {
                                     self.pad.touch_ui.volt_extras_search.push(ch);
                                     self.pad.touch_ui.hub_scroll = 0.0;
+                                }
+                            }
+                        }
+                    }
+                }
+                continue;
+            }
+            if self.pad.touch_ui.volt_pw_focused {
+                // #146: the Auto Login password field. What he types stays in
+                // this buffer, is masked on screen, and is never logged.
+                match &out {
+                    Output::Text(t) => {
+                        for ch in t.chars() {
+                            if ch == '\n' || ch == '\r' {
+                                self.volt_pw_commit();
+                                break;
+                            } else if !ch.is_control() {
+                                self.pad.touch_ui.volt_pw_buffer.push(ch);
+                            }
+                        }
+                    }
+                    Output::Backspace => {
+                        self.pad.touch_ui.volt_pw_buffer.pop();
+                    }
+                    Output::Enter | Output::Close => {
+                        self.volt_pw_commit();
+                    }
+                    Output::Key(code) => {
+                        use winit::keyboard::KeyCode;
+                        match code {
+                            KeyCode::Backspace => {
+                                self.pad.touch_ui.volt_pw_buffer.pop();
+                            }
+                            KeyCode::Enter | KeyCode::NumpadEnter | KeyCode::Escape => {
+                                self.volt_pw_commit();
+                            }
+                            _ => {
+                                if let Some(ch) =
+                                    horizon_client::touch_ui::key_code_to_char(*code)
+                                {
+                                    self.pad.touch_ui.volt_pw_buffer.push(ch);
                                 }
                             }
                         }
@@ -2728,3 +2773,29 @@ pub(super) fn sync_launcher_render_scale(pct: u32) {
     }
 }
 
+
+impl Game {
+    /// #146: save the password he typed into the Auto Login field, for the
+    /// server he is on. It goes to the same list `/autologin` writes and the
+    /// same file, and is never logged or echoed.
+    fn volt_pw_commit(&mut self) {
+        self.pad.touch_ui.volt_pw_focused = false;
+        crate::platform::hide();
+        let addr = self.pad.touch_ui.volt_pw_addr.clone();
+        let password = self.pad.touch_ui.volt_pw_buffer.clone();
+        self.pad.touch_ui.volt_pw_buffer.clear();
+        if addr.is_empty() || password.is_empty() {
+            return;
+        }
+        let key = crate::autologin::key(&addr);
+        let entries = &mut self.settings.extras.volt.auto_logins;
+        if let Some(slot) = entries.iter_mut().find(|(s, _)| *s == key) {
+            slot.1 = password;
+        } else {
+            entries.push((key, password));
+        }
+        self.settings.extras.save(std::path::Path::new("."));
+        self.sync_volt_touch_ui();
+        log::info!("autologin {addr}: password set from the mods screen");
+    }
+}

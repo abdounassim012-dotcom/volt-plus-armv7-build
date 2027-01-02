@@ -2051,6 +2051,8 @@ impl Game<'_> {
     }
 
     pub(super) fn volt_extras_tick(&mut self) {
+        // #146: the Auto Login password field saves to the server he is on.
+        self.pad.touch_ui.volt_pw_addr = self.server_address().map(str::to_owned).unwrap_or_default();
         self.sync_switch_mods();
         self.tick_pvp_hits();
         self.tick_pvp_input();

@@ -191,6 +191,20 @@ pub fn mod_setting_rows(v: &VoltExtras, idx: u8) -> Vec<SettingRow> {
         "Choose Tap (toggle) or Hold (active only while held down)",
         bind.mode.label().to_owned(),
     ));
+    // #146: where he types the server password. Both badges are drawn by the
+    // screen, not stored here: one is masked, the other is the show/hide state.
+    if idx == 146 {
+        rows.push(r_val(
+            "Server Password",
+            "Tap to type it. Saved hidden for this server, never shown in chat",
+            String::new(),
+        ));
+        rows.push(r_val(
+            "Show Password",
+            "Reveal what you typed on this screen only",
+            String::new(),
+        ));
+    }
     rows
 }
 
