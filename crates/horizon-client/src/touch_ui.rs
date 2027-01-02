@@ -86,6 +86,8 @@ pub struct TouchUi {
     pub volt_pw_reveal: bool,
     /// The address the password field saves to, refreshed from the game each tick.
     pub volt_pw_addr: String,
+    /// Whether the advanced settings page is open inside the mods tab.
+    pub volt_extras_advanced: bool,
     /// Zemix Extras enabled filter (`0=All, 1=Enabled, 2=Disabled`).
     pub volt_extras_filter: u8,
     /// When true, sort enabled mods to the top of the list.
@@ -183,6 +185,7 @@ impl Default for TouchUi {
             volt_pw_focused: false,
             volt_pw_reveal: false,
             volt_pw_addr: String::new(),
+            volt_extras_advanced: false,
             volt_extras_filter: 0,
             volt_extras_sort_enabled: false,
             volt_timelapse_status: None,
@@ -3825,6 +3828,31 @@ impl TouchUi {
             }
             9 => {
                 let body_y = body_top - self.hub_scroll;
+                if self.volt_extras_advanced {
+                    // The advanced page: one section per mod, same geometry as
+                    // the drawing (advanced_row_y), so a tap cannot drift.
+                    if inside([cx, body_y, cw, 26.0]) {
+                        self.volt_extras_advanced = false;
+                        self.hub_scroll = 0.0;
+                        return Some(InGameMenuAction::Close);
+                    }
+                    let rows = crate::volt_extras_ui::advanced_rows(&self.volt_extras).len();
+                    for r in 0..rows {
+                        let ry = crate::volt_extras_ui::advanced_row_y(body_y, r);
+                        if ry + 48.0 < body_top || ry > body_top + body_h {
+                            continue;
+                        }
+                        if inside([cx, ry, cw, 46.0]) {
+                            if crate::volt_extras_ui::click_advanced_row(&mut self.volt_extras, r) {
+                                return Some(InGameMenuAction::UpdateVoltExtras(
+                                    self.volt_extras.clone(),
+                                ));
+                            }
+                            return Some(InGameMenuAction::Close);
+                        }
+                    }
+                    return Some(InGameMenuAction::Close);
+                }
                 if let Some(mod_idx) = self.volt_extras_config_mod {
                     self.volt_extras_search_focused = false;
                     let back_btn = [cx, body_y, (cw - 60.0).max(120.0), 32.0];
@@ -3901,6 +3929,11 @@ impl TouchUi {
                     }
                 } else {
                     // Search bar + Enabled/Disabled filter & sort pills
+                    if inside(crate::volt_extras_ui::advanced_entry_rect(cx, cw, body_y)) {
+                        self.volt_extras_advanced = true;
+                        self.hub_scroll = 0.0;
+                        return Some(InGameMenuAction::Close);
+                    }
                     let bar_y = body_y + 30.0;
                     let pill_gap = 3.0;
                     let pill_w = [34.0_f32, 52.0, 54.0, 42.0];
@@ -4303,7 +4336,10 @@ impl TouchUi {
             5 => 488.0,
             6 => 340.0,
             7 => 364.0,
-            9 => match self.volt_extras_config_mod {
+            9 => match if self.volt_extras_advanced { Some(255u8) } else { self.volt_extras_config_mod } {
+                Some(255) => {
+                    50.0 + (crate::volt_extras_ui::advanced_rows(&self.volt_extras).len() as f32) * 54.0
+                }
                 None => {
                     let n = crate::volt_extras_ui::filtered_mod_indices_with(
                         &self.volt_extras,
@@ -6363,6 +6399,33 @@ impl TouchUi {
                     }
                 };
 
+                if self.volt_extras_advanced {
+                    ui.rounded(cx, body_y, cw, 26.0, 8.0, card_bg);
+                    ui.border(cx, body_y, cw, 26.0, 8.0, border_c);
+                    ui.text(
+                        Face::SemiBold,
+                        9.6,
+                        cx + 10.0,
+                        body_y + 8.0,
+                        accent_hi,
+                        "‹ Advanced settings",
+                    );
+                    let rows = crate::volt_extras_ui::advanced_rows(&self.volt_extras);
+                    for (r, row) in rows.into_iter().enumerate() {
+                        let ry = crate::volt_extras_ui::advanced_row_y(body_y, r);
+                        if ry + 48.0 < body_top || ry > body_top + body_h {
+                            continue;
+                        }
+                        draw_toggle_row(
+                            &mut ui,
+                            ry,
+                            row.title,
+                            row.sub,
+                            row.toggle,
+                            row.badge.as_deref(),
+                        );
+                    }
+                }
                 if let Some(mod_idx) = self.volt_extras_config_mod {
                     let meta = &crate::extras::VOLT_MODS[usize::from(mod_idx).min(crate::extras::VOLT_MOD_COUNT - 1)];
                     let enabled = crate::extras::volt_mod_enabled(&self.volt_extras, mod_idx);
@@ -6469,6 +6532,12 @@ impl TouchUi {
                     );
 
                     // Search bar + Enabled/Disabled filter & sort pills
+                    {
+                        let r = crate::volt_extras_ui::advanced_entry_rect(cx, cw, body_y);
+                        ui.rounded(r[0], r[1], r[2], r[3], 7.0, card_bg);
+                        ui.border(r[0], r[1], r[2], r[3], 7.0, border_c);
+                        ui.centered_fit(Face::SemiBold, 8.6, r, accent_hi, "Advanced settings ▸");
+                    }
                     let bar_y = body_y + 30.0;
                     let pill_gap = 3.0;
                     let pill_w = [34.0_f32, 52.0, 54.0, 42.0];

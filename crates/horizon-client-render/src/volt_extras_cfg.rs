@@ -2811,6 +2811,75 @@ impl Default for ContainerMemoryConfig {
     }
 }
 
+/// The knobs the built-in mods had nowhere to keep: one page of advanced
+/// settings, all defaulting to exactly what those mods did before it existed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AdvancedConfig {
+    /// HUD bar: text size in percent of its current size, 100 = unchanged.
+    pub hud_text_size: u8,
+    /// HUD bar: background darkness, 100 = the plate it draws today.
+    pub hud_opacity: u8,
+    /// HUD bar: hide it while he is fighting.
+    pub hud_hide_in_fight: bool,
+    /// Waypoint arrow size in percent, 100 = unchanged.
+    pub wp_arrow_size: u8,
+    /// Hide the arrow once he is this close to the spot; 0 keeps it always.
+    pub wp_hide_close: u8,
+    /// Auto tool: ticks to wait before it swaps, so it does not flicker.
+    pub at_delay: u8,
+    /// Auto tool: prefer a silk-touch tool when it has one.
+    pub at_silk: bool,
+    /// Auto tool: which tool kinds it may switch to.
+    pub at_pickaxe: bool,
+    pub at_axe: bool,
+    pub at_shovel: bool,
+    pub at_hoe: bool,
+    /// Zemi: how close it stands to him.
+    pub zemi_follow: u8,
+    /// Zemi: which resources it gathers.
+    pub zemi_wood: bool,
+    pub zemi_stone: bool,
+    pub zemi_coal: bool,
+    pub zemi_iron: bool,
+    /// Zemi: how many blocks it gathers before walking back to drop them.
+    pub zemi_before_drop: u8,
+    /// Zemi: hold position instead of following him.
+    pub zemi_hold: bool,
+    /// Zemi: come back on its own when it is full, or wait for «أفرغ».
+    pub zemi_return_when_full: bool,
+    /// Container memory: how many containers it keeps.
+    pub containers_keep: u8,
+    /// Screenshots: save to the gallery, or keep them inside the app.
+    pub screenshots_gallery: bool,
+}
+impl Default for AdvancedConfig {
+    fn default() -> Self {
+        Self {
+            hud_text_size: 100,
+            hud_opacity: 100,
+            hud_hide_in_fight: false,
+            wp_arrow_size: 100,
+            wp_hide_close: 0,
+            at_delay: 6,
+            at_silk: false,
+            at_pickaxe: true,
+            at_axe: true,
+            at_shovel: true,
+            at_hoe: true,
+            zemi_follow: 3,
+            zemi_wood: true,
+            zemi_stone: true,
+            zemi_coal: true,
+            zemi_iron: true,
+            zemi_before_drop: 32,
+            zemi_hold: false,
+            zemi_return_when_full: true,
+            containers_keep: 64,
+            screenshots_gallery: true,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct VoltExtras {
     pub appleskin: AppleSkinConfig,
@@ -2973,6 +3042,8 @@ pub struct VoltExtras {
     pub server_info: SwitchModConfig,
     pub ping_warning: SwitchModConfig,
     pub companion: SwitchModConfig,
+    /// Advanced settings for the built-in mods (one page, off = today).
+    pub advanced: AdvancedConfig,
     /// #152 and up: our own mods, in the «مودات ديالي» tab.
     pub mine: MineConfig,
     pub binds: VoltModKeybinds,
@@ -3719,6 +3790,27 @@ impl VoltExtras {
 
             "invscroll.enabled" => self.item_scroller.enabled = flag(value, self.item_scroller.enabled),
             "invscroll.refill" => self.item_scroller.auto_refill_hotbar = flag(value, self.item_scroller.auto_refill_hotbar),
+            "adv.hudSize" => if let Ok(v) = value.parse::<u8>() { self.advanced.hud_text_size = v.clamp(60, 200); },
+            "adv.hudOpacity" => if let Ok(v) = value.parse::<u8>() { self.advanced.hud_opacity = v.min(100); },
+            "adv.hudHideFight" => self.advanced.hud_hide_in_fight = flag(value, self.advanced.hud_hide_in_fight),
+            "adv.wpArrow" => if let Ok(v) = value.parse::<u8>() { self.advanced.wp_arrow_size = v.clamp(50, 200); },
+            "adv.wpHideClose" => if let Ok(v) = value.parse::<u8>() { self.advanced.wp_hide_close = v.min(64); },
+            "adv.atDelay" => if let Ok(v) = value.parse::<u8>() { self.advanced.at_delay = v.min(40); },
+            "adv.atSilk" => self.advanced.at_silk = flag(value, self.advanced.at_silk),
+            "adv.atPickaxe" => self.advanced.at_pickaxe = flag(value, self.advanced.at_pickaxe),
+            "adv.atAxe" => self.advanced.at_axe = flag(value, self.advanced.at_axe),
+            "adv.atShovel" => self.advanced.at_shovel = flag(value, self.advanced.at_shovel),
+            "adv.atHoe" => self.advanced.at_hoe = flag(value, self.advanced.at_hoe),
+            "adv.zemiFollow" => if let Ok(v) = value.parse::<u8>() { self.advanced.zemi_follow = v.clamp(2, 24); },
+            "adv.zemiWood" => self.advanced.zemi_wood = flag(value, self.advanced.zemi_wood),
+            "adv.zemiStone" => self.advanced.zemi_stone = flag(value, self.advanced.zemi_stone),
+            "adv.zemiCoal" => self.advanced.zemi_coal = flag(value, self.advanced.zemi_coal),
+            "adv.zemiIron" => self.advanced.zemi_iron = flag(value, self.advanced.zemi_iron),
+            "adv.zemiBeforeDrop" => if let Ok(v) = value.parse::<u8>() { self.advanced.zemi_before_drop = v.clamp(4, 64); },
+            "adv.zemiHold" => self.advanced.zemi_hold = flag(value, self.advanced.zemi_hold),
+            "adv.zemiReturnFull" => self.advanced.zemi_return_when_full = flag(value, self.advanced.zemi_return_when_full),
+            "adv.containersKeep" => if let Ok(v) = value.parse::<u8>() { self.advanced.containers_keep = v.clamp(4, 128); },
+            "adv.shotsGallery" => self.advanced.screenshots_gallery = flag(value, self.advanced.screenshots_gallery),
             _ => self.parse_key_rest(k, value),
         }
     }
@@ -5162,6 +5254,38 @@ impl VoltExtras {
                 bool_s(hb.coords),
                 bool_s(hb.time)
             );
+            if self.advanced != AdvancedConfig::default() {
+                let a = &self.advanced;
+                let _ = writeln!(
+                    s,
+                    "volt.adv.hudSize:{}\nvolt.adv.hudOpacity:{}\nvolt.adv.hudHideFight:{}\nvolt.adv.wpArrow:{}\nvolt.adv.wpHideClose:{}\nvolt.adv.atDelay:{}\nvolt.adv.atSilk:{}\nvolt.adv.atPickaxe:{}\nvolt.adv.atAxe:{}\nvolt.adv.atShovel:{}\nvolt.adv.atHoe:{}",
+                    a.hud_text_size,
+                    a.hud_opacity,
+                    bool_s(a.hud_hide_in_fight),
+                    a.wp_arrow_size,
+                    a.wp_hide_close,
+                    a.at_delay,
+                    bool_s(a.at_silk),
+                    bool_s(a.at_pickaxe),
+                    bool_s(a.at_axe),
+                    bool_s(a.at_shovel),
+                    bool_s(a.at_hoe)
+                );
+                let _ = writeln!(
+                    s,
+                    "volt.adv.zemiFollow:{}\nvolt.adv.zemiWood:{}\nvolt.adv.zemiStone:{}\nvolt.adv.zemiCoal:{}\nvolt.adv.zemiIron:{}\nvolt.adv.zemiBeforeDrop:{}\nvolt.adv.zemiHold:{}\nvolt.adv.zemiReturnFull:{}\nvolt.adv.containersKeep:{}\nvolt.adv.shotsGallery:{}",
+                    a.zemi_follow,
+                    bool_s(a.zemi_wood),
+                    bool_s(a.zemi_stone),
+                    bool_s(a.zemi_coal),
+                    bool_s(a.zemi_iron),
+                    a.zemi_before_drop,
+                    bool_s(a.zemi_hold),
+                    bool_s(a.zemi_return_when_full),
+                    a.containers_keep,
+                    bool_s(a.screenshots_gallery)
+                );
+            }
             for w in &self.mine.waypoints {
                 let _ = writeln!(s, "volt.mine.waypoint:{}", w.to_line());
             }

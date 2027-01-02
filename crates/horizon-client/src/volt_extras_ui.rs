@@ -168,6 +168,130 @@ fn format_keybind_badge(tok: &str) -> String {
     }
 }
 
+
+/// One section header on the advanced page: a row that only names the mod.
+fn adv_hdr(title: &'static str) -> SettingRow {
+    SettingRow {
+        title,
+        sub: "",
+        toggle: None,
+        badge: None,
+    }
+}
+
+/// Where the advanced page puts a row, and how tall one is. The tap handler
+/// uses these same two numbers, so a tap can never drift from the drawing.
+pub fn advanced_row_y(body_y: f32, row: usize) -> f32 {
+    body_y + 34.0 + row as f32 * 54.0
+}
+
+/// The pill that opens the advanced page, right under the category tabs.
+pub fn advanced_entry_rect(cx: f32, cw: f32, body_y: f32) -> [f32; 4] {
+    // Top right of the list header, where the count line leaves room.
+    [cx + cw - 104.0, body_y - 2.0, 104.0, 22.0]
+}
+
+/// The advanced page: the settings the built-in mods had nowhere to keep,
+/// one section per mod. Every row reads the live value of the mod it belongs
+/// to, and every value defaults to exactly what that mod did before.
+pub fn advanced_rows(v: &VoltExtras) -> Vec<SettingRow> {
+    let a = &v.advanced;
+    let hb = &v.mine.hud_bar;
+    let wp = &v.waypoints;
+    let at = &v.mine.auto_tool;
+    let fc = &v.freecam;
+    vec![
+        adv_hdr("HUD BAR"),
+        r_val("HUD Corner", "Which corner the bar sits in", hb.corner.label().to_owned()),
+        r_tog("Show FPS", "Frames per second in the bar", hb.fps),
+        r_tog("Show Ping", "Latency in the bar", hb.ping),
+        r_tog("Show Coordinates", "His position in the bar", hb.coords),
+        r_tog("Show Time", "World time in the bar", hb.time),
+        r_val("Background Opacity", "How dark the plate behind the bar is", format!("{}%", a.hud_opacity)),
+        r_tog("Hide In A Fight", "Hide the bar while he is fighting", a.hud_hide_in_fight),
+        adv_hdr("WAYPOINTS"),
+        r_val("Arrow Size", "How big the on-screen arrow is", format!("{}%", a.wp_arrow_size)),
+        r_val(
+            "Hide Arrow When Close",
+            "Hide the arrow within this many blocks",
+            if a.wp_hide_close == 0 { "Off".to_owned() } else { format!("{}m", a.wp_hide_close) },
+        ),
+        r_tog("Hide Distance", "Do not print the distance beside the name", !wp.show_hud_distances),
+        adv_hdr("AUTO TOOL"),
+        r_tog("Pickaxes", "May switch to a pickaxe", a.at_pickaxe),
+        r_tog("Axes", "May switch to an axe", a.at_axe),
+        r_tog("Shovels", "May switch to a shovel", a.at_shovel),
+        r_tog("Hoes", "May switch to a hoe", a.at_hoe),
+        r_tog("Prefer Silk Touch", "Pick the silk-touch tool when it has one", a.at_silk),
+        r_val("Swap Delay", "Ticks to wait before it swaps, so it does not flicker", format!("{}", a.at_delay)),
+        adv_hdr("ZEMI"),
+        r_val("Follow Distance", "How close it stands to him", format!("{}m", a.zemi_follow)),
+        r_tog("Gather Wood", "Logs and wood", a.zemi_wood),
+        r_tog("Gather Stone", "Stone and deepslate", a.zemi_stone),
+        r_tog("Gather Coal", "Coal ore", a.zemi_coal),
+        r_tog("Gather Iron", "Iron ore", a.zemi_iron),
+        r_val("Blocks Before Drop", "How much it gathers before walking back", format!("{}", a.zemi_before_drop)),
+        r_tog("Hold Position", "Stay put instead of following him", a.zemi_hold),
+        r_tog("Come Back When Full", "Walk back on its own when it is full", a.zemi_return_when_full),
+        adv_hdr("FREE CAM"),
+        r_val("Fly Speed", "How fast the free camera moves", format!("{}", fc.speed)),
+        adv_hdr("CONTAINER MEMORY"),
+        r_val("Keep Containers", "How many containers it remembers", format!("{}", a.containers_keep)),
+        r_val("Clear Stored Containers", "Forget every remembered container", "Clear".to_owned()),
+    ]
+}
+
+/// A tap on an advanced row: cycle or flip exactly the value it shows.
+/// Returns true when something changed and the settings need saving.
+pub fn click_advanced_row(v: &mut VoltExtras, row: usize) -> bool {
+    let rows = advanced_rows(v);
+    let Some(r) = rows.get(row) else {
+        return false;
+    };
+    match r.title {
+        "HUD Corner" => v.mine.hud_bar.corner = v.mine.hud_bar.corner.next(),
+        "Show FPS" => v.mine.hud_bar.fps = !v.mine.hud_bar.fps,
+        "Show Ping" => v.mine.hud_bar.ping = !v.mine.hud_bar.ping,
+        "Show Coordinates" => v.mine.hud_bar.coords = !v.mine.hud_bar.coords,
+        "Show Time" => v.mine.hud_bar.time = !v.mine.hud_bar.time,
+        "Text Size" => v.advanced.hud_text_size = if v.advanced.hud_text_size >= 200 { 60 } else { v.advanced.hud_text_size.saturating_add(10) },
+        "Background Opacity" => v.advanced.hud_opacity = if v.advanced.hud_opacity >= 100 { 20 } else { v.advanced.hud_opacity.saturating_add(10) },
+        "Hide In A Fight" => v.advanced.hud_hide_in_fight = !v.advanced.hud_hide_in_fight,
+        "Arrow Size" => v.advanced.wp_arrow_size = if v.advanced.wp_arrow_size >= 200 { 50 } else { v.advanced.wp_arrow_size.saturating_add(10) },
+        "Hide Arrow When Close" => {
+            v.advanced.wp_hide_close = match v.advanced.wp_hide_close {
+                0 => 8,
+                8 => 16,
+                16 => 32,
+                _ => 0,
+            }
+        }
+        "Hide Distance" => v.waypoints.show_hud_distances = !v.waypoints.show_hud_distances,
+        "Pickaxes" => v.advanced.at_pickaxe = !v.advanced.at_pickaxe,
+        "Axes" => v.advanced.at_axe = !v.advanced.at_axe,
+        "Shovels" => v.advanced.at_shovel = !v.advanced.at_shovel,
+        "Hoes" => v.advanced.at_hoe = !v.advanced.at_hoe,
+        "Prefer Silk Touch" => v.advanced.at_silk = !v.advanced.at_silk,
+        "Swap Delay" => v.advanced.at_delay = if v.advanced.at_delay >= 40 { 0 } else { v.advanced.at_delay.saturating_add(2) },
+        "Follow Distance" => v.advanced.zemi_follow = if v.advanced.zemi_follow >= 16 { 2 } else { v.advanced.zemi_follow.saturating_add(1) },
+        "Gather Wood" => v.advanced.zemi_wood = !v.advanced.zemi_wood,
+        "Gather Stone" => v.advanced.zemi_stone = !v.advanced.zemi_stone,
+        "Gather Coal" => v.advanced.zemi_coal = !v.advanced.zemi_coal,
+        "Gather Iron" => v.advanced.zemi_iron = !v.advanced.zemi_iron,
+        "Blocks Before Drop" => v.advanced.zemi_before_drop = if v.advanced.zemi_before_drop >= 64 { 8 } else { v.advanced.zemi_before_drop.saturating_add(8) },
+        "Hold Position" => v.advanced.zemi_hold = !v.advanced.zemi_hold,
+        "Come Back When Full" => v.advanced.zemi_return_when_full = !v.advanced.zemi_return_when_full,
+        "Fly Speed" => v.freecam.speed = if v.freecam.speed >= 8 { 1 } else { v.freecam.speed.saturating_add(1) },
+        "Keep Containers" => v.advanced.containers_keep = if v.advanced.containers_keep >= 128 { 8 } else { v.advanced.containers_keep.saturating_add(8) },
+        "Clear Stored Containers" => {
+            v.mine.containers.clear();
+            true
+        }
+        "Save To Gallery" => v.advanced.screenshots_gallery = !v.advanced.screenshots_gallery,
+        _ => false,
+    }
+}
+
 pub fn mod_setting_rows(v: &VoltExtras, idx: u8) -> Vec<SettingRow> {
     let mut rows = base_mod_setting_rows(v, idx);
     let bind = v

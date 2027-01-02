@@ -2774,7 +2774,7 @@ pub(super) fn sync_launcher_render_scale(pct: u32) {
 }
 
 
-impl Game {
+impl Game<'_> {
     /// #146: save the password he typed into the Auto Login field, for the
     /// server he is on. It goes to the same list `/autologin` writes and the
     /// same file, and is never logged or echoed.

@@ -2598,8 +2598,10 @@ impl Game<'_> {
             let c = &self.settings.extras.volt.mine.auto_tool;
             (c.for_mobs, c.restore)
         };
-        // Gently: it looks a few times a second, not every tick.
-        if self.ticks.saturating_sub(self.extras.volt.auto_tool_tick) < 6 {
+        // Gently: it looks a few times a second, not every tick. The advanced
+        // page can stretch the wait, so a long mine does not flicker.
+        let delay = u64::from(self.settings.extras.volt.advanced.at_delay.max(1));
+        if self.ticks.saturating_sub(self.extras.volt.auto_tool_tick) < delay {
             return;
         }
         // Only ever act while he holds a tool: a block in his hand is his, and
@@ -2668,7 +2670,8 @@ impl Game<'_> {
     /// The hotbar slot whose tool breaks `block` fastest, if one beats the hand.
     fn auto_tool_slot_for_block(&self, block: &str) -> Option<usize> {
         let items = self.items();
-        let mut best: Option<(usize, f32)> = None;
+        let adv = &self.settings.extras.volt.advanced;
+        let mut best: Option<(usize, f32, bool)> = None;
         for slot in 0..9 {
             let Some(stack) = self.inventory.get(slot).and_then(|s| s.as_ref()) else {
                 continue;
@@ -2676,6 +2679,23 @@ impl Game<'_> {
             let Some(info) = items.get(&stack.item) else {
                 continue;
             };
+            // The advanced page picks which tool kinds it may reach for.
+            let id = stack.item.as_ref();
+            let kind_ok = if id.contains("pickaxe") {
+                adv.at_pickaxe
+            } else if id.contains("shovel") {
+                adv.at_shovel
+            } else if id.contains("hoe") {
+                adv.at_hoe
+            } else if id.ends_with("_axe") {
+                adv.at_axe
+            } else {
+                true
+            };
+            if !kind_ok {
+                continue;
+            }
+            let silk = adv.at_silk && stack.enchantment_level("minecraft:silk_touch") > 0;
             let mut speed = 0.0f32;
             for rule in &info.tool {
                 let mut hits = rule.blocks.iter().any(|b| b == block);
@@ -2690,11 +2710,16 @@ impl Game<'_> {
                     speed = speed.max(rule.speed.unwrap_or(info.tool_default_speed.max(1.0)));
                 }
             }
-            if speed > 1.0 && best.is_none_or(|(_, s)| speed > s) {
-                best = Some((slot, speed));
+            // Silk touch wins when he asked for it, then the fastest tool.
+            let better = match best {
+                None => true,
+                Some((_, s, had_silk)) => (silk, speed) > (had_silk, s),
+            };
+            if speed > 1.0 && better {
+                best = Some((slot, speed, silk));
             }
         }
-        best.map(|(slot, _)| slot)
+        best.map(|(slot, _, _)| slot)
     }
 
     /// The hotbar slot whose weapon hits hardest, if it beats a bare hand.
@@ -3022,7 +3047,9 @@ impl Game<'_> {
             return;
         }
         list.push(horizon_client::extras::SavedContainer { pos, slots: items });
-        if list.len() > 64 {
+        // How many it keeps is set on the advanced page.
+        let keep = usize::from(self.settings.extras.volt.advanced.containers_keep.max(4));
+        while list.len() > keep {
             list.remove(0);
         }
     }
@@ -3106,10 +3133,16 @@ impl Game<'_> {
         if parts.is_empty() {
             return;
         }
+        let adv = &self.settings.extras.volt.advanced;
+        if adv.hud_hide_in_fight && (self.mob_hit().is_some() || self.extras.volt.last_reach_blocks.is_some()) {
+            // He asked for the bar to get out of the way while he fights.
+            return;
+        }
         let line = parts.join("  ·  ");
         let w = HudBatch::text_width(atlas, &line);
         let (x, y) = Self::corner_xy(cfg.corner, wi, hi, w + 8.0, 13.0, 2.0);
-        batch.fill(atlas, x, y, w + 8.0, 13.0, rgba(16, 18, 24, 150));
+        let alpha = (u16::from(adv.hud_opacity.min(100)) * 150 / 100) as u8;
+        batch.fill(atlas, x, y, w + 8.0, 13.0, rgba(16, 18, 24, alpha));
         batch.text(atlas, &line, x + 4.0, y + 2.5, rgba(235, 240, 250, 255), true);
     }
 
@@ -3150,13 +3183,22 @@ impl Game<'_> {
         let dz = wp.pos[2] - p.position.z;
         let dy = wp.pos[1] - (p.position.y + 1.62);
         let dist = (dx * dx + dy * dy + dz * dz).sqrt();
+        let adv = &self.settings.extras.volt.advanced;
+        if adv.wp_hide_close > 0 && dist < f64::from(adv.wp_hide_close) {
+            // He is close enough: the arrow gets out of the way.
+            return;
+        }
         let yaw = f64::from(self.yaw).to_radians();
         let (sin_y, cos_y) = (yaw.sin(), yaw.cos());
         // Forward is (-sin, cos) and right is (-cos, -sin) in the player's frame.
         let right = dx * -cos_y + dz * -sin_y;
         let forward = dx * -sin_y + dz * cos_y;
         let angle = right.atan2(forward) as f32;
-        let line = format!("{} · {:.0} m", wp.name, dist);
+        let line = if self.settings.extras.volt.waypoints.show_hud_distances {
+            format!("{} · {:.0} m", wp.name, dist)
+        } else {
+            wp.name.clone()
+        };
         if angle.abs() < 0.15 {
             // Straight ahead: say so, no arrow needed.
             let w = HudBatch::text_width(atlas, &line);
@@ -3172,19 +3214,21 @@ impl Game<'_> {
         }
         let (sx, sy) = (angle.sin(), angle.cos());
         let col = rgba(105, 225, 255, 235);
+        // The advanced page sizes the arrow: 100% is how it always drew.
+        let scale = f32::from(adv.wp_arrow_size.clamp(50, 200)) / 100.0;
         for k in 1..=3 {
             let f = k as f32;
-            let px = cx + sx * (14.0 + f * 6.0);
-            let py = cy - sy * (14.0 + f * 6.0);
-            let size = 5.0 - f;
+            let px = cx + sx * (14.0 + f * 6.0) * scale;
+            let py = cy - sy * (14.0 + f * 6.0) * scale;
+            let size = (5.0 - f) * scale;
             batch.fill(atlas, px - size * 0.5, py - size * 0.5, size, size, col);
         }
         let tw = HudBatch::text_width(atlas, &line);
         batch.text(
             atlas,
             &line,
-            cx + sx * 44.0 - tw * 0.5,
-            cy - sy * 44.0 - 6.0,
+            cx + sx * 44.0 * scale - tw * 0.5,
+            cy - sy * 44.0 * scale - 6.0,
             rgba(215, 235, 255, 255),
             true,
         );
@@ -5214,14 +5258,22 @@ impl Game<'_> {
                         continue;
                     };
                     let n = s.name.as_str();
-                    let wanted = n.ends_with("_log")
-                        || n.ends_with("_wood")
-                        || n == "minecraft:stone"
-                        || n == "minecraft:deepslate"
-                        || n == "minecraft:coal_ore"
-                        || n == "minecraft:iron_ore"
-                        || n == "minecraft:deepslate_coal_ore"
-                        || n == "minecraft:deepslate_iron_ore";
+                    // Which resources it may take is set on the advanced page.
+                    let adv = &self.settings.extras.volt.advanced;
+                    let wood = adv.zemi_wood && (n.ends_with("_log") || n.ends_with("_wood"));
+                    let stone = adv.zemi_stone
+                        && matches!(n, "minecraft:stone" | "minecraft:deepslate");
+                    let coal = adv.zemi_coal
+                        && matches!(
+                            n,
+                            "minecraft:coal_ore" | "minecraft:deepslate_coal_ore"
+                        );
+                    let iron = adv.zemi_iron
+                        && matches!(
+                            n,
+                            "minecraft:iron_ore" | "minecraft:deepslate_iron_ore"
+                        );
+                    let wanted = wood || stone || coal || iron;
                     if !wanted {
                         continue;
                     }
@@ -5249,7 +5301,7 @@ impl Game<'_> {
                 return;
             };
             bot.tick += 1;
-            while let Some(event) = bot.session.poll() {
+            for event in bot.session.poll() {
                 match event {
                     horizon_client::net::Event::Joined { .. } => {
                         joined = true;
@@ -5273,10 +5325,11 @@ impl Game<'_> {
         if joined {
             self.companion_tell("دخلت للسيرفر");
         }
+        let adv = self.settings.extras.volt.advanced.clone();
         let want_dump = self
             .friend
             .as_ref()
-            .is_some_and(|b| b.dump || b.carried >= 32);
+            .is_some_and(|b| b.dump || (adv.zemi_return_when_full && b.carried >= u32::from(adv.zemi_before_drop)));
         let target = if want_dump {
             None
         } else {
@@ -5319,7 +5372,10 @@ impl Game<'_> {
         let (mut x, mut y, mut z) = (bot.pos[0], bot.pos[1], bot.pos[2]);
         let (dx, dz) = (aim[0] - x, aim[2] - z);
         let dist = (dx * dx + dz * dz).sqrt();
-        if dist > 2.5 {
+        // The advanced page sets how close it stands, and whether it follows
+        // at all: on hold it only moves to drop what it gathered.
+        let stand = f64::from(adv.zemi_follow.max(2));
+        if dist > stand && (!adv.zemi_hold || want_dump) {
             let step = 0.28_f64.min(dist);
             x += dx / dist * step;
             z += dz / dist * step;

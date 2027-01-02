@@ -3,7 +3,7 @@
 use crate::extras::Corner;
 use std::fmt::Write as _;
 
-pub const VOLT_MOD_COUNT: usize = 156;
+pub const VOLT_MOD_COUNT: usize = 157;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VoltKeybindMode {
@@ -2516,10 +2516,71 @@ pub struct MineConfig {
     pub durability: DurabilityReadoutConfig,
     pub villager: VillagerHelperConfig,
     pub container: ContainerMemoryConfig,
+    pub hud_bar: HudBarConfig,
     /// What each villager offered last time, kept across restarts.
     pub villagers: Vec<SavedVillager>,
     /// What each container held last time, kept across restarts.
     pub containers: Vec<SavedContainer>,
+    /// The player's saved spots, kept across restarts.
+    pub waypoints: Vec<SavedWaypoint>,
+}
+
+/// #156 HUD Bar: one small line with the numbers he wants in a corner.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HudBarConfig {
+    pub enabled: bool,
+    pub corner: Corner,
+    pub fps: bool,
+    pub ping: bool,
+    pub coords: bool,
+    pub time: bool,
+}
+impl Default for HudBarConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            corner: Corner::TopLeft,
+            fps: true,
+            ping: true,
+            coords: true,
+            time: true,
+        }
+    }
+}
+
+/// A saved spot as the file keeps it: `x,y,z|dim|death|color|name`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SavedWaypoint {
+    pub name: String,
+    /// Stored in thousandths of a block, so the file stays short and exact.
+    pub pos: [i32; 3],
+    /// 0 overworld, 1 nether, 2 end.
+    pub dim: u8,
+    pub is_death: bool,
+    pub color: u32,
+}
+impl SavedWaypoint {
+    pub fn to_line(&self) -> String {
+        format!(
+            "{},{},{}|{}|{}|{}|{}",
+            self.pos[0], self.pos[1], self.pos[2], self.dim, self.is_death as u8, self.color, self.name
+        )
+    }
+    pub fn from_line(v: &str) -> Option<Self> {
+        let mut parts = v.splitn(5, '|');
+        let pos = parse_pos(parts.next()?)?;
+        let dim: u8 = parts.next()?.parse().ok()?;
+        let is_death = parts.next()? == "1";
+        let color: u32 = parts.next()?.parse().ok()?;
+        let name = parts.next()?.to_owned();
+        Some(Self {
+            name,
+            pos,
+            dim: dim.min(2),
+            is_death,
+            color,
+        })
+    }
 }
 
 /// One stack as a memory keeps it: the item id and how many.
@@ -3254,6 +3315,7 @@ pub const VOLT_MODS: [VoltModMeta; VOLT_MOD_COUNT] = [
     VoltModMeta { id: 153, key: "durability_readout", title: "Durability Readout", summary: "How much is left on every tool and armour piece, as a number and a percentage", badge: "DR", category: VoltModCategory::Mine, modrinth_slugs: &[], search_query: "Durability Readout" },
     VoltModMeta { id: 154, key: "villager_helper", title: "Villager Trade Helper", summary: "What each villager offered the last time you opened it, shown when you look at it", badge: "VT", category: VoltModCategory::Mine, modrinth_slugs: &[], search_query: "Villager Trade Helper" },
     VoltModMeta { id: 155, key: "container_memory", title: "Container Memory", summary: "What a chest, barrel or shulker held the last time you opened it", badge: "CM", category: VoltModCategory::Mine, modrinth_slugs: &[], search_query: "Container Memory" },
+    VoltModMeta { id: 156, key: "hud_bar", title: "HUD Bar", summary: "One small line with FPS, ping, your coordinates and the in-game time", badge: "HB", category: VoltModCategory::Mine, modrinth_slugs: &[], search_query: "HUD Bar" },
 ];
 
 pub fn volt_mod_enabled(v: &VoltExtras, idx: u8) -> bool {
@@ -3414,6 +3476,7 @@ pub fn volt_mod_enabled(v: &VoltExtras, idx: u8) -> bool {
         153 => v.mine.durability.enabled,
         154 => v.mine.villager.enabled,
         155 => v.mine.container.enabled,
+        156 => v.mine.hud_bar.enabled,
         _ => false,
     }
 }
@@ -3576,6 +3639,7 @@ pub fn set_volt_mod_enabled(v: &mut VoltExtras, idx: u8, on: bool) {
         153 => v.mine.durability.enabled = on,
         154 => v.mine.villager.enabled = on,
         155 => v.mine.container.enabled = on,
+        156 => v.mine.hud_bar.enabled = on,
         _ => {}
     }
 }
@@ -4115,6 +4179,17 @@ impl VoltExtras {
                     self.mine.containers.push(c);
                 }
             }
+            "mine.waypoint" => {
+                if let Some(w) = SavedWaypoint::from_line(value) {
+                    self.mine.waypoints.push(w);
+                }
+            }
+            "hudbar.enabled" => self.mine.hud_bar.enabled = flag(value, self.mine.hud_bar.enabled),
+            "hudbar.corner" => self.mine.hud_bar.corner = Corner::parse(value, self.mine.hud_bar.corner),
+            "hudbar.fps" => self.mine.hud_bar.fps = flag(value, self.mine.hud_bar.fps),
+            "hudbar.ping" => self.mine.hud_bar.ping = flag(value, self.mine.hud_bar.ping),
+            "hudbar.coords" => self.mine.hud_bar.coords = flag(value, self.mine.hud_bar.coords),
+            "hudbar.time" => self.mine.hud_bar.time = flag(value, self.mine.hud_bar.time),
             "minimap.enabled" => self.minimap_mod.enabled = flag(value, self.minimap_mod.enabled),
             "minimap.rotate" => self.minimap_mod.rotate = flag(value, self.minimap_mod.rotate),
             "minimap.round" => self.minimap_mod.round = flag(value, self.minimap_mod.round),
@@ -5059,6 +5134,7 @@ impl VoltExtras {
             let d = &self.mine.durability;
             let vh = &self.mine.villager;
             let cm = &self.mine.container;
+            let hb = &self.mine.hud_bar;
             let _ = writeln!(
                 s,
                 "volt.autotool.enabled:{}\nvolt.autotool.for_mobs:{}\nvolt.autotool.restore:{}\nvolt.durab.enabled:{}\nvolt.durab.inventory:{}\nvolt.durab.number:{}\nvolt.durab.warn:{}\nvolt.durab.corner:{}\nvolt.villager.enabled:{}\nvolt.villager.affordable:{}\nvolt.villager.radius:{}\nvolt.cmem.enabled:{}\nvolt.cmem.hover:{}",
@@ -5076,6 +5152,19 @@ impl VoltExtras {
                 bool_s(cm.enabled),
                 bool_s(cm.show_on_hover)
             );
+            let _ = writeln!(
+                s,
+                "volt.hudbar.enabled:{}\nvolt.hudbar.corner:{}\nvolt.hudbar.fps:{}\nvolt.hudbar.ping:{}\nvolt.hudbar.coords:{}\nvolt.hudbar.time:{}",
+                bool_s(hb.enabled),
+                hb.corner.name(),
+                bool_s(hb.fps),
+                bool_s(hb.ping),
+                bool_s(hb.coords),
+                bool_s(hb.time)
+            );
+            for w in &self.mine.waypoints {
+                let _ = writeln!(s, "volt.mine.waypoint:{}", w.to_line());
+            }
             for v in &self.mine.villagers {
                 let _ = writeln!(s, "volt.mine.villager:{}", v.to_line());
             }
@@ -5200,6 +5289,10 @@ pub enum VoltQuickAction {
     OpenModKeyPicker { mod_id: u8, is_use: bool },
     OpenWaypointManager,
     DeleteWaypoint(usize),
+    /// Point the on-screen arrow at this saved spot (#9).
+    SelectWaypoint(usize),
+    /// Rename it: the chat box opens with the old name in it.
+    RenameWaypoint(usize),
     ClearAllWaypoints,
     CycleWaypointColor(usize),
     ShareWaypoint(usize),
