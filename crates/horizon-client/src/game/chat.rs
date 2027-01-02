@@ -1628,8 +1628,13 @@ impl Game<'_> {
         };
         #[cfg(target_os = "android")]
         if result.is_ok() {
-            if let Err(error) = crate::gallery::save(&path) {
-                self.system_message(Text::literal(error));
+            // The advanced page can keep them inside the app instead.
+            if self.settings.extras.volt.advanced.screenshots_gallery {
+                if let Err(error) = crate::gallery::save(&path) {
+                    self.system_message(Text::literal(error));
+                }
+            } else {
+                log::info!("Saved screenshot inside the app: {}", path.display());
             }
             return;
         }

@@ -16,8 +16,8 @@ android {
         manifestPlaceholders = [appLabel: providers.gradleProperty('appLabel').getOrElse('Zemix')]
         minSdk providers.gradleProperty('minSdk').getOrElse('26').toInteger()
         targetSdk 35
-        versionCode providers.gradleProperty('releaseVersionCode').orElse(providers.gradleProperty('devVersionCode')).getOrElse('52').toInteger()
-        versionName '1.4.9' + (providers.gradleProperty('devVersionCode').isPresent() ? (providers.gradleProperty('appId').getOrNull()?.endsWith('.debug') ? '-debug.' : '-dev.') + providers.gradleProperty('devBuild').get() : '')
+        versionCode providers.gradleProperty('releaseVersionCode').orElse(providers.gradleProperty('devVersionCode')).getOrElse('53').toInteger()
+        versionName '1.4.10' + (providers.gradleProperty('devVersionCode').isPresent() ? (providers.gradleProperty('appId').getOrNull()?.endsWith('.debug') ? '-debug.' : '-dev.') + providers.gradleProperty('devBuild').get() : '')
         ndk { abiFilters providers.gradleProperty('abi').get() }
     }
     signingConfigs {

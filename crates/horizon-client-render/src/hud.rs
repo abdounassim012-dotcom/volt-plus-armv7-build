@@ -1561,6 +1561,29 @@ impl HudBatch {
         };
         self.text_styled(atlas, &t, x, y, color, shadow)
     }
+    /// `text` drawn `scale` times its normal size, anchored at `x, y`. A scale
+    /// of 1 draws exactly what `text` draws.
+    pub fn text_scaled(
+        &mut self,
+        atlas: &HudAtlas,
+        text: &str,
+        x: f32,
+        y: f32,
+        color: u32,
+        shadow: bool,
+        scale: f32,
+    ) -> f32 {
+        if (scale - 1.0).abs() < 0.001 {
+            return self.text(atlas, text, x, y, color, shadow);
+        }
+        let t = if text.contains('§') {
+            crate::text::Text::legacy(text)
+        } else {
+            crate::text::Text::literal(text)
+        };
+        self.styled_text(atlas, &t, x, y, color, shadow, false, scale)
+    }
+
     /// Font.drawInternal: styled glyphs, shadows first, with bold, italic,
     /// underline and strikethrough. `color` is the default colour and alpha.
     pub fn text_styled(
@@ -1572,7 +1595,7 @@ impl HudBatch {
         color: u32,
         shadow: bool,
     ) -> f32 {
-        self.styled_text(atlas, text, x, y, color, shadow, false)
+        self.styled_text(atlas, text, x, y, color, shadow, false, 1.0)
     }
     /// `text_styled` for text drawn in the world (`TextRenderable.render`
     /// with `flat` false): each quad's `depth` is its z in text units, the
@@ -1588,7 +1611,7 @@ impl HudBatch {
         color: u32,
         shadow: bool,
     ) -> f32 {
-        self.styled_text(atlas, text, x, y, color, shadow, true)
+        self.styled_text(atlas, text, x, y, color, shadow, true, 1.0)
     }
     #[allow(clippy::too_many_arguments)]
     fn styled_text(
@@ -1600,6 +1623,7 @@ impl HudBatch {
         color: u32,
         shadow: bool,
         world: bool,
+        scale: f32,
     ) -> f32 {
         // StringDecomposer.iterateFormatted inside Font.drawInternal:
         // `§` codes inside a span restyle what follows and are not drawn.
@@ -1649,7 +1673,7 @@ impl HudBatch {
                 rgba((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8, alpha)
             });
             let bold = object.is_none() && style.is_bold();
-            let advance = g.advance + if bold { g.offset } else { 0.0 };
+            let advance = (g.advance + if bold { g.offset } else { 0.0 }) * scale;
             glyphs.push((
                 cursor,
                 g,
@@ -1722,16 +1746,18 @@ impl HudBatch {
                 } else {
                     (0.0, *c)
                 };
-                let (px, py) = (*gx + dx, y + dx);
+                // Scaled around the text's own origin, so the line grows in
+                // place instead of sliding away from where it was drawn.
+                let (px, py) = (x + (*gx + dx - x) * scale, y + dx * scale);
                 let shear = |v: f32| if *italic { 1.0 - 0.25 * v } else { 0.0 };
                 let thick = if *bold { 0.1 } else { 0.0 };
                 let draw = |batch: &mut Self, ox: f32| match g.rect {
                     Some(r) => {
                         let (x0, x1, y0, y1) = (
-                            px + ox + g.left,
-                            px + ox + g.right,
-                            py + g.top,
-                            py + g.bottom,
+                            px + ox * scale + g.left * scale,
+                            px + ox * scale + g.right * scale,
+                            py + g.top * scale,
+                            py + g.bottom * scale,
                         );
                         batch.quad(
                             [
@@ -1778,10 +1804,10 @@ impl HudBatch {
                 let x0 = if *first { px - 1.0 } else { px };
                 let start = self.vertices.len();
                 if *strike {
-                    self.rect_uv(x0, py + 3.5, px + *advance - x0, 1.0, white, col);
+                    self.rect_uv(x0, py + 3.5 * scale, px + *advance - x0, scale, white, col);
                 }
                 if *underline {
-                    self.rect_uv(x0, py + 8.0, px + *advance - x0, 1.0, white, col);
+                    self.rect_uv(x0, py + 8.0 * scale, px + *advance - x0, scale, white, col);
                 }
                 lift(self, start, base + 0.01);
                 if !world {

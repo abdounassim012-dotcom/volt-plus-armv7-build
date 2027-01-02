@@ -3843,7 +3843,14 @@ impl TouchUi {
                             continue;
                         }
                         if inside([cx, ry, cw, 46.0]) {
-                            if crate::volt_extras_ui::click_advanced_row(&mut self.volt_extras, r) {
+                            let (changed, act) = crate::volt_extras_ui::click_advanced_row(
+                                &mut self.volt_extras,
+                                r,
+                            );
+                            if let Some(act) = act {
+                                return Some(InGameMenuAction::VoltQuickAction(act));
+                            }
+                            if changed {
                                 return Some(InGameMenuAction::UpdateVoltExtras(
                                     self.volt_extras.clone(),
                                 ));

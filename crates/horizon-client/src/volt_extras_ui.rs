@@ -207,6 +207,7 @@ pub fn advanced_rows(v: &VoltExtras) -> Vec<SettingRow> {
         r_tog("Show Ping", "Latency in the bar", hb.ping),
         r_tog("Show Coordinates", "His position in the bar", hb.coords),
         r_tog("Show Time", "World time in the bar", hb.time),
+        r_val("Text Size", "How big the bar's text is", format!("{}%", a.hud_text_size)),
         r_val("Background Opacity", "How dark the plate behind the bar is", format!("{}%", a.hud_opacity)),
         r_tog("Hide In A Fight", "Hide the bar while he is fighting", a.hud_hide_in_fight),
         adv_hdr("WAYPOINTS"),
@@ -217,6 +218,7 @@ pub fn advanced_rows(v: &VoltExtras) -> Vec<SettingRow> {
             if a.wp_hide_close == 0 { "Off".to_owned() } else { format!("{}m", a.wp_hide_close) },
         ),
         r_tog("Hide Distance", "Do not print the distance beside the name", !wp.show_hud_distances),
+        r_val("Waypoint Colours", "Recolour a saved spot", "Open".to_owned()),
         adv_hdr("AUTO TOOL"),
         r_tog("Pickaxes", "May switch to a pickaxe", a.at_pickaxe),
         r_tog("Axes", "May switch to an axe", a.at_axe),
@@ -235,6 +237,8 @@ pub fn advanced_rows(v: &VoltExtras) -> Vec<SettingRow> {
         r_tog("Come Back When Full", "Walk back on its own when it is full", a.zemi_return_when_full),
         adv_hdr("FREE CAM"),
         r_val("Fly Speed", "How fast the free camera moves", format!("{}", fc.speed)),
+        adv_hdr("SCREENSHOTS"),
+        r_tog("Save To Gallery", "Off keeps them inside the app", a.screenshots_gallery),
         adv_hdr("CONTAINER MEMORY"),
         r_val("Keep Containers", "How many containers it remembers", format!("{}", a.containers_keep)),
         r_val("Clear Stored Containers", "Forget every remembered container", "Clear".to_owned()),
@@ -243,21 +247,57 @@ pub fn advanced_rows(v: &VoltExtras) -> Vec<SettingRow> {
 
 /// A tap on an advanced row: cycle or flip exactly the value it shows.
 /// Returns true when something changed and the settings need saving.
-pub fn click_advanced_row(v: &mut VoltExtras, row: usize) -> bool {
+pub fn click_advanced_row(
+    v: &mut VoltExtras,
+    row: usize,
+) -> (bool, Option<VoltQuickAction>) {
     let rows = advanced_rows(v);
     let Some(r) = rows.get(row) else {
-        return false;
+        return (false, None);
     };
+    // Every arm yields both halves: whether a value changed, and any action
+    // the row stands for (the waypoint colours row opens the manager).
     match r.title {
-        "HUD Corner" => { v.mine.hud_bar.corner = v.mine.hud_bar.corner.next(); true }
-        "Show FPS" => { v.mine.hud_bar.fps = !v.mine.hud_bar.fps; true }
-        "Show Ping" => { v.mine.hud_bar.ping = !v.mine.hud_bar.ping; true }
-        "Show Coordinates" => { v.mine.hud_bar.coords = !v.mine.hud_bar.coords; true }
-        "Show Time" => { v.mine.hud_bar.time = !v.mine.hud_bar.time; true }
-        "Text Size" => { v.advanced.hud_text_size = if v.advanced.hud_text_size >= 200 { 60 } else { v.advanced.hud_text_size.saturating_add(10) }; true }
-        "Background Opacity" => { v.advanced.hud_opacity = if v.advanced.hud_opacity >= 100 { 20 } else { v.advanced.hud_opacity.saturating_add(10) }; true }
-        "Hide In A Fight" => { v.advanced.hud_hide_in_fight = !v.advanced.hud_hide_in_fight; true }
-        "Arrow Size" => { v.advanced.wp_arrow_size = if v.advanced.wp_arrow_size >= 200 { 50 } else { v.advanced.wp_arrow_size.saturating_add(10) }; true }
+        "HUD Corner" => {
+            v.mine.hud_bar.corner = v.mine.hud_bar.corner.next();
+            (true, None)
+        }
+        "Show FPS" => {
+            v.mine.hud_bar.fps = !v.mine.hud_bar.fps;
+            (true, None)
+        }
+        "Show Ping" => {
+            v.mine.hud_bar.ping = !v.mine.hud_bar.ping;
+            (true, None)
+        }
+        "Show Coordinates" => {
+            v.mine.hud_bar.coords = !v.mine.hud_bar.coords;
+            (true, None)
+        }
+        "Show Time" => {
+            v.mine.hud_bar.time = !v.mine.hud_bar.time;
+            (true, None)
+        }
+        "Background Opacity" => {
+            v.advanced.hud_opacity = if v.advanced.hud_opacity >= 100 { 20 } else { v.advanced.hud_opacity.saturating_add(10) };
+            (true, None)
+        }
+        "Text Size" => {
+            v.advanced.hud_text_size = if v.advanced.hud_text_size >= 200 {
+                60
+            } else {
+                v.advanced.hud_text_size.saturating_add(10)
+            };
+            (true, None)
+        }
+        "Hide In A Fight" => {
+            v.advanced.hud_hide_in_fight = !v.advanced.hud_hide_in_fight;
+            (true, None)
+        }
+        "Arrow Size" => {
+            v.advanced.wp_arrow_size = if v.advanced.wp_arrow_size >= 200 { 50 } else { v.advanced.wp_arrow_size.saturating_add(10) };
+            (true, None)
+        }
         "Hide Arrow When Close" => {
             v.advanced.wp_hide_close = match v.advanced.wp_hide_close {
                 0 => 8,
@@ -265,31 +305,86 @@ pub fn click_advanced_row(v: &mut VoltExtras, row: usize) -> bool {
                 16 => 32,
                 _ => 0,
             };
-            true
+            (true, None)
         }
-        "Hide Distance" => { v.waypoints.show_hud_distances = !v.waypoints.show_hud_distances; true }
-        "Pickaxes" => { v.advanced.at_pickaxe = !v.advanced.at_pickaxe; true }
-        "Axes" => { v.advanced.at_axe = !v.advanced.at_axe; true }
-        "Shovels" => { v.advanced.at_shovel = !v.advanced.at_shovel; true }
-        "Hoes" => { v.advanced.at_hoe = !v.advanced.at_hoe; true }
-        "Prefer Silk Touch" => { v.advanced.at_silk = !v.advanced.at_silk; true }
-        "Swap Delay" => { v.advanced.at_delay = if v.advanced.at_delay >= 40 { 0 } else { v.advanced.at_delay.saturating_add(2) }; true }
-        "Follow Distance" => { v.advanced.zemi_follow = if v.advanced.zemi_follow >= 16 { 2 } else { v.advanced.zemi_follow.saturating_add(1) }; true }
-        "Gather Wood" => { v.advanced.zemi_wood = !v.advanced.zemi_wood; true }
-        "Gather Stone" => { v.advanced.zemi_stone = !v.advanced.zemi_stone; true }
-        "Gather Coal" => { v.advanced.zemi_coal = !v.advanced.zemi_coal; true }
-        "Gather Iron" => { v.advanced.zemi_iron = !v.advanced.zemi_iron; true }
-        "Blocks Before Drop" => { v.advanced.zemi_before_drop = if v.advanced.zemi_before_drop >= 64 { 8 } else { v.advanced.zemi_before_drop.saturating_add(8) }; true }
-        "Hold Position" => { v.advanced.zemi_hold = !v.advanced.zemi_hold; true }
-        "Come Back When Full" => { v.advanced.zemi_return_when_full = !v.advanced.zemi_return_when_full; true }
-        "Fly Speed" => { v.freecam.speed = if v.freecam.speed >= 8 { 1 } else { v.freecam.speed.saturating_add(1) }; true }
-        "Keep Containers" => { v.advanced.containers_keep = if v.advanced.containers_keep >= 128 { 8 } else { v.advanced.containers_keep.saturating_add(8) }; true }
+        "Hide Distance" => {
+            v.waypoints.show_hud_distances = !v.waypoints.show_hud_distances;
+            (true, None)
+        }
+        "Pickaxes" => {
+            v.advanced.at_pickaxe = !v.advanced.at_pickaxe;
+            (true, None)
+        }
+        "Axes" => {
+            v.advanced.at_axe = !v.advanced.at_axe;
+            (true, None)
+        }
+        "Shovels" => {
+            v.advanced.at_shovel = !v.advanced.at_shovel;
+            (true, None)
+        }
+        "Hoes" => {
+            v.advanced.at_hoe = !v.advanced.at_hoe;
+            (true, None)
+        }
+        "Prefer Silk Touch" => {
+            v.advanced.at_silk = !v.advanced.at_silk;
+            (true, None)
+        }
+        "Swap Delay" => {
+            v.advanced.at_delay = if v.advanced.at_delay >= 40 { 0 } else { v.advanced.at_delay.saturating_add(2) };
+            (true, None)
+        }
+        "Follow Distance" => {
+            v.advanced.zemi_follow = if v.advanced.zemi_follow >= 16 { 2 } else { v.advanced.zemi_follow.saturating_add(1) };
+            (true, None)
+        }
+        "Gather Wood" => {
+            v.advanced.zemi_wood = !v.advanced.zemi_wood;
+            (true, None)
+        }
+        "Gather Stone" => {
+            v.advanced.zemi_stone = !v.advanced.zemi_stone;
+            (true, None)
+        }
+        "Gather Coal" => {
+            v.advanced.zemi_coal = !v.advanced.zemi_coal;
+            (true, None)
+        }
+        "Gather Iron" => {
+            v.advanced.zemi_iron = !v.advanced.zemi_iron;
+            (true, None)
+        }
+        "Blocks Before Drop" => {
+            v.advanced.zemi_before_drop = if v.advanced.zemi_before_drop >= 64 { 8 } else { v.advanced.zemi_before_drop.saturating_add(8) };
+            (true, None)
+        }
+        "Hold Position" => {
+            v.advanced.zemi_hold = !v.advanced.zemi_hold;
+            (true, None)
+        }
+        "Come Back When Full" => {
+            v.advanced.zemi_return_when_full = !v.advanced.zemi_return_when_full;
+            (true, None)
+        }
+        "Fly Speed" => {
+            v.freecam.speed = if v.freecam.speed >= 8 { 1 } else { v.freecam.speed.saturating_add(1) };
+            (true, None)
+        }
+        "Keep Containers" => {
+            v.advanced.containers_keep = if v.advanced.containers_keep >= 128 { 8 } else { v.advanced.containers_keep.saturating_add(8) };
+            (true, None)
+        }
         "Clear Stored Containers" => {
             v.mine.containers.clear();
-            true
+            (true, None)
         }
-        "Save To Gallery" => { v.advanced.screenshots_gallery = !v.advanced.screenshots_gallery; true }
-        _ => false,
+        "Waypoint Colours" => (false, Some(VoltQuickAction::OpenWaypointManager)),
+        "Save To Gallery" => {
+            v.advanced.screenshots_gallery = !v.advanced.screenshots_gallery;
+            (true, None)
+        }
+        _ => (false, None),
     }
 }
 

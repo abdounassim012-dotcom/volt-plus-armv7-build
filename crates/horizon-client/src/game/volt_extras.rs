@@ -3139,11 +3139,22 @@ impl Game<'_> {
             return;
         }
         let line = parts.join("  ·  ");
-        let w = HudBatch::text_width(atlas, &line);
-        let (x, y) = Self::corner_xy(cfg.corner, wi, hi, w + 8.0, 13.0, 2.0);
+        // The advanced page sizes the bar's text: 100% is how it always drew.
+        let scale = f32::from(adv.hud_text_size.clamp(60, 200)) / 100.0;
+        let w = HudBatch::text_width(atlas, &line) * scale;
+        let h = 13.0 * scale;
+        let (x, y) = Self::corner_xy(cfg.corner, wi, hi, w + 8.0, h, 2.0);
         let alpha = (u16::from(adv.hud_opacity.min(100)) * 150 / 100) as u8;
-        batch.fill(atlas, x, y, w + 8.0, 13.0, rgba(16, 18, 24, alpha));
-        batch.text(atlas, &line, x + 4.0, y + 2.5, rgba(235, 240, 250, 255), true);
+        batch.fill(atlas, x, y, w + 8.0, h, rgba(16, 18, 24, alpha));
+        batch.text_scaled(
+            atlas,
+            &line,
+            x + 4.0,
+            y + 2.5 * scale,
+            rgba(235, 240, 250, 255),
+            true,
+            scale,
+        );
     }
 
     /// #9: an arrow to the waypoint he picked, and a plain line when he is
