@@ -249,45 +249,46 @@ pub fn click_advanced_row(v: &mut VoltExtras, row: usize) -> bool {
         return false;
     };
     match r.title {
-        "HUD Corner" => v.mine.hud_bar.corner = v.mine.hud_bar.corner.next(),
-        "Show FPS" => v.mine.hud_bar.fps = !v.mine.hud_bar.fps,
-        "Show Ping" => v.mine.hud_bar.ping = !v.mine.hud_bar.ping,
-        "Show Coordinates" => v.mine.hud_bar.coords = !v.mine.hud_bar.coords,
-        "Show Time" => v.mine.hud_bar.time = !v.mine.hud_bar.time,
-        "Text Size" => v.advanced.hud_text_size = if v.advanced.hud_text_size >= 200 { 60 } else { v.advanced.hud_text_size.saturating_add(10) },
-        "Background Opacity" => v.advanced.hud_opacity = if v.advanced.hud_opacity >= 100 { 20 } else { v.advanced.hud_opacity.saturating_add(10) },
-        "Hide In A Fight" => v.advanced.hud_hide_in_fight = !v.advanced.hud_hide_in_fight,
-        "Arrow Size" => v.advanced.wp_arrow_size = if v.advanced.wp_arrow_size >= 200 { 50 } else { v.advanced.wp_arrow_size.saturating_add(10) },
+        "HUD Corner" => { v.mine.hud_bar.corner = v.mine.hud_bar.corner.next(); true }
+        "Show FPS" => { v.mine.hud_bar.fps = !v.mine.hud_bar.fps; true }
+        "Show Ping" => { v.mine.hud_bar.ping = !v.mine.hud_bar.ping; true }
+        "Show Coordinates" => { v.mine.hud_bar.coords = !v.mine.hud_bar.coords; true }
+        "Show Time" => { v.mine.hud_bar.time = !v.mine.hud_bar.time; true }
+        "Text Size" => { v.advanced.hud_text_size = if v.advanced.hud_text_size >= 200 { 60 } else { v.advanced.hud_text_size.saturating_add(10) }; true }
+        "Background Opacity" => { v.advanced.hud_opacity = if v.advanced.hud_opacity >= 100 { 20 } else { v.advanced.hud_opacity.saturating_add(10) }; true }
+        "Hide In A Fight" => { v.advanced.hud_hide_in_fight = !v.advanced.hud_hide_in_fight; true }
+        "Arrow Size" => { v.advanced.wp_arrow_size = if v.advanced.wp_arrow_size >= 200 { 50 } else { v.advanced.wp_arrow_size.saturating_add(10) }; true }
         "Hide Arrow When Close" => {
             v.advanced.wp_hide_close = match v.advanced.wp_hide_close {
                 0 => 8,
                 8 => 16,
                 16 => 32,
                 _ => 0,
-            }
+            };
+            true
         }
-        "Hide Distance" => v.waypoints.show_hud_distances = !v.waypoints.show_hud_distances,
-        "Pickaxes" => v.advanced.at_pickaxe = !v.advanced.at_pickaxe,
-        "Axes" => v.advanced.at_axe = !v.advanced.at_axe,
-        "Shovels" => v.advanced.at_shovel = !v.advanced.at_shovel,
-        "Hoes" => v.advanced.at_hoe = !v.advanced.at_hoe,
-        "Prefer Silk Touch" => v.advanced.at_silk = !v.advanced.at_silk,
-        "Swap Delay" => v.advanced.at_delay = if v.advanced.at_delay >= 40 { 0 } else { v.advanced.at_delay.saturating_add(2) },
-        "Follow Distance" => v.advanced.zemi_follow = if v.advanced.zemi_follow >= 16 { 2 } else { v.advanced.zemi_follow.saturating_add(1) },
-        "Gather Wood" => v.advanced.zemi_wood = !v.advanced.zemi_wood,
-        "Gather Stone" => v.advanced.zemi_stone = !v.advanced.zemi_stone,
-        "Gather Coal" => v.advanced.zemi_coal = !v.advanced.zemi_coal,
-        "Gather Iron" => v.advanced.zemi_iron = !v.advanced.zemi_iron,
-        "Blocks Before Drop" => v.advanced.zemi_before_drop = if v.advanced.zemi_before_drop >= 64 { 8 } else { v.advanced.zemi_before_drop.saturating_add(8) },
-        "Hold Position" => v.advanced.zemi_hold = !v.advanced.zemi_hold,
-        "Come Back When Full" => v.advanced.zemi_return_when_full = !v.advanced.zemi_return_when_full,
-        "Fly Speed" => v.freecam.speed = if v.freecam.speed >= 8 { 1 } else { v.freecam.speed.saturating_add(1) },
-        "Keep Containers" => v.advanced.containers_keep = if v.advanced.containers_keep >= 128 { 8 } else { v.advanced.containers_keep.saturating_add(8) },
+        "Hide Distance" => { v.waypoints.show_hud_distances = !v.waypoints.show_hud_distances; true }
+        "Pickaxes" => { v.advanced.at_pickaxe = !v.advanced.at_pickaxe; true }
+        "Axes" => { v.advanced.at_axe = !v.advanced.at_axe; true }
+        "Shovels" => { v.advanced.at_shovel = !v.advanced.at_shovel; true }
+        "Hoes" => { v.advanced.at_hoe = !v.advanced.at_hoe; true }
+        "Prefer Silk Touch" => { v.advanced.at_silk = !v.advanced.at_silk; true }
+        "Swap Delay" => { v.advanced.at_delay = if v.advanced.at_delay >= 40 { 0 } else { v.advanced.at_delay.saturating_add(2) }; true }
+        "Follow Distance" => { v.advanced.zemi_follow = if v.advanced.zemi_follow >= 16 { 2 } else { v.advanced.zemi_follow.saturating_add(1) }; true }
+        "Gather Wood" => { v.advanced.zemi_wood = !v.advanced.zemi_wood; true }
+        "Gather Stone" => { v.advanced.zemi_stone = !v.advanced.zemi_stone; true }
+        "Gather Coal" => { v.advanced.zemi_coal = !v.advanced.zemi_coal; true }
+        "Gather Iron" => { v.advanced.zemi_iron = !v.advanced.zemi_iron; true }
+        "Blocks Before Drop" => { v.advanced.zemi_before_drop = if v.advanced.zemi_before_drop >= 64 { 8 } else { v.advanced.zemi_before_drop.saturating_add(8) }; true }
+        "Hold Position" => { v.advanced.zemi_hold = !v.advanced.zemi_hold; true }
+        "Come Back When Full" => { v.advanced.zemi_return_when_full = !v.advanced.zemi_return_when_full; true }
+        "Fly Speed" => { v.freecam.speed = if v.freecam.speed >= 8 { 1 } else { v.freecam.speed.saturating_add(1) }; true }
+        "Keep Containers" => { v.advanced.containers_keep = if v.advanced.containers_keep >= 128 { 8 } else { v.advanced.containers_keep.saturating_add(8) }; true }
         "Clear Stored Containers" => {
             v.mine.containers.clear();
             true
         }
-        "Save To Gallery" => v.advanced.screenshots_gallery = !v.advanced.screenshots_gallery,
+        "Save To Gallery" => { v.advanced.screenshots_gallery = !v.advanced.screenshots_gallery; true }
         _ => false,
     }
 }
